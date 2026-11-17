@@ -1,0 +1,149 @@
+---
+// A to-do style checklist for docs pages.
+// Ticks are saved in the reader's browser (localStorage), so they survive
+// reloads and return visits. Nothing is sent to a server.
+//
+// Usage in an .mdx page:
+//   import Checklist from '../../../components/Checklist.astro';
+//   <Checklist id="setup" items={['First task', 'Second task']} />
+
+interface Props {
+	/** Unique name for this list on the page. Used in the storage key. */
+	id: string;
+	/** The tasks to show, in order. */
+	items: string[];
+}
+
+const { id, items } = Astro.props;
+---
+
+<div class="checklist not-content" data-checklist={id}>
+	<ul>
+		{
+			items.map((item, i) => (
+				<li>
+					<label>
+						<input type="checkbox" data-index={i} />
+						<span>{item}</span>
+					</label>
+				</li>
+			))
+		}
+	</ul>
+	<div class="checklist-footer">
+		<span class="checklist-progress" aria-live="polite">0 of {items.length} done</span>
+		<button type="button" class="checklist-reset">Reset</button>
+	</div>
+</div>
+
+<script>
+	function read(key: string): Record<string, boolean> {
+		try {
+			return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {};
+		} catch {
+			return {};
+		}
+	}
+
+	function write(key: string, value: Record<string, boolean>) {
+		try {
+			localStorage.setItem(key, JSON.stringify(value));
+		} catch {
+			// Storage can be blocked (private windows, strict settings).
+			// The checklist still works for this visit.
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((list) => {
+		const key = `checklist:${location.pathname}:${list.dataset.checklist}`;
+		const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+		const progress = list.querySelector<HTMLElement>('.checklist-progress');
+		const reset = list.querySelector<HTMLButtonElement>('.checklist-reset');
+		const saved = read(key);
+
+		const update = () => {
+			const done = boxes.filter((box) => box.checked).length;
+			if (progress) progress.textContent = `${done} of ${boxes.length} done`;
+			list.toggleAttribute('data-complete', done === boxes.length && boxes.length > 0);
+		};
+
+		boxes.forEach((box) => {
+			const index = box.dataset.index!;
+			box.checked = Boolean(saved[index]);
+			box.addEventListener('change', () => {
+				saved[index] = box.checked;
+				write(key, saved);
+				update();
+			});
+		});
+
+		reset?.addEventListener('click', () => {
+			boxes.forEach((box) => {
+				box.checked = false;
+				delete saved[box.dataset.index!];
+			});
+			write(key, saved);
+			update();
+		});
+
+		update();
+	});
+</script>
+
+<style>
+	.checklist {
+		margin-top: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		padding: 0.5rem 1rem;
+	}
+	.checklist[data-complete] {
+		border-color: var(--sl-color-accent);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li + li {
+		border-top: 1px solid var(--sl-color-gray-6);
+	}
+	label {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding: 0.6rem 0;
+		cursor: pointer;
+	}
+	input {
+		flex-shrink: 0;
+		width: 1.1rem;
+		height: 1.1rem;
+		margin-top: 0.3rem;
+		accent-color: var(--sl-color-accent);
+		cursor: pointer;
+	}
+	input:checked + span {
+		color: var(--sl-color-gray-3);
+		text-decoration: line-through;
+	}
+	.checklist-footer {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		border-top: 1px solid var(--sl-color-gray-5);
+		padding: 0.5rem 0 0.25rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.checklist-reset {
+		border: 0;
+		background: none;
+		padding: 0;
+		font: inherit;
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+</style>

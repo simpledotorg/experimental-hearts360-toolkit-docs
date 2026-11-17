@@ -18,10 +18,23 @@ export default defineConfig({
 			title: 'HEARTS360 Toolkit',
 			sidebar: [
 				{
+					label: 'Toolkit requirements',
+					items: [
+						{ label: 'Overview', slug: 'overview' },
+						{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
+						{ label: 'Data elements needed', slug: 'data-elements' },
+						{ label: 'Infrastructure', slug: 'infrastructure' },
+						{ label: 'Human resources and governance', slug: 'people-and-governance' },
+						{ label: 'National dashboard', slug: 'national-dashboard' },
+						{ label: 'Contributing', slug: 'contributing' },
+					],
+				},
+				{
 					label: 'Guides',
 					items: [
 						// Each item here is one entry in the navigation menu.
 						{ label: 'Example Guide', slug: 'guides/example' },
+						{ label: 'Example Checklist', slug: 'guides/checklist-example' },
 					],
 				},
 				{
