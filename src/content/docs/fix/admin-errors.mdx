@@ -1,0 +1,101 @@
+---
+title: Error messages for central node admins
+description: Importer messages about mapping.yaml, the database and the importer's settings on a HEARTS360 central node, and how to fix each one.
+sidebar:
+  label: "Importer errors (for admins)"
+keywords:
+  - "mapping.yaml error"
+  - "mapping.yaml mistake"
+  - "not valid YAML"
+  - "importer log"
+  - "docker compose logs importer"
+  - "indicator_metrics does not exist"
+  - "Importer is disabled"
+  - "IMPORT_CRON"
+  - "SFTP error"
+  - "Missing required environment variables"
+  - "database error"
+  - "Mapping conflict"
+  - "nothing imports"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "mapping.yaml error, mapping.yaml mistake, not valid YAML, importer log, docker compose logs importer, indicator_metrics does not exist, Importer is disabled, IMPORT_CRON, SFTP error, Missing required environment variables, database error, Mapping conflict, nothing imports"
+---
+
+import Shot from '../../../components/Shot.astro';
+
+This page is for the admin of a central node. The sender cannot fix these messages. Most of them appear only in the importer log and not on Data source monitoring, so read the log first:
+
+```sh
+docker compose logs --tail 200 importer
+```
+
+## Messages about mapping.yaml
+
+`mapping.yaml` is your file on the central node. It moves places and reserves indicators.
+
+:::caution[Check the log after every edit]
+A mistake in `mapping.yaml` stops the import for every source. Data source monitoring may still show each source as Received. After you save the file, press **Force import** and read the importer log.
+:::
+
+<Shot id="monitoring-broken-yaml" />
+
+**Start from what you see**
+
+| What you see | Likely cause | What to check |
+| --- | --- | --- |
+| Nothing new imports for any source, every source says **Default** under Org unit mapping, and the page shows no message | The file has a mistake. Nothing was changed. The importer log names the line. | A tab in place of spaces, a missing colon, a rule with both or neither of `sourceOrgUnitId` and `sourceOrgUnitName`, a rule with no target, an ID with letters, or parents written on one line. |
+| One source shows **Failed** with a `Mapping conflict` message in the Error column, and the others import | A mapping conflict. One of its places points to a place that another source already uses, or a rule pushes a place above level 1. | Give the place a different name or ID. See [Two facilities point to the same place](../../admin/org-unit-mapping/examples/#two-facilities-point-to-the-same-place-not-allowed). |
+| Your rule changed nothing, and there is no message | The rule did not match any place. | The source key, the ID and the spelling of the name. |
+
+**Messages in the importer log.** Each one starts with the path of the file, then `mapping.yaml:`. In the table, `<key>` stands for the source key and `N` for the number of the rule.
+
+| Message contains | What it means | What to do |
+| --- | --- | --- |
+| `mapping.yaml is not valid YAML:` | The file cannot be read, most often because of a tab, a missing colon or a wrong indent. No rule is used until it is fixed. | Go to the line the message gives. Use spaces and check that every field name ends with a colon. |
+| `top level must be a mapping of source_key -> rules` | The file starts with a list where named source blocks are expected. | Start each block with the source key and a colon, then `mappings:` and the rules. Compare with [the shape of a rule](../../admin/org-unit-mapping/reference/#the-shape-of-a-rule). |
+| `'<key>' must be a mapping containing a 'mappings' list` or `'<key>.mappings' must be a list` | A source's block is not laid out as settings, or its rules are not written as a list. | Under the source key, write `mappings:` and then the rules, each one starting with a dash. |
+| `<key>.mappings[N] sets neither — exactly one of sourceOrgUnitId or sourceOrgUnitName is required` or `... sets sourceOrgUnitId and sourceOrgUnitName` | The rule names no place, or it names the place twice. | Keep exactly one of `sourceOrgUnitId` and `sourceOrgUnitName`. The ID is the safer choice. |
+| `<key>.mappings[N] sets none of targetOrgUnitId, targetOrgUnitName or targetOrgUnitHierarchy` | The rule does not say where the place should go. | Add at least one target field. See [the fields of a rule](../../admin/org-unit-mapping/reference/#the-fields-of-a-rule). |
+| `<key>.mappings[N] has a non-numeric sourceOrgUnitId 'abc'` | The ID is text. | Write the number from the `id` column of `orgunit.csv`, for example `sourceOrgUnitId: 12`. |
+| `targetOrgUnitHierarchy must be a list of names, top first` or `... has a blank entry in targetOrgUnitHierarchy` | The parents are written on one line, or the list has a blank entry. | Write each parent on its own line, starting with a dash, with the top level first. Only `[]` goes on one line. |
+| `targetOrgUnitHierarchy entries place these rules under each other in a loop` or `... starts targetOrgUnitHierarchy at '<name>', which rules place in more than one position` | Two rules place each other under themselves, or a parent name is placed in two different spots. | In one of the rules the message names, write the full chain of parent names from the top level down. |
+| `restricted_indicator_groups must be a mapping of group name -> {indicators, allowed_sources}` | The section for restricted indicators is not laid out as named groups. | Write each group as a name with an `indicators` list and an `allowed_sources` list under it. See [Restrict indicators to trusted sources](../../admin/restrict-indicators/#add-a-rule). |
+| `restricted_indicator_groups.<group> is missing allowed_sources` or `... has unknown key(s) ... only indicators and allowed_sources are allowed` | A group has no `allowed_sources`, or a field name is misspelt. | Give the group exactly two fields, `indicators` and `allowed_sources`. |
+| `restricted_indicator_groups.<group>.indicators must list at least one indicator` or `... has a blank entry` | A group lists no indicators, or a list has a blank entry. | List at least one key under `indicators` and remove blank entries from both lists. |
+| `indicator '<key>' is already in group '<group>'` | The same indicator is reserved by two groups. The whole import stops for that run. | List each indicator in one group only. |
+| `Cannot give central org unit id=N the name '<name>' at level L under parent_id=P: id M already has that name there` | A rule renames a place to a name that another place already has under the same parent. | Change one of the two names in the rule, so that no two places under one parent share a name. |
+| `Org unit '<name>' (leaf id N) would land at level 0 — a mapping rule placed an ancestor too high in the central hierarchy` | A rule gives a place so many parents that its child has nowhere to sit. | Check `targetOrgUnitHierarchy` in the rule for that place. The level is the number of parents plus 1. See [Counting levels](../../admin/org-unit-mapping/reference/#counting-levels). |
+| `Could not upsert org unit '<name>' (level=N, parent_id=P)` | The database would not create or match a place record. The file is not at fault. | Send the message to the support team with the items in [Still stuck?](../#still-stuck) |
+
+## Messages about the database
+
+These messages come from the database and not from a file.
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `relation "heart360tk_reporting.indicator_metrics" does not exist` | The database is missing a table that the 0.8.0 importer needs, because the database upgrade was not run. | Run [Step 8 of the upgrade to 0.8.0](../../releases/0-8-0/upgrade/#step-8--run-the-database-migration), then press Force import. |
+| `No columns found for reporting table indicator_metrics` | The table is there, but the importer cannot read its columns. The database upgrade may be unfinished. | Check that Step 8 of the upgrade finished without an error. If it did, send the message to the support team. |
+| The database's own error text while loading data | The database refuses the data that the importer tries to load. The numbers that were already loaded stay. | Send the message to the support team with the items in [Still stuck?](../#still-stuck) |
+| The database's own error text, with the part-finished work undone | The connection to the database dropped part-way through loading. The old data stays. | Press Force import to try again. If it fails again, send the message to the support team. |
+
+## Messages about the importer's settings
+
+These messages mean the importer could not start, could not reach the upload folder or could not download a zip. You fix them in the `.env` file on the central node, then run `docker compose up -d`. The settings are explained in [Turn the importer on](../../install/central-node/#turn-the-importer-on).
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `Importer is disabled (IMPORT_AGGREGATE_DATA=false). Container will exit.` | The importer is off, because `IMPORT_AGGREGATE_DATA` in `.env` is not `true`. | Set `IMPORT_AGGREGATE_DATA=true`. |
+| `Failed to download <source_key>.zip:` followed by an SFTP error | The importer cannot download one zip, even after three tries. Nothing that was already loaded is deleted. | Ask the sender to check that the zip is fully uploaded. Check the permissions of the upload folder, then press Force import. |
+| `Unsupported IMPORT_PROTOCOL: <value>` | The importer is set to use something other than SFTP. | Set `IMPORT_PROTOCOL=sftp`. |
+| `Invalid IMPORT_CRON expression '<value>': <reason>` | The schedule is not a valid cron expression. An empty `IMPORT_CRON` gives the same message. | Write the schedule as five cron fields, for example `10 * * * *` for 10 minutes past every hour. |
+| `Missing required environment variables: <names>` | A setting that the importer needs is blank. The message names it. | Give each named setting a value. Do not delete the line, because an empty line is passed to the importer as an empty value. |
+| `Environment variables must be integers: <names>` | The SFTP port or the SFTP timeout is not a number. | Write a whole number, for example `SFTP_PORT=22` and `SFTP_TIMEOUT=60`. |
+| A raw connection error | The importer cannot log in to the upload server. | Check `SFTP_HOST`, `SFTP_PORT`, `SFTP_USER` and `SFTP_PASSWORD`. The password must match the one in `sftp_config/users.conf`. |
+| A raw database error | The importer cannot reach its database. | Check that `postgres` shows `healthy` in `docker ps`, and check `POSTGRES_HOST`, `POSTGRES_DB` and `POSTGRES_USER`. Do not change `POSTGRES_PASSWORD` on its own. |

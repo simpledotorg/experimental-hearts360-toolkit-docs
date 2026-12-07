@@ -1,0 +1,81 @@
+---
+title: "Features in 0.6.0 for National Dashboard and EHR Data Monitoring"
+description: "What release 0.6.0 added: data source monitoring, leaf node monitoring, org unit mapping and the location tree."
+sidebar:
+  label: "Features in 0.6.0"
+keywords:
+  - "0.6.0"
+  - "release 0.6.0"
+  - "features"
+  - "data source monitoring"
+  - "leaf node monitoring"
+  - "location tree"
+  - "mapping file"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "0.6.0, release 0.6.0, features, data source monitoring, leaf node monitoring, location tree, mapping file"
+---
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../0-8-0/upgrade/).
+:::
+
+## Features in release 0.6.0
+
+Version 0.6.0 helps place data under the correct locations in the national dashboard. It also makes it easier to track which EHRs send data and whether it is received.
+
+### Data source monitoring in National dashboard
+
+![Data source monitoring dashboard listing four data sources, all Received](../../../../assets/confluence/features-0-6-0/data-source-monitoring.png)
+
+Go to Dashboards \> Admin \> Data source monitoring to see which EHRs are sending data and whether imports are working.
+
+From this dashboard, you can:
+
+- **Pause data flow** / **Resume data flow** for a source sending wrong data.
+- **Force import** to import now instead of waiting for the schedule.
+- **Purge everything** to clear imported data when a hierarchy is wrong.
+- See whether each source is **Default** or **Manually mapped**.
+
+:::caution
+**Warning:** Purge is destructive. Data returns only after the next import or by Force import (Force import or the next schedule).
+:::
+
+### EHR data monitoring dashboard (Leaf Node)
+
+New dashboard at **Dashboards › Admin › Leaf Node - Monitoring Dashboard**. Check whether data exports are reaching the national dashboard. View recent export attempts and failure reasons to find and fix problems.
+
+![Leaf Node Monitoring Dashboard with a table of recent export attempts, all Success](../../../../assets/confluence/features-0-6-0/leaf-node-monitoring.png)
+
+### Place EHR data under the correct locations (Central Node, optional)
+
+![Location tree without and with mapping.yaml: with the file, a facility moves under the right region](../../../../assets/confluence/features-0-6-0/mapping-before-after.png)
+
+Before 0.6.0, data from different Leaf Nodes could appear under the wrong locations in the national dashboard. You can now use an optional mapping file to place each Leaf Node’s org units in the correct locations
+
+![Change location panel with a search box and a tree from All Locations down to Subfacility](../../../../assets/confluence/features-0-6-0/location-tree.png)
+
+### Find locations faster with the location tree
+
+The location tree lets users move through regions, districts, facilities, and subfacilities, or search for a specific location. This makes it easier to find the right location and view its data.
+
+## Before you start
+
+This guide explains how to upgrade the HEARTS360 Toolkit from **0.5.1 to 0.6.0**.
+
+Before you begin:
+
+- Make sure you are running version **0.5.1**. (If you are on 0.5.0, follow the [Migrate from v0.5.0 to v0.5.1](../upgrade-0-5-1/)
+- Open **Terminal** on Mac or **PowerShell** on Windows.
+- Make sure **Docker Desktop** is running.
+
+Follow the upgrade steps for your setup:
+
+1. **Leaf Node:** An EHR or system that sends data to the national dashboard. [Upgrade Leaf Node](../upgrade-0-6-0/leaf-node/)
+2. **Central Node:** The national dashboard that receives data from multiple EHRs. [Upgrade a Central Node](../upgrade-0-6-0/central-node/)

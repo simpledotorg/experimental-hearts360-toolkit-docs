@@ -1,0 +1,307 @@
+---
+title: "Migrate from v0.5.0 to v0.5.1"
+description: "Upgrade a HEARTS360 Toolkit installation from 0.5.0 to 0.5.1."
+sidebar:
+  label: "Upgrade to 0.5.1"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "0.5.0 to 0.5.1"
+  - "0.5.1"
+  - "backup"
+  - "pgAdmin"
+  - "Data Refresh Dashboard"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, 0.5.0 to 0.5.1, 0.5.1, backup, pgAdmin, Data Refresh Dashboard"
+---
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../0-8-0/upgrade/).
+:::
+
+:::note
+### Migration Guide
+
+This document provides a clear, step-by-step process for migrating the Heart360 Toolkit from **v0.5.0 to v0.5.1**.
+:::
+
+---
+
+## 1. Overview
+
+HEARTS360 Toolkit 0.5.1 is a quality and usability update. This upgrade includes a database migration that adds two new database functions and a background watchdog process that automatically fixes a stuck refresh. It does **not** change:
+
+- Patient data
+- Users
+- Roles and permissions
+- Data ingestion
+- Central Aggregation setup, including Exporter and Importer services
+
+Schedule a short maintenance window before upgrading.
+
+### What's New in 0.5.1
+
+| Version 0.5.0 | Version 0.5.1 |
+|---|---|
+| No “All” option in Region dropdown | “All” option is the default in the Region dropdown |
+| No database management tool | pgAdmin available at [http://localhost:5050](http://localhost:5050) |
+| Only Facility-level users are auto-redirected after login | All user levels — Region, District, Facility, and Sub-facility — are auto-redirected to their correct dashboard after login |
+| A killed or interrupted refresh stays stuck forever | Stuck refresh auto-resets within 1–3 minutes |
+| Dashboard cards always show latest month, ignoring date filter | Dashboard cards correctly reflect the selected date range |
+| Dashboard called “Admin Dashboard” | Renamed to “Data Refresh Dashboard” |
+
+### New Features
+
+#### “All” option in the Region Dropdown
+
+The Region dropdown on the Hypertension, Diabetes, and Overdue dashboards now includes an “All” option as the default selection. When “All” is selected, the dashboard shows aggregated totals across all regions. The drill-down table lists regions, and the breadcrumb reads “All”. Selecting a specific region works exactly as before.
+
+#### pgAdmin — Database Management Tool
+
+pgAdmin, a web-based tool for viewing and managing your database, is now included. It is pre-configured to connect to your HEARTS360 database. You can use it to inspect data, run queries, or clean data when needed.
+
+Default login:
+
+- Email: `admin@heart360.org`
+- Password: `admin`
+
+#### Automatic Dashboard Redirection by User Level
+
+After login, users are now automatically taken to the dashboard that matches their assigned access level. Previously, only Facility-level users were redirected automatically. Now Region, District, Facility, and Sub-facility users are all redirected to their correct dashboard.
+
+#### Watchdog for Stuck Refresh
+
+If a manual dashboard refresh is interrupted, for example when the database restarts while it is running, the “Refresh Dashboard” button previously stayed stuck and could not be clicked again. A new background watchdog process now checks every minute. If it finds a refresh that has been stuck too long, it resets the status to failed and re-enables the button automatically.
+
+#### Dashboard Cards Respect the Date Filter
+
+Previously, the summary cards on the Hypertension and Diabetes dashboards always showed data for the latest available month, even when an older date range was selected. This is now fixed: cards update to reflect the selected date range.
+
+#### “Data Refresh Dashboard” renamed from “Admin Dashboard”
+
+The dashboard previously called “Admin Dashboard” is now named “Data Refresh Dashboard”. The URL has changed from `heart360-admin-refresh` to `heart360-data-refresh`.
+
+## 2. Before You Begin
+
+Before upgrading to HEARTS360 Toolkit 0.5.1, make sure that:
+
+- You are running HEARTS360 Toolkit 0.5.0.
+- You have backed up your database, `.env` file, and `docker-compose.yml`.
+
+### Back up the database
+
+Run the following command to back up your database data:
+
+```bash
+docker exec postgres pg_dump -U heart360tk_root -Fc heart360tk_database > heart360_backup_before_0.5.1_upgrade.dump
+```
+
+:::note
+**Note:** This command produces no output when it works. After you press Enter, you will just see your prompt again. That is expected and is not a failure.
+:::
+
+### Verify the backup was created
+
+```bash
+ls -lh heart360_backup_before_0.5.1_upgrade.dump
+```
+
+## 3. Upgrade from 0.5.0 to 0.5.1
+
+### What Does the Upgrade Change?
+
+The 0.5.1 upgrade:
+
+- Adds two new database functions used by the new hierarchy dropdowns.
+- Adds a background watchdog process, `reset_stale_refresh_status`, that auto-recovers stuck dashboard refreshes.
+- Adds pgAdmin for database management as a new service in `docker-compose.yml`.
+
+The upgrade does **not** change patient data, users, roles, permissions, or data ingestion.
+
+### Step 1 — Stop the Containers
+
+```bash
+docker compose down
+```
+
+### Step 2 — Update the Version
+
+Open your `.env` file and update:
+
+```bash
+HEART360TK_VERSION=0.5.1
+```
+
+### Step 3 — Add pgAdmin to Your Docker Setup
+
+#### A) Add the pgAdmin Service
+
+Open your `docker-compose.yml` file and add the following service:
+
+```yaml
+pgadmin:
+  image: dpage/pgadmin4:9.14
+  container_name: pgadmin
+  ports:
+    - "5050:80"
+  restart: unless-stopped
+  user: root
+  entrypoint: /bin/sh -c "cp /pgadmin4/pgpass_src /tmp/pgpass && chmod 0600 /tmp/pgpass && chown 5050:5050 /tmp/pgpass && /entrypoint.sh"
+  environment:
+    - PGADMIN_DEFAULT_EMAIL=admin@heart360.org
+    - PGADMIN_DEFAULT_PASSWORD=admin
+    - PGADMIN_CONFIG_SERVER_MODE=True
+    - PGPASSFILE=/tmp/pgpass
+  volumes:
+    - pgadmin_data:/var/lib/pgadmin
+    - ./pgadmin_config/servers.json:/pgadmin4/servers.json:ro
+    - ./pgadmin_config/pgpass:/pgadmin4/pgpass_src:ro
+  depends_on:
+    - postgres
+```
+
+#### B) Add the pgAdmin Volume
+
+At the bottom of your `docker-compose.yml` file, add the pgAdmin volume:
+
+```yaml
+volumes:
+  pgadmin_data:
+```
+
+### Step 4 — Pull the New Images and Start the Containers
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Step 5 — Run the Database Migration
+
+```bash
+docker exec postgres psql -U heart360tk_root -d heart360tk_database \
+  -v ON_ERROR_STOP=1 \
+  -f /docker-entrypoint-initdb.d/migrations/0.5.0_to_0.5.1.sql
+```
+
+A successful migration ends with output similar to:
+
+```text
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+schedule
+----------
+3
+(1 row)
+RESET
+COMMIT
+```
+
+The important part is the final `COMMIT`, which indicates that the migration completed successfully.
+
+:::caution
+**Important:** The migration may display NOTICE messages, for example about an existing function. These are expected and do not indicate a failure. The migration is successful only if it ends with `COMMIT`.
+:::
+
+### Step 6 — Restart the Grafana Container
+
+```bash
+docker restart grafana
+```
+
+## 4. Verify the Upgrade
+
+Open Grafana and sign in. Then confirm all of the following:
+
+- The database migration ended with `COMMIT`.
+- The Hypertension, Diabetes, and Overdue dashboards load correctly.
+- The Region dropdown shows “All” as the default selection. Selecting “All” shows aggregated totals across all regions.
+- The dashboard cards update when you change the date filter to an older date range.
+- After logging out and back in, users are taken to the dashboard that matches their access level: Region, District, Facility, or Sub-facility.
+- The dashboard previously called “Admin Dashboard” now appears as “Data Refresh Dashboard” at [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh).
+- pgAdmin loads at [http://localhost:5050](http://localhost:5050). Sign in with email `admin@heart360.org` and password `admin`. The “Heart360 Database” connection should appear and connect successfully.
+- Patient data, users, roles, and permissions are unchanged.
+
+## 5. Quick Reference
+
+| Question or issue | Answer |
+|---|---|
+| Will I lose patient data, users, or permissions? | No. The migration adds new functions. It does not change patient data, users, roles, or permissions. Back up your system before upgrading anyway. |
+| Do I need to reconfigure Central Aggregation? | No. The Exporter and Importer services are unchanged. No action is needed. |
+| The migration command failed. What should I do? | Confirm you are running the 0.5.1 images. Restart containers with `docker compose down` and `docker compose up -d`, then run the migration again. |
+| The old “Admin Dashboard” URL no longer works. | The URL changed to [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh). Update your bookmarks. |
+| pgAdmin shows a connection error. | Confirm the postgres container is running with `docker ps`. pgAdmin is pre-configured to connect automatically once the container is healthy. |
+| The “Refresh Dashboard” button is stuck after a restart. | The watchdog resets a stuck refresh automatically within 1–3 minutes. Wait, then click the button again. |
+| The Region dropdown does not show “All”. | Confirm the migration completed successfully and ended with `COMMIT`. Then restart Grafana with `docker restart grafana`. |
+| Dashboard cards still show the current month’s data after upgrade. | Confirm the migration completed with `COMMIT`. Change the date filter and check that the cards’ data changes. |
+| The upgrade failed before completion. | Restore your database to the previous state. Follow the rollback process in section 6. |
+
+## 6. Rollback If the Upgrade Fails
+
+If the upgrade fails, restore your 0.5.0 installation using the backup created before the upgrade.
+
+### Step 1 — Revert the Version
+
+Restore your previous `.env` file and set:
+
+```bash
+HEART360TK_VERSION=0.5.0
+```
+
+### Step 2 — Remove the pgAdmin Service
+
+Remove the `pgadmin` service block and the `pgadmin_data` volume entry from `docker-compose.yml` to restore the previous configuration.
+
+### Step 3 — Stop the Application
+
+```bash
+docker compose down
+```
+
+### Step 4 — Restore the Database
+
+Start only the PostgreSQL container:
+
+```bash
+docker compose up -d postgres
+```
+
+Restore the database from your backup:
+
+```bash
+docker exec -i postgres pg_restore -U heart360tk_root -d heart360tk_database --clean --if-exists heart360_backup_before_0.5.1_upgrade.dump
+```
+
+### Step 5 — Start HEARTS360 Toolkit
+
+```bash
+docker compose up -d
+```
+
+### Step 6 — Verify the Rollback
+
+Confirm that:
+
+- Grafana dashboards load successfully.
+- The Data Refresh Dashboard opens and Refresh Data works correctly.
+- Your dashboards display the same data as before the upgrade.
+
+:::note
+**Note:** If the rollback does not complete successfully, verify that your backup file is valid and check the PostgreSQL logs:
+
+```bash
+docker logs -f postgres
+```
+:::

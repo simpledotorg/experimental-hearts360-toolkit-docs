@@ -7,11 +7,15 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.3.6",
     "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "starlight-links-validator": "^0.27.1"
   }
 }

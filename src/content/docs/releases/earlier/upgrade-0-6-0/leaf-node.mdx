@@ -1,0 +1,126 @@
+---
+title: "Upgrade Leaf Node"
+description: "Upgrade a HEARTS360 Toolkit leaf node from 0.5.1 to 0.6.0."
+sidebar:
+  label: "Upgrade a leaf node to 0.6.0"
+keywords:
+  - "upgrade"
+  - "leaf node"
+  - "0.5.1 to 0.6.0"
+  - "0.6.0"
+  - "backup"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, leaf node, 0.5.1 to 0.6.0, 0.6.0, backup"
+---
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../../0-8-0/upgrade/).
+:::
+
+## Upgrade a Leaf Node
+
+### Step 1. Record your current data
+
+Open Grafana and take screenshot of a number (eg. % Controlled BP at latest visit in past 3 months) from one of your dashboards. You will compare it after the upgrade to check that your data is unchanged. Note the location you selected so you can compare the same view later.
+
+### Step 2. Back up the database
+
+Run these commands to create a database backup and copy it out of the container. They work on both Mac and Windows.
+
+```text
+docker exec postgres pg_dump -U heart360tk_root -Fc heart360tk_database -f /tmp/backup.dump
+docker cp postgres:/tmp/backup.dump ./heart360_leaf_backup_before_0.6.0.dump
+```
+
+Check that `heart360_leaf_backup_before_0.6.0.dump` now exists in this folder and is larger than 0 KB. Keep this file safe.
+
+:::note
+**Note:** Do not use `pg_dump ... > file.dump` in PowerShell. It can corrupt the backup file. Use the two commands above.
+:::
+
+### Step 3. Back up your settings
+
+Copy your `.env` and `docker-compose.yml` to a folder **outside** the project. If anything goes wrong, you can put them back.
+
+### Step 4. Stop the containers
+
+```text
+docker compose down
+```
+
+Do **not** add `-v`. That would delete your database.
+
+### Step 5. Set the new version
+
+Open `.env` and set:
+
+```text
+HEART360TK_VERSION=0.6.0
+```
+
+### Step 6. Pull the new images and start
+
+```text
+docker compose pull
+docker compose up -d
+```
+
+### Step 7. Check that the containers are running
+
+```text
+docker ps
+```
+
+Check that the `postgres` and `grafana` containers show a status of `Up` before continuing..
+
+### Step 8. Run the database migration
+
+```text
+docker exec postgres psql -U heart360tk_root -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.5.1_to_0.6.0.sql
+```
+
+After running the migration command, the output should end like this:
+
+```sql
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+RESET
+COMMIT
+```
+
+The migration is successful only if it ends with **COMMIT**. The command should finish without stopping on an error.
+
+### Step 9. Restart Grafana
+
+```text
+docker restart grafana
+```
+
+### Step 10. Check the upgrade
+
+1. Log in to Grafana. You should see the **Hypertension and Diabetes Program** dashboard, with the **Change location** tree at the top.
+2. Select the same location you used in Step 1. Check that the number matches your earlier screenshot.
+3. Open **Dashboards › Admin**. You should see two new dashboards: **Data source monitoring** and **Leaf Node - Monitoring Dashboard**.
+4. Open **Leaf Node - Monitoring Dashboard** and wait for the next export. Check that a new row appears in **Recent export attempts** and that the cards show **Last export status**, **Last export attempt**, and **Last successful export**.
+
+:::tip
+Once these checks pass, your Leaf Node is running version 0.6.0.
+:::

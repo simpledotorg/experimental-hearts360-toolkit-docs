@@ -1,0 +1,79 @@
+---
+title: File variations the central node accepts
+description: Things that look like a mistake in a file sent to a HEARTS360 central node but are accepted, and what the central node does with each one.
+sidebar:
+  hidden: true
+keywords:
+  - ".tmp"
+  - "temporary file"
+  - "capital letters"
+  - ".ZIP"
+  - "BOM"
+  - "extra column"
+  - "uploaded twice"
+  - "same file again"
+  - "empty folder"
+  - "readme"
+  - "quotes"
+  - "leading plus"
+  - "Default"
+  - "no mapping rule"
+  - "is this an error"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: ".tmp, temporary file, capital letters, .ZIP, BOM, extra column, uploaded twice, same file again, empty folder, readme, quotes, leading plus, Default, no mapping rule, is this an error"
+---
+
+Some situations look like a problem, but the central node handles them as normal. You do not need to fix anything unless the last column says so.
+
+## File names and uploads
+
+| What you see | What the central node does | Do you need to act? |
+| --- | --- | --- |
+| A file name that starts with a dot or ends in `.tmp` | The importer does not pick it up, because it looks like an upload that is not finished. | No. You can upload as `<source_key>.zip.tmp` and rename it to `<source_key>.zip` when the upload is complete. |
+| A file on the upload server that is not a zip, such as `readme.txt` | The importer ignores it. | No. |
+| An empty upload folder | The run ends with nothing to import, and nothing is deleted. | Only if you expected a file. Check that the sender uploaded it to the right folder. |
+| `.ZIP` in capitals, or CSV file names in capitals | File names and the extension are matched without regard to case. The name of the zip before the extension must still match the `source_key` exactly. | No. |
+| A paused source | Its zip is skipped, and the log shows `[SKIPPED]`. | Turn the **Data flow** switch back on when the source should import again. |
+
+## Versions and repeat uploads
+
+| What you see | What the central node does | Do you need to act? |
+| --- | --- | --- |
+| `import_export_version` written in quotes, as `"2"` or `"3"` | It is accepted. | No. |
+| A correct v1 zip from a leaf node on an older release | It imports normally. A file the importer does not know, such as `notes.csv`, is skipped. | No. |
+| A v2 or v3 zip that still holds the old v1 table files | Only the indicators file is read. | No. |
+| The same v3 zip uploaded again, or only its export time in `metadata.json` changed | It is not imported again. | No. Change the numbers or the indicator list if you want a new import. |
+| A v3 zip uploaded again with changed numbers, a changed indicator list or changed rules in `mapping.yaml` | It is imported again. | No. |
+| A v1 or v2 zip uploaded again with no change | It is imported again at every run, because these versions keep no record of the last import. | No. |
+
+## Inside the CSV files
+
+| What you see | What the central node does | Do you need to act? |
+| --- | --- | --- |
+| Column headings in capitals, padded with spaces or in a different order | The headings are tidied before they are read. | No. |
+| An extra column in the indicators file, or a hidden marker (BOM) from Excel at its start | The extra column is ignored and the marker is accepted in the indicators file. | No. |
+| A place with no parent in `orgunit.csv` | The place is at the top level, which is correct for level 1. | No. |
+| An indicators file with its headings and no rows | The import succeeds, and the Error column stays blank. | Only if you expected numbers. |
+| A key written in full as `dataset.column`, with the `HEART360_` prefix, or as a bare name that only one dataset uses | All three are accepted. | No. Use the full form, because a bare name that two datasets share is refused. |
+| Entries in `includeIndicators` in capitals or with spaces around them | They are tidied before they are compared. | No. Write them in lower case anyway. |
+| A row with a blank `org_unit_id` | The row is skipped without a message. | Fill in the `org_unit_id` if the number should be counted. |
+| A `value` of `0`, `+5` or a number with a space in front | It is accepted. | No. |
+| In a v3 zip, a blank `value` for a hypertension or diabetes key | The place and the month are kept with no number. A blank value on a new key is skipped. | Send `0` when the real count is zero. |
+| In a v3 zip, a decimal or a very large number for a new key | It is stored as it is. | No. |
+| The same indicator and place sent for two different months | These are two different figures. | No. |
+
+## Sources and mapping
+
+| What you see | What the central node does | Do you need to act? |
+| --- | --- | --- |
+| A source that is allowed to send a restricted indicator, or an indicator that nobody has reserved | It is imported with no message. | No. |
+| In a v3 zip, two sources send different indicators for the same place | Sharing a place is allowed when the indicators differ. | No. |
+| `mapping.yaml` has rules, but none for this source | The places load as sent, and the Org unit mapping column says **Default** for this source. | Only if you expected a rule for this source. Check the source key in `mapping.yaml`. |
+| There is no `mapping.yaml`, or it is empty | Everything loads as sent, and the Org unit mapping column says **Default** for every source. | No. |

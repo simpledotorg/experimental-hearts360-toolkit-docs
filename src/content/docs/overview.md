@@ -37,3 +37,5 @@ The setup has two parts.
 Each EHR runs its own copy of the toolkit on its own servers. This copy is called a leaf node. It stores patient-level data and shows its own dashboards. Patient data never leaves the EHR’s servers.
 
 Several leaf nodes can send their summary numbers to one national dashboard, which engineering documents call the central node. It stores and shows counts and totals only. This part is optional and comes later.
+
+**See also:** [Install a leaf node](../install/leaf-node/) · [Test a central node with sample data](../install/try-sample-data/)

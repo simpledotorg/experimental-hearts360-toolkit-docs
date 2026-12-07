@@ -1,0 +1,111 @@
+---
+title: "Send aggregate data directly"
+description: "Send aggregate data files to a HEARTS360 national dashboard without installing the Toolkit: choose a file format, get your source key and upload details, and send your first file."
+sidebar:
+  label: "Start here: choose a format"
+keywords:
+  - "send data"
+  - "SFTP"
+  - "upload"
+  - "zip"
+  - "source key"
+  - "sandbox"
+  - "EHR vendor"
+  - "integration"
+  - "which format"
+  - "v2"
+  - "v3"
+  - "first file"
+  - "aggregate data"
+  - "summary data"
+  - "monthly counts"
+  - "ministry"
+  - "data officer"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "send data, SFTP, upload, zip, source key, sandbox, EHR vendor, integration, which format, v2, v3, first file, aggregate data, summary data, monthly counts, ministry, data officer"
+---
+
+import { FileTree, Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This section is for teams that send aggregate data files directly to a HEARTS360 national or state dashboard, without installing the Toolkit. You are in this group if your EHR or ministry system already calculates the hypertension, diabetes, screening or population numbers. The section helps you choose a file format, tells you what to ask the dashboard admin for, and walks you through your first file.
+
+If you run a leaf node, the Toolkit builds and sends this file for you every hour. See [Install a leaf node](../install/leaf-node/).
+
+## How it works
+
+You send one zip file with three files in it: one that says who you are, one that lists your places, and one that holds your numbers. You upload the zip to the dashboard's server over SFTP. The central node, which is the server behind the national dashboard, checks the zip on a schedule and shows your numbers. Each month you send the zip again, with all months in it.
+
+A summary file holds no patient data. See [Data and patient privacy](../data-and-privacy/).
+
+<FileTree>
+- your_source_key.zip
+  - metadata.json who you are and which format you use
+  - orgunit.csv your places
+  - indicators.csv your numbers
+</FileTree>
+
+In a v2 zip the numbers file is called `heart360_merged_indicators.csv`.
+
+## Which format should my data follow?
+
+The answer depends on whether your system already calculates the HEARTS indicators, such as patients under care and patients with controlled blood pressure, for each facility and month.
+
+| Your situation | What to do |
+| --- | --- |
+| **Your system already calculates the HEARTS indicators** for each facility and month (blood pressure (BP) control, patients under care, registrations and so on, as listed in [The 22 indicator keys](format-v2/#the-22-indicator-keys)) | **Send a zip. You don't need to install anything.** New senders use the [summary data file format (v3)](format-v3/#the-three-files-in-the-zip). If you already send v2 files, you can keep using the [summary data file format (v2)](format-v2/#how-it-works). |
+| **You send screening or population numbers**, for example from a ministry spreadsheet | **Send a zip in the v3 format.** Only v3 has keys for these numbers. See [Summary data file format (v3)](format-v3/#the-three-files-in-the-zip). |
+| **Your system does not calculate these indicators yet** | **Install the HEARTS360 Toolkit** instead. It calculates the indicators from your patient list, shows them on its own dashboard and sends them to the national dashboard for you. See [Install a leaf node](../install/leaf-node/#choose-your-setup). |
+
+## Format versions
+
+| Version | Use it when | Works with central node | Document |
+| --- | --- | --- | --- |
+| v3 | You are a new sender, or you send screening or population numbers. | 0.8.0 and later | [Summary data file format (v3)](format-v3/#whats-new-in-v3) |
+| v2 | You already send v2 files. They are still accepted. | 0.7.0 and later | [Summary data file format (v2)](format-v2/#how-it-works) |
+| v1 | Sent by Toolkit leaf nodes before 0.8.0. You do not build this format by hand. | 0.7.0 and later | No document |
+
+A 0.8.0 central node still accepts v1 and v2 files, so a sender who uses v2 today does not need to change anything. From 0.8.0, a Toolkit leaf node always sends v3.
+
+## What you need from the national dashboard admin
+
+Ask the national dashboard admin for:
+
+1. **Your `source_key`:** the short name for your EHR, for example `ehr-daffodil`. It's used in your file name and inside `metadata.json`. Use lowercase letters, numbers, `-` and `_`, with no spaces.
+2. **SFTP access:** the server address, username, password and folder to upload to.
+3. **Sandbox access:** a login to the sandbox national dashboard, so you can check your data before you send it to the live one.
+
+If you send screening or population numbers, also ask the admin to allow your `source_key` to send them. These indicators are usually reserved for named sources. If your key is not on the list, those numbers are left out when your file is imported, and the rest of the file still loads. The keys are in the [Indicator list](indicators/#screening-indicators-v3-only).
+
+## Send your first file
+
+These are the steps from your first contact with the admin to your numbers on the live dashboard. Each step links to the page that has the detail.
+
+<Steps>
+
+1. **Get your source key and upload details** from the national dashboard admin, as listed above.
+2. **Choose your indicator keys.** The [Indicator list](indicators/#hypertension-indicators-8) has every key and what it counts.
+3. **Build the three files and zip them.** Follow the [summary data file format (v3)](format-v3/#the-three-files-in-the-zip). Name the zip `<source_key>.zip`. To start from a working example, download the [templates and sample zips](format-v3/#templates-and-sample-files).
+4. **Upload the zip to the sandbox** over SFTP. Replace the old zip each time.
+5. **Wait for the next import.** The central node imports new zips on a schedule, usually once an hour.
+6. **Check the result.** Log in to the sandbox dashboard and open **Dashboards › Admin › Data source monitoring**. Find your `source_key`. You should see **Received**.
+
+   <Shot id="faq-received-row" />
+
+   Then open the Hypertension and Diabetes dashboard and check that the numbers match your own system.
+7. **Tell the admin when the sandbox looks right.** They switch you to the live national dashboard.
+
+</Steps>
+
+If your source shows **Failed**, the Error column says what to fix. Every message is explained in [Fix a failed import](../fix/#what-do-you-see). The questions senders ask most are answered in [Common questions when sending data](common-questions/).
+
+## Next step
+
+Build your first file: [Summary data file format (v3)](format-v3/#the-three-files-in-the-zip).

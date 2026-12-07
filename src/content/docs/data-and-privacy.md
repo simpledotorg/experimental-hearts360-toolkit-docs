@@ -20,3 +20,5 @@ These fields are only needed if you use the overdue patient list. If you do not 
 ### Age and gender
 
 Include date of birth (or age) and gender if you want age- and gender-based breakdowns.
+
+**See also:** [Upload patient data](../install/upload-patient-data/)

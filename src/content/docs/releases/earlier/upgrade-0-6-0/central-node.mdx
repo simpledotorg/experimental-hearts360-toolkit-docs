@@ -1,0 +1,182 @@
+---
+title: "Upgrade a Central Node"
+description: "Upgrade a HEARTS360 Toolkit central node from 0.5.1 to 0.6.0."
+sidebar:
+  label: "Upgrade a central node to 0.6.0"
+keywords:
+  - "upgrade"
+  - "central node"
+  - "0.5.1 to 0.6.0"
+  - "0.6.0"
+  - "mapping file"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, central node, 0.5.1 to 0.6.0, 0.6.0, mapping file"
+---
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../../0-8-0/upgrade/).
+:::
+
+:::note
+This guide covers both first-time Central Node setup and upgrades from an earlier version. Choose the section that matches your environment.
+:::
+
+### Before you start
+
+This guide explains how to upgrade the HEARTS360 Toolkit from **0.5.1 to 0.6.0**.
+
+#### Prerequisites
+
+- Make sure you are running version **0.5.1**. (If you are on 0.5.0, follow the [Migrate from v0.5.0 to v0.5.1](../../upgrade-0-5-1/) first.)
+- Open **Terminal** on Mac or **PowerShell** on Windows.
+- Make sure **Docker Desktop** is running.
+
+## Set Up a New Central Node
+
+### 1. Get the Central Node Code
+
+```bash
+git clone https://github.com/simpledotorg/h360tk_central_dashboard.git
+```
+
+This version includes the 0.6.0 database schema, import configuration, and mapping file.
+
+### 2. Configure the Environment
+
+Complete the `.env` file with your PostgreSQL, SFTP, and importer settings. Set the import schedule with `IMPORT_CRON`.
+
+### 3. Start the Containers
+
+```bash
+docker compose up -d
+```
+
+:::tip
+A new Central Node starts with a 0.6.0 database. You do not need to run the migration.
+:::
+
+### 5. Verify the Installation
+
+Complete the verification steps in Verify the Central Node.
+
+## Upgrade an Existing Central Node
+
+### 1. Record the Current Data
+
+Open Grafana and record one value or take a screenshot. Note the location you selected so you can compare the same view after the upgrade.
+
+### 2. Back Up the Database
+
+```bash
+docker exec postgres pg_dump -U heart360tk_root -Fc heart360tk_database -f /tmp/backup.dump
+docker cp postgres:/tmp/backup.dump ./heart360_central_backup_before_0.6.0.dump
+```
+
+Confirm that `heart360_central_backup_before_0.6.0.dump` exists in the project folder and is larger than 0 KB. Keep this backup in a safe location.
+
+### 3. Back Up the Configuration
+
+Copy `.env` and `docker-compose.yml` to a folder outside the project. These files can be restored if you need to roll back.
+
+### 4. Stop the Containers
+
+```bash
+docker compose down
+```
+
+:::caution
+Do not add `-v`. The `-v` option deletes the database.
+:::
+
+### 5. Set the New Version
+
+Open `.env` and set the version to:
+
+```bash
+HEART360TK_VERSION=0.6.0
+```
+
+### 6. Create the Mapping Folder and File
+
+From the project root:
+
+1. Create the folder `config/orgunit_mapping`.
+2. Inside the folder, create an empty file named `mapping.yaml`.
+
+An empty mapping file does not change the existing behavior. Create the folder before mounting it in the next step so Docker does not create it automatically.
+
+> **Note**: To add organisational unit mappings, see the [Org Unit Mapping Guide](../../../../admin/org-unit-mapping/)
+
+### 7. Add the Mapping Volume
+
+Add the volume to the `importer` service in `docker-compose.yml`:
+
+```yaml
+importer:
+  # ... existing settings ...
+  volumes:
+    - ./config/orgunit_mapping:/config/orgunit_mapping:ro
+```
+
+:::caution
+YAML is sensitive to indentation. One misplaced space can prevent the containers from starting. Validate the completed `docker-compose.yml` with an approved YAML validator before continuing.
+:::
+
+### 8. Pull the Images and Start the Containers
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### 9. Confirm That the Containers Are Running
+
+```bash
+docker ps
+```
+
+Wait until the database, importer, and Grafana containers are running.
+
+### 10. Run the Database Migration
+
+```bash
+docker exec postgres psql -U heart360tk_root -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.5.1_to_0.6.0.sql
+```
+
+The command should complete without stopping on an error.
+
+### 11. Restart Grafana
+
+```bash
+docker restart grafana
+```
+
+### 12. Verify the Upgrade
+
+Complete the checks in Verify the Central Node.
+
+## Verify the Central Node
+
+1. Log in to Grafana and refresh the page.
+2. Confirm that the **Hypertension and Diabetes Program** dashboard opens and that the **Change location** tree appears at the top.
+3. Select the same location used before the upgrade and compare the recorded value. It should match.
+4. Open **Dashboards › Admin**.
+5. Confirm that **Data source monitoring** and **Leaf Node - Monitoring Dashboard** are available.
+6. Open **Data source monitoring**. This is the monitoring view for a Central Node.
+
+### Data Source Monitoring Checks
+
+After an import runs, each Leaf Node should appear as a row in the table. The view includes:
+
+- **Import status:** Whether the latest data was received or failed.
+- **Timing:** The last data received and the last import attempt.
+- **Error:** The reason for a failed import.
+- **Summary cards:** The number of sources that received data, the number that failed, and when data was last received.
+- **Filters:** All, Received, and Failed, plus a search box for finding a source by name.

@@ -1,0 +1,31 @@
+---
+// Home page hero: Starlight's own hero (title, tagline, buttons) with a wide
+// product picture beside it. Starlight's hero image slot resizes every picture
+// to 400 px, which is too small for a device mockup, so the picture is added here.
+// The picture is src/assets/hero.png. If that file is missing, the hero shows
+// the text alone, at full width.
+import { Image } from 'astro:assets';
+import Default from '@astrojs/starlight/components/Hero.astro';
+
+const found = import.meta.glob<{ default: ImageMetadata }>('../../assets/hero.png', { eager: true });
+const art = Object.values(found)[0]?.default;
+const alt =
+	'The Hypertension dashboard on a laptop and a phone. It shows 2,968 patients protected from heart attacks and strokes, and the treatment outcomes: 56% of patients with BP controlled, 22% not controlled and 22% with no visit in the past 3 months.';
+---
+
+<div class:list={['home-hero', { 'has-art': Boolean(art) }]}>
+	<Default />
+	{
+		art && (
+			<Image
+				class="home-hero-art"
+				src={art}
+				alt={alt}
+				widths={[640, 960, 1280, art.width]}
+				sizes="(min-width: 72rem) 34rem, (min-width: 50rem) 60vw, 92vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+		)
+	}
+</div>

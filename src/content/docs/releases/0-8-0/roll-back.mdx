@@ -1,0 +1,108 @@
+---
+title: "Roll back to 0.7.0"
+description: "Return a HEARTS360 node from 0.8.0 to 0.7.0 with the backup you took before the upgrade."
+sidebar:
+  label: "Roll back to 0.7.0"
+keywords:
+  - "roll back"
+  - "rollback"
+  - "downgrade"
+  - "revert"
+  - "undo upgrade"
+  - "restore backup"
+  - "restore database"
+  - "0.8.0 to 0.7.0"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "roll back, rollback, downgrade, revert, undo upgrade, restore backup, restore database, 0.8.0 to 0.7.0"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+This page is for the person who upgraded a node to 0.8.0 and needs to return to 0.7.0. It uses the database backup and the settings files you saved during the upgrade. At the end, the node runs 0.7.0 again with the numbers it had before the upgrade.
+
+## Before you start
+
+You need three things from the upgrade. If one is missing, read the step below that uses it before you begin.
+
+:::note
+- The file `heart360_backup_before_0.8.0.dump` from Step 2 of [Upgrade to 0.8.0](../upgrade/#step-2--back-up-the-database).
+- The copies of `.env` and `docker-compose.yml` from Step 3.
+- The number and location you recorded in Step 1, so you can check the result.
+:::
+
+:::caution
+**Roll back the leaf nodes first, then the central node.** This is the reverse of the upgrade order. A 0.7.0 central node refuses the version 3 files that a 0.8.0 leaf node sends, so a central node that goes back first would stop receiving data from every upgraded leaf.
+:::
+
+Anything that was imported or uploaded after the backup is not in the backup. On a central node this does not matter much, because the sources send their full history again at the next import. On a leaf node, upload again any patient file you added after the backup.
+
+## Roll back one node
+
+Do these steps on each node you roll back.
+
+<Steps>
+
+1. **Stop the containers.** Do not add `-v`, because that would delete your database.
+
+    ```bash
+    docker compose down
+    ```
+
+2. **Put back the old settings.** Copy the `.env` and `docker-compose.yml` you saved in Step 3 back into the project folder. If you did not save them, open `.env` and set the version line to:
+
+    ```ini title=".env"
+    HEART360TK_VERSION=0.7.0
+    ```
+
+3. **Start only the database.** The restore in the next step needs a running database container, and nothing else should use the database while it runs.
+
+    ```bash
+    docker compose up -d postgres
+    docker ps
+    ```
+
+    You should see `postgres` with the status Up and `(healthy)`. Wait until it does.
+
+4. **Restore the backup.** The second command reads the database user name from the container.
+
+    ```bash
+    docker cp ./heart360_backup_before_0.8.0.dump postgres:/tmp/backup.dump
+
+    docker exec postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d heart360tk_database --clean --if-exists /tmp/backup.dump'
+    ```
+
+    On Windows PowerShell, run `docker exec -it postgres sh` first, then type the `pg_restore` part inside the container, then `exit`.
+
+5. **Start everything.**
+
+    ```bash
+    docker compose up -d
+    ```
+
+    Use `docker compose up -d --build` only if you build the images from the source code.
+
+6. **Check the result.** Log in to Grafana and open the location you noted in Step 1 of the upgrade. You should see the same number as before the upgrade.
+
+</Steps>
+
+## What the roll back does and does not undo
+
+The restore puts your numbers back as they were when you took the backup. It replaces every table that is in the backup and leaves other tables alone. The 0.8.0 migration made two changes to the database:
+
+- It added the column `loaded_signature` to `heart360tk_reporting.import_source_control`. That table is in the backup, so the restore replaces it and the column is gone.
+- It added the table `heart360tk_reporting.indicator_metrics`, which holds the numbers from version 3 files. That table is not in the backup, so it stays. Version 0.7.0 does not read it, so you do not need to remove it. The next upgrade to 0.8.0 keeps it as it is.
+
+Restore the database as well as the code. If you put back only the 0.7.0 code, the 0.8.0 column and table stay, and the numbers imported after the upgrade stay with them.
+
+If you added a `restricted_indicator_groups` block to `mapping.yaml` in Step 10 of the upgrade, putting back your saved settings does not remove it. Version 0.7.0 was not written to read this block. Before you start everything in step 5 on this page, put a `#` in front of each line of the block. You can remove the `#` signs again at the next upgrade.
+
+## Next step
+
+When you are ready to try again, start from [Upgrade to 0.8.0](../upgrade/#before-you-start). If the roll back itself fails, see [Still stuck?](../../../fix/#still-stuck) for what to send when you ask for help.

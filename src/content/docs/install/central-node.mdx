@@ -1,0 +1,180 @@
+---
+title: "Set up a central node"
+description: "Install the server behind a national or state HEARTS360 dashboard, turn the importer on and open the ports for senders."
+sidebar:
+  label: "Install a central node (national)"
+keywords:
+  - "central node"
+  - "national dashboard"
+  - "state dashboard"
+  - "install central"
+  - "importer"
+  - "IMPORT_AGGREGATE_DATA"
+  - "IMPORT_CRON"
+  - "SFTP"
+  - "port 2222"
+  - "ports"
+  - "firewall"
+  - ".env"
+  - "passwords"
+  - "sample data"
+  - "docker compose"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "central node, national dashboard, state dashboard, install central, importer, IMPORT_AGGREGATE_DATA, IMPORT_CRON, SFTP, port 2222, ports, firewall, .env, passwords, sample data, docker compose"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This guide is for a national or state team that installs a central node for the first time. A central node is the dashboard that combines summary numbers from several leaf nodes, EHRs and ministry sources. At the end you have a central node on 0.8.0 that checks for new files every hour and is ready for its first source. You do not need a leaf node first.
+
+## Before you start
+
+- Open **Terminal** on Mac or **PowerShell** on Windows.
+- Make sure Docker is running: **Docker Desktop** on Windows or macOS, or the Docker service on a Linux server.
+- Make sure Git is installed, because the first step downloads the code with it.
+- Decide where people will reach the server. You will open port `3000` for the dashboards and port `2222` for file uploads in the last step.
+- Agree who does what between the EHR team and the central admin. See [National dashboard: who does what](../../national-dashboard/#who-does-what).
+
+## Get the code
+
+<Steps>
+
+1. **Get the central node code.** Download the code and open its folder. The folder holds the settings file `.env`, the file `docker-compose.yml` that starts the services, and a folder for uploads.
+
+   ```bash
+   git clone https://github.com/simpledotorg/h360tk_central_dashboard.git
+   cd h360tk_central_dashboard
+   ```
+
+2. **Set the version.** Open the file `.env` in a text editor and set the version line. The node installs whatever release is written here, and the repository can still name an older one.
+
+   ```ini title=".env"
+   HEART360TK_VERSION=0.8.0
+   ```
+
+3. **Remove the sample data.** The repository comes with three sample zip files and an example `mapping.yaml`. Remove them before the first start. If you leave them in, the sample numbers are imported and show on your dashboard.
+
+   ```bash
+   rm data/sftp-upload/*.zip
+   ```
+
+   The file `config/orgunit_mapping/mapping.yaml` holds example rules. Replace its content with your own rules, or leave the file empty. An empty file changes nothing. You can add rules later with [Org unit mapping](../../admin/org-unit-mapping/#fix-a-place-in-five-steps).
+
+</Steps>
+
+## Configure the environment
+
+Complete the `.env` file with your PostgreSQL, SFTP, and importer settings. Set the import schedule with `IMPORT_CRON`.
+
+The importer is the service that reads the uploaded zip files and loads them into the dashboard. It needs every line shown below. Fill in each one. Some empty lines stop the importer when it starts. Others make every import fail or find no files.
+
+### Turn the importer on
+
+:::caution
+The importer runs only when `IMPORT_AGGREGATE_DATA` is `true`. The `.env` in the repository already sets it to `true`. If the line is missing or has another value, the importer is off and nothing is imported, however many files are uploaded.
+:::
+
+Set these lines in `.env`:
+
+```ini title=".env"
+IMPORT_AGGREGATE_DATA=true
+IMPORT_CRON=10 * * * *
+IMPORT_PROTOCOL=sftp
+IMPORT_FOLDER_PATH=/upload
+SFTP_HOST=sftp
+SFTP_PORT=22
+SFTP_USER=h360tk_sftp
+SFTP_PASSWORD=<the same password as in sftp_config/users.conf>
+SFTP_TIMEOUT=60
+POSTGRES_HOST=postgres
+POSTGRES_DB=heart360tk_database
+POSTGRES_USER=heart360tk
+POSTGRES_PASSWORD=<keep the value from the repository>
+```
+
+| Setting | What it does |
+| --- | --- |
+| `IMPORT_AGGREGATE_DATA` | Turns the importer on when it is `true`. |
+| `IMPORT_CRON` | Sets when the import runs, as a five-field cron expression. `10 * * * *` runs it at 10 minutes past every hour. |
+| `IMPORT_PROTOCOL` | Must be `sftp`. No other value is supported. |
+| `IMPORT_FOLDER_PATH` | The folder the importer reads. All sources upload to this one folder. |
+| `SFTP_HOST` | `sftp` is the name of the upload service in the same `docker-compose.yml`. Keep it. |
+| `SFTP_USER` and `SFTP_PASSWORD` | The login the importer uses to read the upload folder. Senders use the same login to upload. |
+
+### Change the passwords
+
+Change two passwords before anyone outside your team can reach the server. Each one needs care, because it is stored in two places.
+
+- **`SFTP_PASSWORD`:** change it in `.env` and in `sftp_config/users.conf`. The two values must be the same, or the importer cannot read the upload folder.
+- **`GF_PASSWORD`:** this is the password of the Grafana user `admin`. Change it in `.env`.
+
+Leave `POSTGRES_PASSWORD` as it is in the repository. The database user `heart360tk` gets its password when the database is first created, so changing the value in `.env` alone breaks the importer. If you must change it, also run `ALTER USER heart360tk PASSWORD '...'` in the database.
+
+## Start and check the node
+
+<Steps>
+
+1. **Start the containers.**
+
+   ```bash
+   docker compose up -d
+   docker ps
+   ```
+
+   Wait until `postgres` shows `healthy`. The first start takes about 80 seconds. A new central node starts with a 0.8.0 database. You do not need to run the migration.
+
+   Then check that the importer is on:
+
+   ```bash
+   docker compose logs importer
+   ```
+
+   You should see these two lines:
+
+   ```text
+   IMPORT_AGGREGATE_DATA : True
+   Scheduler started. Import will run on cron: '10 * * * *'
+   ```
+
+   If you see `Importer is disabled (IMPORT_AGGREGATE_DATA=false). Container will exit.`, the value in `.env` is not `true`. Correct it and run `docker compose up -d` again. If you see `Invalid IMPORT_CRON expression`, the `IMPORT_CRON` line is empty or is not five fields.
+
+2. **Verify the installation.**
+
+   - Open `http://<your-host>:3000` in a browser. Sign in with the user `admin` and the password in `GF_PASSWORD` in `.env`.
+   - Confirm that the **Hypertension and Diabetes Program** dashboard opens and that the **Change location** tree appears at the top.
+   - Open **Dashboards › Admin**.
+   - Confirm that **Data source monitoring** and **Leaf Node - Monitoring Dashboard** are available.
+   - Open **Data source monitoring**. This is the monitoring view for a central node.
+
+   You should see an empty table. A source gets its row after the central node reads its first zip, so an empty page at this point is correct.
+
+3. **Open the ports.** Open two ports on the server's firewall so that people and senders can reach the node:
+
+   - Port `3000` is for the dashboards.
+   - Port `2222` is for file uploads over SFTP.
+
+   Port `5432`, the database, is not published. Keep it closed.
+
+</Steps>
+
+## Data source monitoring
+
+After an import runs, each source appears as a row on **Data source monitoring**, with its import status, the time data was last received and the reason for a failed import. The page and its controls are explained in [Add and manage data sources](../../admin/data-sources/).
+
+<Shot id="monitoring-overview" />
+
+If a source has uploaded a file and the page stays empty after the next import time, see [Nothing shows at all](../../fix/missing-numbers/#nothing-shows-at-all).
+
+## Next step
+
+The node is ready, but it has no data yet. Add your first source, give it a source key and tell the sender where to upload: [Add and manage data sources](../../admin/data-sources/#add-a-new-source).
+
+To try the importer on a test node before a real source sends data, see [Test a central node with sample data](../try-sample-data/).

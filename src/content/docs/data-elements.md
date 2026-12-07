@@ -36,3 +36,5 @@ The EHR creates the patient file shown above ([view sample file](https://github.
 | Diastolic BP | Diastolic blood pressure reading as a number. E.g. 82 | **Required** |
 | Blood Sugar Type | Type of test, e.g. fasting, random, hba1c. Free text. | **Required.** Defaults to random if a value is given with no type. |
 | Blood Sugar Value | Blood sugar reading as a number. e.g. 110 | **Required.** |
+
+**See also:** [Upload patient data: column names and date formats](../install/upload-patient-data/#data-ingestion-script)

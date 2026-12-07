@@ -1,0 +1,230 @@
+{
+  "cascades-overview": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Overview indicators row on a national dashboard.",
+    "alt": "The national dashboard with the Screening cascade, the Treatment cascade and the count of patients protected from heart attacks and strokes."
+  },
+  "cascades-pair": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Screening cascade and the Treatment cascade.",
+    "alt": "The Screening cascade and the Treatment cascade side by side, each with a grey 100% bar followed by smaller coloured bars."
+  },
+  "cascade-screening": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Screening cascade: eligible adults, adults screened, raised blood pressure, starter medicine and diagnosed this year.",
+    "alt": "The Screening cascade with five bars: adults eligible for screening, adults screened, BP 140/90 or over, given starter medicine and diagnosed this year."
+  },
+  "cascade-treatment": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Treatment cascade: estimated people with hypertension, registered, under care and controlled.",
+    "alt": "The Treatment cascade with four bars: estimated people with hypertension, cumulative registered patients, patients under care and patients with BP controlled."
+  },
+  "cascades-drill-down": {
+    "kind": "mp4",
+    "ext": "mp4",
+    "caption": "The cascades show for All locations, a province and a district. They are hidden for a clinic.",
+    "alt": "Screen recording of the location tree. The cascades change for a province and a district and disappear for a clinic."
+  },
+  "cascade-no-data": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "With no screening source, the Screening cascade says No data.",
+    "alt": "The Screening cascade with grey bars labelled No data, beside a Treatment cascade that shows numbers."
+  },
+  "leaf-dashboard": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A leaf node dashboard after the first upload.",
+    "alt": "The Hypertension tab of a leaf node dashboard, with Change location, the Hypertension, Diabetes and Overdue list tabs, and the Program management indicators, starting with Hypertension treatment outcomes."
+  },
+  "monitoring-overview": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Data source monitoring page.",
+    "alt": "The Data source monitoring table with one row for each source and columns for status, last received time, error, data availability, data flow and org unit mapping."
+  },
+  "force-import-button": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Force import button.",
+    "alt": "The top of Data source monitoring with the Force import button highlighted."
+  },
+  "monitoring-pause-switch": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A paused source. Its zip is skipped until you turn the data flow back on.",
+    "alt": "A source row whose Data flow control shows that the source is paused."
+  },
+  "purge-source": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Tick one source, then press the purge button.",
+    "alt": "Data source monitoring with one source ticked and the purge button visible."
+  },
+  "monitoring-failed-rows": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The Error column says why each import failed.",
+    "alt": "Data source monitoring with four failed sources. The Error column gives the reason for each one."
+  },
+  "refused-file-to-received": {
+    "kind": "mp4",
+    "ext": "mp4",
+    "caption": "From Failed to Received: fix the file, upload it again and import.",
+    "alt": "Screen recording of a failed source that turns to Received after a corrected file is uploaded and imported."
+  },
+  "error-with-line-numbers": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "One message lists every problem in the file, with line numbers.",
+    "alt": "An Error column message that lists two problems in indicators.csv with their line numbers."
+  },
+  "restricted-warning-row": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A source that sent a restricted indicator: Received, with a warning.",
+    "alt": "A source row that shows Received with a warning that names the dropped indicators."
+  },
+  "monitoring-broken-yaml": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "After a mistake in mapping.yaml, every source says Default and the page shows no message.",
+    "alt": "Data source monitoring after a broken mapping.yaml. Every source keeps its earlier status, the Org unit mapping column says Default for each source, and there is no error message."
+  },
+  "leaf-export-status": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "An example of a failed export: the first export worked, then the SFTP password was changed and the next one failed. The failure reason is one of the messages in the tables below.",
+    "alt": "The Leaf Node Monitoring Dashboard. Last export status says Failed. The Recent export attempts table has two rows: a Success, then a Failed attempt with the failure reason SFTP login rejected, check credentials."
+  },
+  "location-tree": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Places form a tree. Province A is level 1.",
+    "alt": "The location tree on the dashboard, with a province open to show its districts and clinics."
+  },
+  "mapping-find-id": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The two values every rule needs: the source key and the ID of the place.",
+    "alt": "metadata.json with the source_key highlighted, and orgunit.csv with the id and level of one row highlighted."
+  },
+  "mapping-duplicate-before-after": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Before the rule the city shows twice. After the rule it shows once.",
+    "alt": "Before: the location tree lists Eastville and EASTVILLE. After: it lists Eastville once."
+  },
+  "mapping-walkthrough": {
+    "kind": "mp4",
+    "ext": "mp4",
+    "caption": "A duplicate city fixed with one mapping rule.",
+    "alt": "Screen recording of a city that shows twice on the dashboard. One mapping rule joins the two, and the location tree shows it once."
+  },
+  "mapping-ministry-names": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Northtown once, with numbers from the ministry files and the EHR.",
+    "alt": "Northtown shown once, with its population, screening and patient numbers in the same cascades."
+  },
+  "mapping-conflict-row": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The second source fails with a Mapping conflict.",
+    "alt": "A failed source row with a Mapping conflict message that names the clinic and the source that already uses it."
+  },
+  "branding-login-before": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The default login page.",
+    "alt": "The login page with the default HEARTS360 logo and title."
+  },
+  "branding-login-after": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The login page with custom branding.",
+    "alt": "The login page with a custom logo and title."
+  },
+  "branding-before-after": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Default branding and custom branding.",
+    "alt": "The login page with the default branding on the left and custom branding on the right."
+  },
+  "branding-top-left": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The custom logo in the top-left corner and the custom icon on the browser tab.",
+    "alt": "A browser tab with a custom icon and title, above a dashboard header with a custom logo."
+  },
+  "branding-walkthrough": {
+    "kind": "mp4",
+    "ext": "mp4",
+    "caption": "Add three files, restart, refresh.",
+    "alt": "Screen recording: three files are added to the branding folder, the dashboard is restarted, and the login page shows the new logo and title."
+  },
+  "faq-ref-month-error": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "The message for a wrong ref_month.",
+    "alt": "The error message for a ref_month that is not the first day of the month."
+  },
+  "faq-duplicate-name": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Two spellings count as two places.",
+    "alt": "The location tree showing the same city twice, once in capital letters."
+  },
+  "faq-prevalence-fraction": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Prevalence sent as 0.30: the estimate is 100 times too small.",
+    "alt": "A Treatment cascade whose first bar shows 30 people where 3,000 are expected."
+  },
+  "faq-last-month-only": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A file with only the latest month removes the earlier months.",
+    "alt": "The same clinic before and after a file with only the latest month: the total drops from 900 to 100."
+  },
+  "faq-received-row": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Your row after a successful import.",
+    "alt": "A source row that shows Received, with the time it was last received."
+  },
+  "faq-access-denied": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "What a user without admin rights sees.",
+    "alt": "The Access Denied page that a user without admin rights sees on Data source monitoring."
+  },
+  "refresh-initial-state": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Before the first refresh, Overall Status is Idle.",
+    "alt": "The Data Refresh Dashboard before the first refresh. The four cards read Overall Status Idle (Waiting for first run), Last Refreshed Loading, Last Refresh Duration 0 s and Success Rate 0%. Below them are a blue Refresh Dashboard button and the empty Refresh Time and Refresh Age charts."
+  },
+  "refresh-queued": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "After you click Refresh Dashboard, the status is Queued and the button says Refresh in queue.",
+    "alt": "The Data Refresh Dashboard with Overall Status Queued (Refresh queued, waiting to start) and an orange button that says Refresh in queue."
+  },
+  "refresh-success": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A finished refresh: Overall Status is All Good, with the time of the refresh and how long it took.",
+    "alt": "The top of the Data Refresh Dashboard after a refresh. Overall Status says All Good, Last Refreshed shows the date and time, and Last Refresh Duration is 0.7 s."
+  },
+  "refresh-access-denied": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "What a user who is not an admin sees.",
+    "alt": "The Data Refresh Dashboard for a user who is not an admin. A red banner says Access Denied: You must be a admin to view this page. There are no cards and no Refresh Dashboard button, and the Refresh Time and Refresh Age charts are empty."
+  }
+}

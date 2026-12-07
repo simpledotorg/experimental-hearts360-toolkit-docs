@@ -1,0 +1,251 @@
+---
+title: "Try a national dashboard with sample data"
+description: "Load a population file, two leaf node files and a screening file into a test central node, one at a time, and check what the dashboard shows after each step."
+sidebar:
+  label: "Test a central node with sample data"
+keywords:
+  - "sample data"
+  - "test data"
+  - "demo"
+  - "try it"
+  - "trial"
+  - "happy flow"
+  - "test central node"
+  - "population file"
+  - "screening file"
+  - "leaf node zip"
+  - "Force import"
+  - "cascade"
+  - "Province A"
+  - "District A1"
+  - "Clinic A1-1"
+  - "mapping.yaml"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "sample data, test data, demo, try it, trial, happy flow, test central node, population file, screening file, leaf node zip, Force import, cascade, Province A, District A1, Clinic A1-1, mapping.yaml"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This page is for a developer or admin who has just set up a central node and wants to test it end to end. You copy four sample zip files into the node's upload folder, one step at a time, press **Force import** and check **Data source monitoring** and the cascade bars after each step. At the end you know that the importer, `mapping.yaml` and the restricted indicators work, and you know the loop you will use with real sources. It takes about 15 minutes.
+
+## Before you start
+
+- **Use a test central node.** Install one as described in [Set up a central node](../central-node/), including step 3, which removes the repository's own sample files. Never load these files into a central node with real data. The sample numbers would mix with the real numbers on the dashboard, and you would have to purge each sample source to remove them.
+- **Turn the importer on.** `IMPORT_AGGREGATE_DATA` must be `true` in `.env`. See [Turn the importer on](../central-node/#turn-the-importer-on).
+- **Know where to put the files.** On the server, the upload folder is `data/sftp-upload/` inside the central node's folder. Copying a file there is the same as a source uploading it over SFTP to `/upload` on port `2222`.
+- **Keep the file names.** Do not rename the files, not even the misspelt one. The importer only accepts a zip whose name matches the source key inside it.
+
+### Put the sample mapping file in place
+
+The population and screening files name their places with codes and capital letters, such as `DISTRICT A1`. The leaf node files use names such as `District A1`. The mapping file below puts both on the same places, so each place shows once. It also allows only the two sample ministry sources to send screening and population numbers.
+
+Replace the content of `config/orgunit_mapping/mapping.yaml` with this text and save the file. You do not need to restart anything, because the importer reads the file every time it runs.
+
+```yaml title="config/orgunit_mapping/mapping.yaml"
+# Sample mapping file for "Try a national dashboard with sample data".
+# The ministry files use codes and capital letters ("DISTRICT A1").
+# These rules put them on the names the leaf nodes use ("District A1").
+
+# Only these sources may send these numbers.
+restricted_indicator_groups:
+  screening:
+    indicators:
+      - screening.screened
+      - screening.raised_bp
+      - screening.starter_medicine
+    allowed_sources:
+      - screening_indicators
+  population:
+    indicators:
+      - population.eligible_18plus
+      - population.htn_prevalence_pct
+    allowed_sources:
+      - eligible_population_and_prevelance
+
+eligible_population_and_prevelance:
+  mappings: &ministry_places
+    - sourceOrgUnitId: "100"   # "PROVINCE A"
+      targetOrgUnitName: "Province A"
+      targetOrgUnitHierarchy: []
+    - sourceOrgUnitId: "200"   # "PROVINCE B"
+      targetOrgUnitName: "Province B"
+      targetOrgUnitHierarchy: []
+    - sourceOrgUnitId: "101"   # "DISTRICT A1"
+      targetOrgUnitName: "District A1"
+      targetOrgUnitHierarchy: ["Province A"]
+    - sourceOrgUnitId: "102"   # "DISTRICT A2"
+      targetOrgUnitName: "District A2"
+      targetOrgUnitHierarchy: ["Province A"]
+    - sourceOrgUnitId: "103"   # "DISTRICT A3"
+      targetOrgUnitName: "District A3"
+      targetOrgUnitHierarchy: ["Province A"]
+    - sourceOrgUnitId: "201"   # "DISTRICT B1"
+      targetOrgUnitName: "District B1"
+      targetOrgUnitHierarchy: ["Province B"]
+    - sourceOrgUnitId: "202"   # "DISTRICT B2"
+      targetOrgUnitName: "District B2"
+      targetOrgUnitHierarchy: ["Province B"]
+    - sourceOrgUnitId: "203"   # "DISTRICT B3"
+      targetOrgUnitName: "District B3"
+      targetOrgUnitHierarchy: ["Province B"]
+
+screening_indicators:
+  mappings: *ministry_places
+```
+
+The rules in this file are explained in [Org unit mapping](../../admin/org-unit-mapping/) and [Restrict indicators](../../admin/restrict-indicators/).
+
+## The sample places and numbers
+
+You do not need to remember this table. Each step repeats the numbers to check, so come back here only if a number looks wrong.
+
+The population and screening files cover all 6 districts. The two leaf node files cover only District A1 and District B1. So the other 4 districts show population and screening numbers but no patients. This is expected.
+
+| Place | Adults (18+) | Screened | BP ≥ 140/90 | Given starter medicine | Patients from |
+| --- | --- | --- | --- | --- | --- |
+| District A1 | 10,000 | 1,000 | 200 | 100 | Leaf node 1 (Clinic A1-1, Clinic A1-2) |
+| District A2 | 20,000 | 2,000 | 400 | 200 | none |
+| District A3 | 30,000 | 3,000 | 600 | 300 | none |
+| District B1 | 40,000 | 4,000 | 800 | 400 | Leaf node 2 (Clinic B1-1, Clinic B1-2) |
+| District B2 | 50,000 | 5,000 | 1,000 | 500 | none |
+| District B3 | 60,000 | 6,000 | 1,200 | 600 | none |
+| All Locations | 210,000 | 21,000 | 4,200 | 2,100 | |
+
+The prevalence of hypertension is 30% in every district. So the estimated number of adults with hypertension is 30% of the adults: 63,000 for All Locations.
+
+The patient numbers from the two leaf node files depend on the month in which you run the test, so they are not listed here.
+
+## Step 1: Send the population file
+
+<Steps>
+
+1. Download [eligible_population_and_prevelance.zip](../../downloads/eligible_population_and_prevelance.zip) and copy it into the upload folder.
+2. Go to **Dashboards › Admin › Data source monitoring** and press **Force import**. A message says "Force import requested. It will start shortly."
+3. Wait about 20 seconds, then reload the page.
+
+</Steps>
+
+**What you should see**
+
+- Data source monitoring says **1 of 1** data sources received data on their latest attempt. It has one row:
+
+  | Source | Status |
+  | --- | --- |
+  | `eligible_population_and_prevelance` | Received |
+
+- Open **Dashboards › HEARTS360 Dashboards › Hypertension and Diabetes Program** and click **Change location**. It lists Province A and Province B with their 6 districts.
+
+<Shot id="monitoring-overview" />
+
+## Step 2: Send the two leaf node files
+
+<Steps>
+
+1. Download [leaf_node_1.zip](../../downloads/leaf_node_1.zip) and [leaf_node_2.zip](../../downloads/leaf_node_2.zip) and copy both into the upload folder. Leave the population file there.
+2. On Data source monitoring, press **Force import**.
+3. Wait about 20 seconds, then reload the page.
+
+</Steps>
+
+**What you should see**
+
+- Data source monitoring says **3 of 3** received. It has three rows:
+
+  | Source | Status |
+  | --- | --- |
+  | `eligible_population_and_prevelance` | Received |
+  | `leaf_node_1` | Received |
+  | `leaf_node_2` | Received |
+
+- **Change location** now also shows Clinic A1-1 and Clinic A1-2 under District A1, and Clinic B1-1 and Clinic B1-2 under District B1. Each place shows once. If a place shows twice, `mapping.yaml` is not in place.
+- At All Locations, these bars hold a number:
+
+  | Cascade | Bar | Number |
+  | --- | --- | --- |
+  | Screening | Adults eligible for screening | 210,000 |
+  | Treatment | Estimated people with hypertension | 63,000 |
+  | Treatment | Cumulative registered patients | the leaf nodes' count for the month |
+  | Treatment | Patients under care | the leaf nodes' count for the month |
+  | Treatment | Patients with BP controlled | the leaf nodes' count for the month |
+
+- **Adults screened** and **BP ≥ 140/90** say "No data", because the screening file has not been sent yet.
+
+<Shot id="location-tree" />
+
+## Step 3: Send the screening file
+
+<Steps>
+
+1. Download [screening_indicators.zip](../../downloads/screening_indicators.zip) and copy it into the upload folder.
+2. On Data source monitoring, press **Force import**.
+3. Wait about 20 seconds, then reload the page.
+
+</Steps>
+
+**What you should see**
+
+- Data source monitoring says **4 of 4** received. It has four rows, all **Received**: `eligible_population_and_prevelance`, `leaf_node_1`, `leaf_node_2` and `screening_indicators`.
+- The three screening bars now hold a number:
+
+  | Place | Adults screened | BP ≥ 140/90 | Given starter medicine |
+  | --- | --- | --- | --- |
+  | All Locations | 21,000 | 4,200 | 2,100 |
+  | District A1 | 1,000 | 200 | 100 |
+  | District A2 | 2,000 | 400 | 200 |
+
+  To check a district, click **Change location** and pick it. District A2 has no patient numbers, because no leaf node file covers it.
+
+<Shot id="cascades-overview" />
+
+## Step 4: Import again with nothing changed
+
+<Steps>
+
+1. On Data source monitoring, press **Force import** again, without changing any file.
+2. Wait about 20 seconds, then reload the page.
+
+</Steps>
+
+**What you should see**
+
+- No number on the dashboard changes.
+- On Data source monitoring, the **Last received** time of each source stays the same. The central node does not import a version 3 zip again when nothing in it has changed. See [I sent a new file and nothing changed](../../fix/missing-numbers/#i-sent-a-new-file-and-nothing-changed).
+
+## If something looks wrong
+
+| What you see | What to do |
+| --- | --- |
+| A source shows **Failed** | Read the Error column. A file with a changed name is refused, so download it again and copy it in without renaming it. Find the message in [Fix a failed import](../../fix/). |
+| Nothing happens after Force import | Wait 30 seconds and reload. If the page is still empty, check that the importer is on, as described in [Nothing shows at all](../../fix/missing-numbers/#nothing-shows-at-all). |
+| A place shows twice in the location tree | Check that `mapping.yaml` has the content above, then press Force import again. See [Org unit mapping](../../admin/org-unit-mapping/). |
+| A number differs from the table above | Check which place and month you picked. Then see [Numbers are missing](../../fix/missing-numbers/). |
+
+## Start over
+
+To run the test again from an empty node, delete its database and the sample files. Run these commands in the central node's folder.
+
+:::danger[This deletes all data on the node]
+These commands delete the database of this central node, with every number it holds. Run them only on a test node.
+:::
+
+```bash
+docker compose down
+rm -rf .database
+rm data/sftp-upload/*.zip
+docker compose up -d
+```
+
+When `postgres` shows `healthy` in `docker ps`, sign in again with the user `admin` and the password in `GF_PASSWORD`, and start again at step 1.
+
+## Next step
+
+- When you are ready for real data, start the test node again from empty, or install a new node, and add your first real source: [Add and manage data sources](../../admin/data-sources/#add-a-new-source).
+- To see which indicator and which source feed each cascade bar, read [Data for the cascade graphs](../../dashboards/cascades/).

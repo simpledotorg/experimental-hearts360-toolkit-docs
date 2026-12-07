@@ -1,0 +1,243 @@
+---
+title: "Change the logo, browser icon and title"
+description: "Put your own logo, browser tab icon and login title on a HEARTS360 dashboard by adding up to three files to the branding folder."
+sidebar:
+  label: "Branding: logo, icon and title"
+keywords:
+  - "branding"
+  - "logo"
+  - "favicon"
+  - "icon"
+  - "browser tab"
+  - "title"
+  - "login page"
+  - "white label"
+  - "custom logo"
+  - "ministry logo"
+  - "logo.svg"
+  - "favicon.png"
+  - "text.env"
+  - "restore default"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "branding, logo, favicon, icon, browser tab, title, login page, white label, custom logo, ministry logo, logo.svg, favicon.png, text.env, restore default"
+---
+
+import { FileTree, Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+import Video from '../../../components/Video.astro';
+import Fig from '../../../components/Fig.astro';
+
+This page is for the developer or admin who runs a leaf node or a central node and wants the dashboard to show their own logo, browser tab icon and login title. Branding works the same way on both node types. You add up to three files to one folder and restart one container. **No code changes, no rebuild.** At the end, the login page and the browser tab show your branding.
+
+:::note[Requires release 0.8.0 or later]
+Branding was introduced in 0.8.0. On 0.7.0 and earlier, the `branding/` folder has no effect and the steps in this guide will not change anything. To confirm which release you are on, check the version line in your `.env` file:
+
+```bash
+grep HEART360TK_VERSION .env
+```
+
+If it reports anything below 0.8.0, upgrade first by following [Upgrade to 0.8.0](../../releases/0-8-0/upgrade/#before-you-start), then return here. You also need a terminal in the folder that holds `docker-compose.yml` and `.env`.
+:::
+
+<Video id="branding-walkthrough" />
+
+<Fig src="confluence/branding/login-default-and-custom.png" alt={"Two login pages side by side. Left: the default HEARTS360 logo and title, with an empty branding folder. Right: a custom logo and the title \"Example Health Authority\", with logo.svg and text.env in place."} caption={"The default login page and a branded one."} />
+
+## What you can change
+
+|  | **Item** | **Where you see it** | **File you add** |
+| --- | --- | --- | --- |
+| 1 | **Logo** | Login page and the top-left corner once you are signed in | `branding/logo.svg` |
+| 2 | **Browser tab icon** (favicon) | The small icon on the browser tab | `branding/favicon.png` |
+| 3 | **Title** | Login page heading and browser tab name | `branding/text.env` |
+
+All three files go in the branding folder, which sits next to `docker-compose.yml`:
+
+<FileTree>
+- docker-compose.yml
+- .env
+- branding/
+  - logo.svg the logo
+  - favicon.png the browser tab icon
+  - text.env the login title
+</FileTree>
+
+You can add one file, two, or all three. Anything you leave out keeps the HEARTS360 default.
+
+## How it works
+
+Every time the dashboard starts, it reads the `branding/` folder and uses each valid file it finds. If a file is missing or invalid, that item keeps the HEARTS360 default, so a wrong file never breaks the dashboard and nothing in your repository is overwritten.
+
+## Step by step
+
+### Prepare: check the volume
+
+Grafana reads your files through a volume. Open `docker-compose.yml` and make sure the grafana service has this branding line. Add this one line only. Do not add any other volume:
+
+```yaml title="docker-compose.yml"
+grafana:
+  volumes:
+    - ./branding:/var/lib/grafana/branding:ro
+```
+
+This line is new in 0.8.0. Add it yourself if it is not there. Without it, nothing you put in `branding/` has any effect.
+
+If you edited `docker-compose.yml`, recreate the container so Grafana picks up the new volume:
+
+```bash
+docker compose up -d grafana
+```
+
+A restart is not enough here. Docker only applies a new volume when the container is created, so `docker compose restart grafana` would keep the old settings.
+
+### Add your files and restart
+
+<Steps>
+
+1. **Open the branding folder.**
+
+   ```bash
+   cd h360tk_demo  # your project repository name
+   ls branding
+   ```
+
+   If the folder does not exist yet, create it:
+
+   ```bash
+   mkdir -p branding
+   ```
+
+2. **Add your logo.** Save your logo as `logo.svg` and copy it into `branding/`.
+
+   ```bash
+   cp /path/to/your-logo.svg branding/logo.svg
+   ```
+
+   | **Rule** | **Why it matters** |
+   | --- | --- |
+   | Use a real **SVG** file | PNG and JPG files are ignored. Renaming `logo.png` to `logo.svg` does not work because the file must contain SVG markup. |
+   | Name it exactly `logo.svg` | Use lower case, no spaces, and no variants such as `logo (1).svg`. |
+   | Use a **square** logo, around **370 × 370** | The login page and corner placement both use a square space, so a wide logo appears small. |
+
+   Check it is really an SVG before you go on. This should print a line of SVG markup:
+
+   ```bash
+   head -c 200 branding/logo.svg
+   ```
+
+3. **Add your browser tab icon.** Save your icon as `favicon.png` and copy it into `branding/`.
+
+   ```bash
+   cp /path/to/your-icon.png branding/favicon.png
+   ```
+
+   | **Rule** | **Why** |
+   | --- | --- |
+   | Must be a real **PNG** file | The dashboard checks the file's contents, not its name. Renaming a JPG to .png will not work. |
+   | Name it exactly `favicon.png` | Lower case, no spaces. |
+   | **32 × 32** works best | It is only ever shown at tab size. Fine detail and small text disappear. |
+
+   <Fig src="confluence/branding/tab-icon-default-and-custom.png" alt={"The default tab icon and a custom tab icon, each at actual size (32 × 32) and enlarged."} caption={"The default tab icon and a custom one."} />
+
+4. **Set your title.** Create `branding/text.env` with one line in it:
+
+   ```bash
+   echo "LOGIN_TITLE=My Organisation Dashboard" > branding/text.env
+   ```
+
+   Or open the file in any editor and write:
+
+   ```ini title="branding/text.env"
+   LOGIN_TITLE=My Organisation Dashboard
+   ```
+
+   | **Rule** | **Detail** |
+   | --- | --- |
+   | No space **before** the = | `LOGIN_TITLE=My Dashboard` is correct. `LOGIN_TITLE = My Dashboard` is ignored, and you get the default title. |
+   | 3 to 80 characters | Shorter than 3 and the default title is used instead. Anything past 80 characters is cut off. |
+   | Some characters are stripped | These are removed automatically: `"` `'` `\` `<` `>` `$` and the backtick (`` ` ``). |
+   | Comments go on their own line | A line starting with `#` is ignored. Do not put a comment after the title, because it would become part of the title. |
+   | Only one title | If the file has several `LOGIN_TITLE=` lines, the **last** one wins. |
+
+   **Correct:**
+
+   ```ini title="branding/text.env"
+   # Login page title for our deployment
+   LOGIN_TITLE=Example Health Authority
+   ```
+
+   **Wrong: spaces around the equals sign, and a comment on the same line.**
+
+   ```ini
+   LOGIN_TITLE = Example Health Authority   # this breaks it
+   ```
+
+5. **Restart the dashboard.** Only the dashboard container needs to restart:
+
+   ```bash
+   docker compose restart grafana
+   ```
+
+   `docker compose restart` restarts everything and also works, but it takes longer. Wait until it reports Started, then give it a few seconds to come up.
+
+6. **Hard refresh your browser.** Your browser caches the old logo and icon, so a normal refresh is not enough.
+
+   | **System** | **Keys** |
+   | --- | --- |
+   | Windows / Linux | **Ctrl + F5** |
+   | Mac | **Cmd + Shift + R** |
+
+   If it still looks old, open a private or incognito window, which never uses the cache.
+
+7. **Check the result.** Open the login page. You should see your logo and your title. After you sign in, your logo is also in the top-left corner.
+
+   <Fig src="confluence/branding/login-check-result.png" alt={"The login page with a custom logo and title. Labels show that the logo comes from branding/logo.svg and the title from branding/text.env."} caption={"Where the logo and the title on the login page come from."} />
+
+   <Shot id="branding-top-left" />
+
+</Steps>
+
+## Verify what was applied
+
+The dashboard writes one line to its log at every start, saying exactly what it used:
+
+```bash
+docker compose logs grafana | grep "Branding applied"
+```
+
+## Troubleshooting
+
+| **What you see** | **Likely cause** | **What to do** |
+| --- | --- | --- |
+| Nothing changed at all | The dashboard was not restarted. | Run `docker compose restart grafana`, then press **Ctrl + F5**. |
+| Old logo or icon still showing | Browser cache. | Hard refresh, or open a private window. |
+| Title is still the default | A space before `=`, fewer than 3 characters, or the `LOGIN_TITLE=` line is commented out. | Correct the line in `branding/text.env` and restart. |
+| Title shows extra words | A comment after the title on the same line. | Move the comment to its own line. |
+| Logo is still the default | The file is not named exactly `logo.svg`, or it is not a real SVG. | Check with `head -c 200 branding/logo.svg`. |
+| Icon is still the default | The file is not named exactly `favicon.png`, or it is not a real PNG. A renamed JPG is rejected. | Save the icon as a real PNG. |
+| Logo looks tiny or cropped | The logo is not square. | Use a square logo, around 370 × 370. |
+| Not sure what the dashboard used | | Check the `Branding applied:` log line in [Verify what was applied](#verify-what-was-applied). It names the exact file for each item. |
+
+## Restore the default look
+
+Delete the files and restart:
+
+```bash
+rm -f branding/logo.svg branding/favicon.png branding/text.env
+docker compose restart grafana
+```
+
+Then hard refresh the browser. The HEARTS360 logo, icon and title come back.
+
+To restore just one item, delete only that file. The other two keep your branding.
+
+## Next step
+
+When your branding shows, go back to the release notes to see what else is new in 0.8.0: [Release 0.8.0](../../releases/0-8-0/#new-in-this-release).

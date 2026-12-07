@@ -19,3 +19,11 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# media capture output
+scripts/media/out/
+scripts/media/_tmp/
+scripts/media/kit-neutral/
+scripts/media/test-node/
+scripts/media/happy-flow/
+__pycache__/

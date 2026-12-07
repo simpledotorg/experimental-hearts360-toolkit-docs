@@ -1,0 +1,67 @@
+---
+title: "Glossary"
+description: "The words used across the HEARTS360 Toolkit docs, with a one-line meaning and a link to the page that explains each one."
+sidebar:
+  label: "Glossary"
+keywords:
+  - "glossary"
+  - "terms"
+  - "definitions"
+  - "meaning"
+  - "what is"
+  - "aggregate data"
+  - "summary numbers"
+  - "BP controlled"
+  - "cascade"
+  - "central node"
+  - "leaf node"
+  - "data source"
+  - "source key"
+  - "EHR"
+  - "Force import"
+  - "indicator"
+  - "org unit"
+  - "overdue"
+  - "patient file"
+  - "under care"
+  - "summary file"
+  - "importer"
+  - "source_key"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "glossary, terms, definitions, meaning, what is, aggregate data, summary numbers, BP controlled, cascade, central node, leaf node, data source, source key, EHR, Force import, indicator, org unit, overdue, patient file, under care, summary file, importer, source_key"
+---
+
+This page is for developers and technical admins who meet a word in these docs and want its meaning in one line. It lists the terms in alphabetical order, from file and setting names such as `mapping.yaml` and `source_key` to the page names you see in Grafana, such as Data source monitoring. Some pages use two words for the same thing, so the second word is listed after "also". Follow the link in the last column for the full explanation.
+
+| Term | Meaning | Read more |
+| --- | --- | --- |
+| Aggregate data (also summary numbers) | Counts and totals for each place and month, with no patient records. A leaf node sends aggregate data for you. A system that already calculates the numbers can send aggregate data directly, without installing the Toolkit. | [Data and patient privacy](../data-and-privacy/) |
+| BP controlled | Blood pressure below 140/90 at the patient's latest visit. The key `patients_category.nb_patients_controlled` counts only a visit in the past 3 months. | [Indicator keys and definitions](../send-data/indicators/#hypertension-indicators-8) |
+| Cascade | A row of bars in which each percent is a share of the first bar. A central node has a Screening cascade and a Treatment cascade. | [Data for the cascade graphs](../dashboards/cascades/) |
+| Central node (also national dashboard) | The server that combines summary numbers from many sources into one dashboard. It holds no patient records. | [Set up a central node](../install/central-node/) |
+| Data source (also source) | One sender of zip files to a central node. A source is either a leaf node, or an EHR or ministry system that sends aggregate data directly. Each source has its own source key. | [Add and manage data sources](../admin/data-sources/#add-a-new-source) |
+| Data source monitoring | The admin page on a central node that shows each source as Received or Failed, with the time of its last file. | [The Data source monitoring page](../admin/data-sources/#the-data-source-monitoring-page) |
+| EHR | Electronic health record: the system clinics use to record patients and visits. | [What you need](../overview/) |
+| Eligible adults | The adults who should be screened for hypertension. The ministry sends this number in the population file as `population.eligible_18plus`. | [File format (v3)](../send-data/format-v3/) |
+| Force import | The button on Data source monitoring that makes the central node read new files now, instead of at the next scheduled import. | [Start an import now](../admin/data-sources/#start-an-import-now-force-import) |
+| Importer | The service on a central node that reads new zip files from the upload folder on the schedule in `IMPORT_CRON`, or at once after Force import. It is off until `IMPORT_AGGREGATE_DATA` is `true`. | [Set up a central node](../install/central-node/#turn-the-importer-on) |
+| Indicator | One number the dashboard shows, such as patients under care. Each indicator has a key, such as `patients_under_care.nb_patients_under_care`. | [Indicator list](../send-data/indicators/) |
+| Leaf node | A Toolkit installed for one EHR or programme. It holds patient records and has its own dashboard. | [Install a leaf node](../install/leaf-node/) |
+| mapping.yaml | The file on a central node with rules that put each source's places under the right parent, and that limit who may send some indicators. | [Org unit mapping](../admin/org-unit-mapping/) |
+| Org unit | A place in the location tree, such as a region, district or facility. | [Org unit mapping](../admin/org-unit-mapping/) |
+| Overdue patient | A patient who has missed a follow-up visit. On a leaf node, the Overdue list tab shows patients whose last visit was more than 45 days ago. Staff can call these patients only if the patient file has names and phone numbers. | [Patient file: data elements](../data-elements/) |
+| Patient file (also patient list) | The Excel or CSV file an EHR sends to its leaf node, with one row for each patient visit. | [Patient file: data elements](../data-elements/) |
+| Patients under care | Registered patients with at least one visit in the past 12 months. Two keys carry this number. `patients_under_care.nb_patients_under_care` feeds the dashboard charts. `patients_category.nb_patients_under_care` feeds the Patients under care bar of the Treatment cascade. | [Indicator keys and definitions](../send-data/indicators/#hypertension-indicators-8) |
+| Population file and screening file | Files from the ministry. The population file holds eligible adults and the share with hypertension. The screening file holds the number screened, the number with raised blood pressure and the number given starter medicine. | [File format (v3)](../send-data/format-v3/) |
+| Purge | The button on Data source monitoring that removes everything a source has sent: its numbers and its places. The source loads again at the next import if its zip is still on the upload server. | [Purge a source](../admin/data-sources/#purge-a-source) |
+| Refresh (dashboard data) | On a leaf node, rebuilding the totals the graphs read, so that a new upload shows. It runs every hour, and an admin can start it at once. | [Refresh dashboard data](../install/refresh-data/) |
+| Restricted indicator group | A rule in `mapping.yaml` that lets only named sources send some indicators, usually screening and population. | [Restrict indicators to trusted sources](../admin/restrict-indicators/) |
+| Source key (`source_key`) | The name that identifies one data source. It is written in `source_key` in the zip's `metadata.json`, and the zip must be named `<source_key>.zip`. A leaf node sets it as `SOURCE_KEY` in `.env`. The key also names the source's rules in `mapping.yaml` and its row on Data source monitoring. All sources share one SFTP login and one upload folder. | [Add and manage data sources](../admin/data-sources/#add-a-new-source) |
+| Summary file (also summary zip, format v2 or v3) | The zip of aggregate data that a source sends to a central node. | [Send aggregate data directly](../send-data/) |

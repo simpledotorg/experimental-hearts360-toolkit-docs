@@ -3,6 +3,8 @@ title: Infrastructure required for the toolkit at the EHR
 description: Infrastructure required for the toolkit at the EHR
 ---
 
+**See also:** For a central node, see [Install a central node](../install/central-node/).
+
 Each EHR runs the toolkit on its own server. The toolkit is packaged with Docker and installs onto your server in one step, so you do not have to set up each piece separately. Here is what that server needs.
 
 1. A Linux virtual machine, such as Amazon Linux 2023 or Ubuntu 22.04. Minimum size is 2 vCPU and 4 GB RAM, for example an AWS t3.medium.
@@ -60,3 +62,5 @@ Clone your repository onto the server, fill in its settings, and start the conta
 ## User setup
 
 For instructions on creating and managing user accounts, see the [User setup guide](https://rtsl.atlassian.net/wiki/x/AYDfBw).
+
+**See also:** [Install a leaf node](../install/leaf-node/) · [User access by location (teams)](../admin/user-access/)

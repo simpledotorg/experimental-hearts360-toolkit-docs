@@ -35,3 +35,5 @@ The national dashboard is optional. Set up the individual EHR dashboards first.
 Install the national dashboard on a Linux server with Docker and an SFTP location that each EHR can reach.
 
 For server sizing, network rules, and installation steps, see the [national dashboard server setup guide](https://docs.google.com/document/d/1UROx8hgvoqRh4cuWx2HS44zScEPEHm3k/edit).
+
+**See also:** [Install a central node](../install/central-node/) · [Add and manage data sources](../admin/data-sources/) · [Send data to a national dashboard](../send-data/)

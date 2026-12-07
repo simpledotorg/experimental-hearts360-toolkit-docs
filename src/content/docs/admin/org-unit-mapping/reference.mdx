@@ -1,0 +1,246 @@
+---
+title: mapping.yaml rule reference
+description: Every field of an org unit mapping rule in mapping.yaml, what each combination does, how levels are counted and which rule wins.
+sidebar:
+  label: "mapping.yaml rule reference"
+keywords:
+  - "mapping.yaml"
+  - "reference"
+  - "sourceOrgUnitId"
+  - "sourceOrgUnitName"
+  - "targetOrgUnitName"
+  - "targetOrgUnitHierarchy"
+  - "targetOrgUnitId"
+  - "YAML"
+  - "syntax"
+  - "levels"
+  - "rule order"
+  - "remove rule"
+  - "AI prompt"
+  - "SQL"
+  - "import_facility_mapping"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "mapping.yaml, reference, sourceOrgUnitId, sourceOrgUnitName, targetOrgUnitName, targetOrgUnitHierarchy, targetOrgUnitId, YAML, syntax, levels, rule order, remove rule, AI prompt, SQL, import_facility_mapping"
+---
+
+Use this page when your case is not covered by the [examples](../examples/). The file is `config/orgunit_mapping/mapping.yaml` on the central node.
+
+## The shape of a rule
+
+```yaml title="config/orgunit_mapping/mapping.yaml"
+<source_key>:
+  mappings:
+    - sourceOrgUnitId: <id from orgunit.csv>
+      targetOrgUnitName: "<name to show>"
+      targetOrgUnitHierarchy:
+        - "<level 1 parent>"
+        - "<level 2 parent>"
+```
+
+Change only the parts in `< >`. Give each source its own block, with its rules underneath:
+
+```yaml
+greenfield_ehr:
+  mappings:
+    - sourceOrgUnitId: 12
+      targetOrgUnitHierarchy:
+        - "North Region"
+
+ehr_a:
+  mappings:
+    - sourceOrgUnitId: 1
+      targetOrgUnitHierarchy:
+        - "East Region"
+```
+
+## The fields of a rule
+
+Every rule has two parts: which place it is about, and where the place goes.
+
+**Which place. Use exactly one.**
+
+| Field | Use it when |
+| --- | --- |
+| `sourceOrgUnitId` | You know the ID from `orgunit.csv`. This is the safest choice, because names can repeat or have typing mistakes. |
+| `sourceOrgUnitName` | You only know the name. It must match exactly, including capital letters, and it matches every place with that name. |
+
+If the source later changes the ID or the name, the rule stops matching and you need to update it.
+
+**Where it goes. Use at least one.**
+
+| Field | What it does |
+| --- | --- |
+| `targetOrgUnitName` | The name to show on the dashboard. |
+| `targetOrgUnitHierarchy` | The parents to put the place under, with the top level first. Leave it out to keep the place where it is. |
+| `targetOrgUnitId` | A dashboard ID. Use it to connect to a place that already exists, or to choose the ID of a new one. |
+
+## What each combination does
+
+| You write | What happens |
+| --- | --- |
+| Name only | The place keeps its spot and gets the new name. A place with that name is used if there is one. Otherwise it is created. |
+| Parents only | The place keeps its name and moves to the new spot. |
+| Name and parents | The place gets a new name and a new spot. |
+| ID only | If the ID exists, the data goes there and nothing else changes. If not, the place is created with the source's name. |
+| ID and name | If the ID exists, it keeps its own name and your name is ignored. If not, it is created with your name. |
+| ID and parents | If the ID exists, it moves for every source that uses it. If not, it is created there. |
+| ID, name and parents | If the ID exists, it keeps its own name and your name is ignored. If not, it is created with your name. |
+
+:::note
+A rule never renames a place that already exists. To show a new name, map to the new name.
+:::
+
+## Counting levels
+
+List the parents from the top down, and do not include the place itself. The level is the number of parents plus 1. Parents that do not exist yet are created for you.
+
+| You write | Level | The dashboard shows |
+| --- | --- | --- |
+| `[]` | 1 | Place |
+| `"North Region"` | 2 | North Region › Place |
+| `"North Region"`, `"Greenfield District"` | 3 | North Region › Greenfield District › Place |
+
+## A shortcut for long parent lists
+
+If another rule for the same source already places Greenfield District, you can write only "Greenfield District". The rest of the chain is filled in for you.
+
+```yaml
+- sourceOrgUnitId: 2
+  targetOrgUnitName: "Greenfield District"
+  targetOrgUnitHierarchy:
+    - "North Region"
+- sourceOrgUnitId: 5
+  targetOrgUnitName: "Facility A"
+  targetOrgUnitHierarchy:
+    - "Greenfield District"   # becomes North Region, Greenfield District
+```
+
+The shortcut works only when the other rule gives Greenfield District a name and its own parents. If it does not, Greenfield District becomes a new top-level place. When you are not sure, write the full list. If two rules put the same place in different spots, or point at each other in a circle, the import stops.
+
+## Which rule wins
+
+- A rule applies only to places from its own source.
+- Only write a rule for the place that moves. Everything under it moves with it and drops by the same number of levels.
+- ID rules win over name rules.
+- If two rules match the same place, the first one wins. The other is ignored without a warning.
+- Places with no rule are imported as sent.
+
+## Mistakes that break the file
+
+- **A tab in place of spaces.** Always indent with spaces.
+- **No space after a colon.** Write `field: value` and not `field:value`.
+- **The same source written twice.** Only the last block is used, and the first is ignored without a warning.
+- **Names without quotes.** Put every name in double quotes.
+- **Parents on one line.** Put each parent on its own line, starting with `-`. Only `[]` goes on one line.
+
+Anything after `#` is a note for people, and the importer ignores it. The log messages for these mistakes are in [Messages about mapping.yaml](../../../fix/admin-errors/#messages-about-mappingyaml).
+
+## Change or remove a rule
+
+Edit the rule, or put a `#` in front of each of its lines, and import again. The source follows the new rule, but the old places stay in the location list. To clear them:
+
+- **Best:** purge that source first, then change the file, then press Force import.
+- **Or:** use **Purge everything**. It clears all sources and rebuilds everything at the next import. Paused sources stay empty until you turn them back on, and dashboard IDs may change.
+
+## Check the result in the database
+
+This query shows where each of a source's places ended up. Replace `ehr_a` with your source key.
+
+```sql
+SELECT m.leaf_org_unit_id, m.central_org_unit_id, o.name, o.level, o.parent_id
+FROM heart360tk_reporting.import_facility_mapping m
+JOIN heart360tk_schema.org_units o ON o.id = m.central_org_unit_id
+WHERE m.leaf_node_key = 'ehr_a';
+```
+
+Each dashboard place holds patient data from one source place only, so numbers are never mixed. A region shows the total of everything under it.
+
+## Let an AI assistant draft the rules
+
+An AI assistant can write rules for you. Copy the prompt, fill in the parts in `< >` and paste it into the assistant. Check the result against this page before you save it.
+
+<details>
+<summary>Show the prompt</summary>
+
+```text title="Prompt for an AI assistant"
+You are helping me write rules for mapping.yaml, the org unit mapping file used by the HEART360 central node importer. Write or update the YAML using ONLY the rules below.
+
+Never invent ids or names that I did not give you.
+
+FILE FORMAT
+
+Top level: one block per leaf node, named exactly like its source_key. Use each key once.
+
+Under each block: "mappings:" followed by a list of rules, each starting with "- ".
+
+Each rule has:
+
+EXACTLY ONE source: sourceOrgUnitId (number, the id column of orgunit.csv) OR sourceOrgUnitName (exact, case-sensitive; matches every unit with that name).
+
+AT LEAST ONE of: targetOrgUnitId (number), targetOrgUnitName (text) or targetOrgUnitHierarchy. To only move a unit, the hierarchy alone is enough (the unit keeps its name).
+
+OPTIONAL targetOrgUnitHierarchy: a YAML list of parent names, top first, NOT including the unit itself, written one name per line with "- ", for example:
+  targetOrgUnitHierarchy:
+    - "Region"
+    - "District"
+
+Level = number of names + 1. targetOrgUnitHierarchy: [] means top level. Never write it as a plain string, e.g. targetOrgUnitHierarchy: "Region" is wrong.
+
+Central levels: 1 Region, 2 District, 3 Facility, 4 Sub-Facility, 5 Village, 6-10 Level [N]. Name only: find or create that name at the target position. ID only: join an existing record unchanged, or create it with that id and the leaf name. ID + name: an existing record keeps its own name (never renamed); the name is used only when the id is created. ID + hierarchy: on an existing record moves it for every leaf node that uses it.
+
+Never point two org units that hold data (facilities), from any leaf nodes, at the same central org unit, whether by targetOrgUnitId or by the same targetOrgUnitName + hierarchy. Only parents (regions, districts) may be shared. Warn me if my request would do this.
+
+Children of a mapped unit follow it automatically, so only map the unit that moves.
+
+A hierarchy may start part-way down only if another rule in the same block has that first name as its targetOrgUnitName and has its own hierarchy. Otherwise write the full chain from level 1.
+
+ID rules are checked before name rules; the first match wins.
+
+Put names in double quotes. Indent with 2 spaces, never tabs.
+
+WHERE TO LOOK (only if you can read local files, e.g. a coding agent; skip otherwise)
+
+Folder with the downloaded leaf node zip file(s): <local folder path, e.g. ./leaf_zips/>
+
+For each zip file in that folder:
+Unzip it.
+Open metadata.json inside it and read the "source_key" value.
+Open orgunit.csv inside it. This is that leaf node's org unit list (id, name, level, parent_id).
+
+If you cannot read local files, ignore this section; I will paste the values below.
+
+MY INFORMATION
+
+Source key: <source_key from metadata.json, or found via the folder above>
+
+orgunit.csv:
+<paste orgunit.csv, or found via the folder above>
+
+Current block for this source key ("none" if there is none):
+<paste block>
+
+WHAT I WANT
+
+<describe the change in plain words>
+
+OUTPUT
+
+The complete YAML block for my source key in one code block. Keep my existing rules unless I asked to change them.
+
+A plain-words list of what each rule does, with the final level of each unit.
+
+A warning if anything is unclear or you had to guess.
+```
+
+</details>
+
+## Next step
+
+After you save a rule, press Force import and check the result as in [step 5 of Org unit mapping](../#fix-a-place-in-five-steps). If the import stops, see [Messages about mapping.yaml](../../../fix/admin-errors/#messages-about-mappingyaml).

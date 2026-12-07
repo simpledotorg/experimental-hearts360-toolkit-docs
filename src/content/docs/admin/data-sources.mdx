@@ -1,0 +1,180 @@
+---
+title: "Add and manage data sources"
+description: "Add a new source to a HEARTS360 central node, start an import, pause a source or purge its data from the Data source monitoring page."
+sidebar:
+  label: "Add and manage data sources"
+keywords:
+  - "data source"
+  - "source key"
+  - "source_key"
+  - "Data source monitoring"
+  - "Force import"
+  - "import now"
+  - "pause"
+  - "purge"
+  - "delete data"
+  - "remove source"
+  - "SFTP user"
+  - "upload login"
+  - "onboard EHR"
+  - "new sender"
+  - "Received"
+  - "Failed"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "data source, source key, source_key, Data source monitoring, Force import, import now, pause, purge, delete data, remove source, SFTP user, upload login, onboard EHR, new sender, Received, Failed"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This page is for the admin of a central node. It explains how to add a new source, such as a leaf node, an EHR or a ministry file, and how to start, pause and remove imports from the **Data source monitoring** page. At the end, your sources show as Received and you know what each button on that page does.
+
+:::note[Before you start]
+The central node runs 0.8.0 and the importer is on. If you have just installed the node, finish [Set up a central node](../../install/central-node/#turn-the-importer-on) first.
+:::
+
+## The Data source monitoring page
+
+Every task on this page starts in the same place. Open **Dashboards › Admin › Data source monitoring**.
+
+<Shot id="monitoring-overview" />
+
+Each source has its own row. The buttons **Force import** and **Purge** are at the top right.
+
+| On each row | What it tells you |
+| --- | --- |
+| Status | Whether the latest file was **Received** or **Failed**. |
+| Timing | When data was last received and when the last import was attempted. |
+| **Error** | Why the latest import failed. Look the message up in [Fix a failed import](../../fix/). |
+| **Data available?** | **No data** when the last zip failed or nothing has been imported for the source yet. |
+| **Org unit mapping** | Whether your mapping rules are used for this source. See [What the Org unit mapping column means](../org-unit-mapping/#what-the-org-unit-mapping-column-means). |
+| **Data flow** | The switch that pauses the source or turns it back on. |
+
+Two kinds of user can use this page: a Grafana server admin, and a member of any team whose name ends in `_ALL`. Everyone else sees Access Denied and no buttons. A user with only the Editor role cannot use it. To give someone access, see [Full access to every location](../user-access/#full-access-to-every-location).
+
+## Add a new source
+
+A source is anything that sends a zip file to this central node: a Toolkit leaf node, an EHR that sends monthly counts, or a ministry file with screening or population numbers. Follow these five steps for each new source.
+
+<Steps>
+
+1. **Give the source its source key and upload details.**
+
+   Every source has a source key. It is a short name with no spaces, such as `ehr_a`, and it tells the central node whose file it is reading. You do not register the key on the central node. The sender writes it in `source_key` in `metadata.json`, and a Toolkit leaf node sets it as `SOURCE_KEY` in its `.env` file.
+
+   - Choose the key and tell the sender. Use a name that will still make sense in a year, because the key shows on the monitoring page and in `mapping.yaml`.
+   - Ask the sender to name the zip `<source_key>.zip`. If the name does not match the key inside the file, the import fails with a message such as `zip file name 'x.zip' does not match source_key 'y'; name the file y.zip`.
+   - Give the sender the upload details of your central node: the host, port `2222`, the user in `SFTP_USER`, the password in `SFTP_PASSWORD`, and the folder `/upload`. All sources use the same login and the same folder.
+   - The sender uploads the zip.
+
+   You should see a new row for the source on Data source monitoring after the next scheduled import, or as soon as you press Force import. Until the central node has read a first zip, the source has no row.
+
+2. **Check where its places will sit.**
+
+   The central node builds its list of places from the names in each source's file. If a place from the new source shows at the wrong level, under the wrong parent or twice, add a rule for it. See [Org unit mapping](../org-unit-mapping/#fix-a-place-in-five-steps).
+
+3. **Allow its indicators, if it sends screening or population numbers.**
+
+   Most sources can skip this step. You need it only when the source sends screening or population indicators and your `mapping.yaml` restricts them to named sources. In that case, add the new source key to the group. See [Add a rule](../restrict-indicators/#add-a-rule).
+
+4. **Send the sender their instructions.**
+
+   Send the sender the page [Send aggregate data directly](../../send-data/#which-format-should-my-data-follow). It explains which file format to use, what goes in each file and the questions senders ask most.
+
+5. **Check the first import.**
+
+   Open Data source monitoring after the import. You should see the source with the status **Received**. Then open the Hypertension and Diabetes Program dashboard and check one number against the sender's own system.
+
+   If the source shows **Failed**, or it does not show at all, see [What do you see?](../../fix/#what-do-you-see).
+
+</Steps>
+
+## Start an import now (Force import)
+
+The import runs automatically, on a schedule set by `IMPORT_CRON` in the `.env` file. The value that comes with the install is `10 * * * *`, which is 10 minutes past every hour. Press **Force import** if you do not want to wait.
+
+<Steps>
+
+1. Open **Dashboards › Admin › Data source monitoring**.
+2. Press **Force import** at the top right.
+
+   <Shot id="force-import-button" />
+
+</Steps>
+
+The importer starts a run within a few seconds. If an import is already running, your request can be skipped. Reload the page after a short while. If the last attempt time has not changed, press **Force import** again when that run has finished. You should see a new time in the last attempt column of each source.
+
+Force import does the same checks as the scheduled run, so it helps to know what it leaves alone:
+
+- **It covers every source.** You cannot start an import for one source only.
+- **It skips paused sources.** The log shows `[SKIPPED]` and the word paused for each one.
+- **It does not import a version 3 zip that has not changed since its last import.** The log shows `[UNCHANGED]`. This is normal and nothing is missing. Version 1 and version 2 zips are imported on every run.
+
+A version 3 zip is imported again when the zip changes, when its rules in `mapping.yaml` change, or when the source shows No data, for example after a purge.
+
+A sender cannot press this button. A sender who needs an import right away asks the admin of the central node.
+
+## Pause a source
+
+Pause a source when you want the central node to stop reading its file for a while, for example while the sender corrects a problem. Use the **Data flow** switch on the source's row.
+
+<Shot id="monitoring-pause-switch" />
+
+While a source is paused, its zip is skipped at every import. The numbers it sent before stay on the dashboard as they are.
+
+Turning the source back on does not import it at once. The source is read at the next import, and only if its zip has changed or the source was purged. If the source still has its numbers and the zip is the same, nothing happens, and nothing is missing.
+
+## Purge a source
+
+A purge removes everything a source has sent: its numbers and its places. Purge a source when its places are wrong and you are about to fix them with a mapping rule, or when you want to remove old values that a new file no longer contains.
+
+:::caution[Purging a population or screening source can remove EHR patient numbers]
+A purge also removes the patient numbers that an EHR or leaf node sent for every place it shares with the purged source. This happens only when both sources send values at the same level, for example when a population file and an EHR both report by clinic. Before you purge, check that the EHR or leaf node is not paused and that its zip is on the upload server, so that its numbers come back at its next import, normally within the hour.
+:::
+
+:::caution[A purge with no box ticked removes every source]
+Before you purge, tick the box next to the EHR you are fixing or purge data for all EHRs. If no box is ticked, the button says Purge everything and removes data from every EHR, not just one. This cannot be undone.
+:::
+
+<Steps>
+
+1. Open **Dashboards › Admin › Data source monitoring**.
+2. Tick the box next to the source you want to purge. Check that no other box is ticked.
+
+   <Shot id="purge-source" />
+
+3. Press the purge button at the top right. Do not press Purge everything unless you are fixing for multiple EHRs.
+4. Press **Force import** to load the source's file again.
+
+</Steps>
+
+You should see the source with the status Received and its numbers back on the dashboard. The data comes back only if the source's zip is still on the upload server and the source is not paused. A paused source stays empty after a purge until you turn it back on.
+
+Anyone who can use this page can purge, so a member of an `_ALL` team can purge as well as a Grafana server admin.
+
+If you are purging because you changed a mapping rule, follow the order in [Fix a place in five steps](../org-unit-mapping/#fix-a-place-in-five-steps).
+
+## Change or remove a source
+
+**To change which indicators a source may send,** edit its group in `mapping.yaml`. You do not need to purge. See [Change the allowed sources later](../restrict-indicators/#change-the-allowed-sources-later).
+
+**To move or rename a source's places,** add a mapping rule. See [Org unit mapping](../org-unit-mapping/#fix-a-place-in-five-steps).
+
+**To stop a source and remove its numbers,** do these steps in order:
+
+1. Ask the sender to stop uploading, and delete the source's zip from the upload folder. If the zip stays on the server, the next import loads it again.
+2. Purge the source, as described in [Purge a source](#purge-a-source).
+3. If the source was listed under `allowed_sources` in `mapping.yaml`, remove its key from the list.
+
+You should see that the source's numbers are gone from the dashboard after the purge.
+
+## Next step
+
+When the numbers show on the dashboard, give people access to them: [User access and teams](../user-access/#step-by-step-give-a-new-user-access).
