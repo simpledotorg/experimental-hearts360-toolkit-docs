@@ -1,0 +1,114 @@
+---
+title: "Refresh dashboard data"
+description: "Why a new upload does not show on a leaf node's graphs at once, and how an admin refreshes the dashboard data from the Data Refresh Dashboard."
+sidebar:
+  label: "Refresh dashboard data (leaf node)"
+keywords:
+  - "refresh"
+  - "data refresh"
+  - "Data Refresh Dashboard"
+  - "Refresh Dashboard button"
+  - "graphs not updating"
+  - "upload not showing"
+  - "new data not showing"
+  - "hourly refresh"
+  - "Queued"
+  - "Refreshing"
+  - "All Good"
+  - "reporting tables"
+  - "Access Denied"
+  - "leaf node"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "refresh, data refresh, Data Refresh Dashboard, Refresh Dashboard button, graphs not updating, upload not showing, new data not showing, hourly refresh, Queued, Refreshing, All Good, reporting tables, Access Denied, leaf node"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+**This page is for leaf nodes only.** It is for the developer or admin of a leaf node who has uploaded a patient file and does not see the new numbers on the graphs yet. The graphs read precomputed reporting tables, which the node rebuilds every hour. At the end you have rebuilt them yourself from **Dashboards › Admin › Data Refresh Dashboard**, and the graphs show your upload.
+
+A central node does not use this refresh. On a central node the refresh does nothing and the **Refresh Dashboard** button is hidden. A central node updates its numbers when it imports a zip. See [Start an import now (Force import)](../../admin/data-sources/#start-an-import-now-force-import).
+
+## Why new data does not show at once
+
+When you upload a patient file, the leaf node saves the patients and visits in the database at once. The graphs do not read those records directly. They read precomputed reporting tables, which hold the totals for each place and month. **The graphs change only after these tables are refreshed.**
+
+The leaf node refreshes the reporting tables by itself once every hour, on the hour. If you can wait until then, you do not need to do anything. If you want to see the numbers now, refresh them by hand.
+
+## Refresh the data now
+
+<Steps>
+
+1. **Open the Data Refresh Dashboard.** In Grafana, go to **Dashboards › Admin › Data Refresh Dashboard**. On a node that runs on your own computer, the address is [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh).
+
+   <Shot id="refresh-initial-state" />
+
+2. **Click Refresh Dashboard.** A box asks you to confirm, because the refresh runs in the background and can take a few minutes. Click **OK**.
+
+3. **Watch the Overall Status card.** You do not need to reload the page, because it updates itself every 5 seconds. The status moves through these steps:
+
+   - **Queued:** the refresh is waiting to start. It starts at the next full minute.
+   - **Refreshing…:** the reporting tables are being rebuilt.
+   - **All Good:** the refresh has finished.
+
+   <Shot id="refresh-queued" />
+
+4. **Open the dashboard.** When the status is **All Good**, open the Hypertension and Diabetes Program dashboard. The numbers from your upload now show on the graphs.
+
+   <Shot id="refresh-success" />
+
+</Steps>
+
+## What the page shows
+
+The top of the page has four cards.
+
+| Card | What it shows |
+| --- | --- |
+| Overall Status | Idle before the first refresh, then Queued, Refreshing…, All Good or Failed. |
+| Last Refreshed | The date and time of the last refresh. |
+| Last Refresh Duration | How long the last refresh took, in seconds. |
+| Success Rate | The share of reporting tables whose last refresh worked. |
+
+Below the button, three charts show the history for the time range at the top of the page:
+
+- **Refresh Time** shows how long each reporting table took to refresh.
+- **Refresh Age** shows how much time passed between one successful refresh of each reporting table and the next.
+- **Refresh Status Over Time** shows when each reporting table was refreshed and whether the refresh worked.
+
+At the bottom, a table has one row for each reporting table, with its **Last Status**, **Last Refresh** time and **Last Duration**. Use it to find a table that failed or is slow.
+
+## If you click the button twice
+
+A second click does not start a second refresh. While the status is Queued or Refreshing…, the button is greyed out and says **Refresh in queue…** or **Refresh in progress…**. The hourly refresh and a refresh you start by hand also never run at the same time.
+
+## Who can refresh
+
+Two kinds of user can open this page and refresh the data: a Grafana admin, and a member of any team whose name ends in `_ALL`, such as `heart360tk_view_patients_ALL`. Every other user sees this message and no buttons:
+
+```text
+Access Denied: You must be a admin to view this page.
+```
+
+<Shot id="refresh-access-denied" />
+
+To give someone this access, see [Full access to every location](../../admin/user-access/#full-access-to-every-location).
+
+## If the refresh fails
+
+If Overall Status shows **Failed**, click **Refresh Dashboard** again. The table at the bottom shows which reporting table failed.
+
+A refresh that cannot finish does not block the button for long. If a refresh stays Queued for more than 3 minutes, or Refreshing… for more than 30 minutes, the node marks it as Failed, and you can start a new one.
+
+If the refresh works but the numbers are still missing, the problem is in the upload itself. Read the upload log as described in [If the file does not show on the dashboard](../upload-patient-data/#if-the-file-does-not-show-on-the-dashboard).
+
+## Next step
+
+When your numbers show, give other people a login and decide which locations each person can see: [User access and teams](../../admin/user-access/#step-by-step-give-a-new-user-access).

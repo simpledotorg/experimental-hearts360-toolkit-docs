@@ -2,7 +2,7 @@
 title: "Summary data file format (v3)"
 description: "The three files in a version 3 summary data zip for a HEARTS360 national dashboard: metadata.json, orgunit.csv and indicators.csv."
 sidebar:
-  label: "File format (v3)"
+  label: "Summary file: current format (v3)"
 keywords:
   - "data format v3"
   - "v3"
@@ -116,7 +116,7 @@ id,name,level,parent_id
 
 | Column | Required | Description |
 | --- | --- | --- |
-| `id` | yes | Sender's ID for this org unit. For external sources this is the `orgunit_id` or the `orgunit_code` (e.g. a Kab/Kota code). |
+| `id` | yes | Sender's ID for this org unit. For external sources this is the `orgunit_id` or the `orgunit_code`, for example a district code from a ministry list. |
 | `name` | yes | Display name of the org unit. |
 | `level` | yes | 1 = province, 2 = district, 3 = facility, etc. |
 | `parent_id` | no (level 1) | The `id` of the parent row. Empty for the top level. |

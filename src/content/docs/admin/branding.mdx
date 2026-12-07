@@ -2,7 +2,7 @@
 title: "Change the logo, browser icon and title"
 description: "Put your own logo, browser tab icon and login title on a HEARTS360 dashboard by adding up to three files to the branding folder."
 sidebar:
-  label: "Logo, icon and title"
+  label: "Branding: logo, icon and title"
 keywords:
   - "branding"
   - "logo"
@@ -33,7 +33,7 @@ import { FileTree, Steps } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 import Video from '../../../components/Video.astro';
 
-This page is for the person who runs a node and wants the dashboard to show their own logo, browser tab icon and login title. It applies to a leaf node and to a central node. You add up to three files to one folder and restart one container. **No code changes, no rebuild.** At the end, the login page and the browser tab show your branding.
+This page is for the developer or admin who runs a leaf node or a central node and wants the dashboard to show their own logo, browser tab icon and login title. Branding works the same way on both node types. You add up to three files to one folder and restart one container. **No code changes, no rebuild.** At the end, the login page and the browser tab show your branding.
 
 :::note[Requires release 0.8.0 or later]
 Branding was introduced in 0.8.0. On 0.7.0 and earlier, the `branding/` folder has no effect and the steps in this guide will not change anything. To confirm which release you are on, check the version line in your `.env` file:
@@ -47,10 +47,7 @@ If it reports anything below 0.8.0, upgrade first by following [Upgrade to 0.8.0
 
 <Video id="branding-walkthrough" />
 
-<div class="shot-pair">
-  <Shot id="branding-login-before" />
-  <Shot id="branding-login-after" />
-</div>
+![Two login pages side by side. Left: the default HEARTS360 logo and title, with an empty branding folder. Right: a custom logo and the title "Example Health Authority", with logo.svg and text.env in place.](../../../assets/confluence/branding/login-default-and-custom.png)
 
 ## What you can change
 
@@ -146,6 +143,8 @@ A restart is not enough here. Docker only applies a new volume when the containe
    | Name it exactly `favicon.png` | Lower case, no spaces. |
    | **32 × 32** works best | It is only ever shown at tab size. Fine detail and small text disappear. |
 
+   ![The default tab icon and a custom tab icon, each at actual size (32 × 32) and enlarged.](../../../assets/confluence/branding/tab-icon-default-and-custom.png)
+
 4. **Set your title.** Create `branding/text.env` with one line in it:
 
    ```bash
@@ -197,6 +196,8 @@ A restart is not enough here. Docker only applies a new volume when the containe
    If it still looks old, open a private or incognito window, which never uses the cache.
 
 7. **Check the result.** Open the login page. You should see your logo and your title. After you sign in, your logo is also in the top-left corner.
+
+   ![The login page with a custom logo and title. Labels show that the logo comes from branding/logo.svg and the title from branding/text.env.](../../../assets/confluence/branding/login-check-result.png)
 
    <Shot id="branding-top-left" />
 

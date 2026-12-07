@@ -208,5 +208,29 @@
     "ext": "png",
     "caption": "What a user without admin rights sees.",
     "alt": "The Access Denied page that a user without admin rights sees on Data source monitoring."
+  },
+  "refresh-initial-state": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "Before the first refresh: Overall Status is Idle.",
+    "alt": "The top of the Data Refresh Dashboard with four cards: Overall Status Idle, Last Refreshed Loading, Last Refresh Duration 0 s and Success Rate 0%, and a blue Refresh Dashboard button below them."
+  },
+  "refresh-queued": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "After you click Refresh Dashboard, the status is Queued and the button is greyed out.",
+    "alt": "The Data Refresh Dashboard with Overall Status Queued and an orange button that says Refresh in queue."
+  },
+  "refresh-success": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "A finished refresh: Overall Status is All Good.",
+    "alt": "The Data Refresh Dashboard with Overall Status All Good, the date and time of the last refresh, a duration of 0.2 s and a success rate of 100%, above the Refresh Time and Refresh Age charts."
+  },
+  "refresh-access-denied": {
+    "kind": "screenshot",
+    "ext": "png",
+    "caption": "What a user who is not an admin sees.",
+    "alt": "The Data Refresh Dashboard with a red banner that says Access Denied: You must be a admin to view this page, and nothing else below the heading."
   }
 }

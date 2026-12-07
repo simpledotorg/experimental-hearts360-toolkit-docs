@@ -88,54 +88,68 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: 'Start here',
-					items: [{ label: 'Home', slug: 'index' }],
+					items: [
+						{ label: 'Home', slug: 'index' },
+						{ label: 'Glossary', slug: 'glossary' },
+					],
+				},
+				// Jamie's pages: what to check before you install. Their text is kept as written.
+				{
+					label: 'Before you install',
+					items: [
+						{ label: 'Requirements overview', slug: 'overview' },
+						{ label: 'Server and network (leaf node)', slug: 'infrastructure' },
+						{ label: 'Patient file: required fields', slug: 'data-elements' },
+						{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
+						{ label: 'People and data governance', slug: 'people-and-governance' },
+						{ label: 'National dashboard: who does what', slug: 'national-dashboard' },
+					],
 				},
 				{
 					label: 'Install',
 					items: [
-						{ label: 'Install a leaf node', slug: 'install/leaf-node' },
-						{ label: 'Upload patient data', slug: 'install/upload-patient-data' },
-						{ label: 'Set up a central node', slug: 'install/central-node' },
+						{ label: 'Install a leaf node (one EHR)', slug: 'install/leaf-node' },
+						{ label: 'Upload patient data (leaf node)', slug: 'install/upload-patient-data' },
+						{ label: 'Refresh dashboard data (leaf node)', slug: 'install/refresh-data' },
+						{ label: 'Install a central node (national)', slug: 'install/central-node' },
+						{ label: 'Test a central node with sample data', slug: 'install/try-sample-data' },
 					],
 				},
 				{
-					label: 'Run a national dashboard',
+					label: 'Configure a central node',
 					items: [
-						{ label: 'Data sources', slug: 'admin/data-sources' },
-						{ label: 'Restrict indicators', slug: 'admin/restrict-indicators' },
+						{ label: 'Add and manage data sources', slug: 'admin/data-sources' },
+						{ label: 'Restrict indicators by source', slug: 'admin/restrict-indicators' },
+						{ label: 'Data for the cascade graphs', slug: 'dashboards/cascades' },
 						{
-							label: 'Org unit mapping',
+							label: 'Org unit mapping (places)',
 							items: [
-								{ label: 'Org unit mapping', slug: 'admin/org-unit-mapping' },
-								{ label: 'Mapping examples', slug: 'admin/org-unit-mapping/examples' },
-								{ label: 'mapping.yaml reference', slug: 'admin/org-unit-mapping/reference' },
+								{ label: 'How mapping works', slug: 'admin/org-unit-mapping' },
+								{ label: 'Example rules to copy', slug: 'admin/org-unit-mapping/examples' },
+								{ label: 'mapping.yaml rule reference', slug: 'admin/org-unit-mapping/reference' },
 							],
 						},
-						{ label: 'User access and teams', slug: 'admin/user-access' },
-						{ label: 'Logo, icon and title', slug: 'admin/branding' },
+						{ label: 'User access by location (teams)', slug: 'admin/user-access' },
+						{ label: 'Branding: logo, icon and title', slug: 'admin/branding' },
 					],
-				},
-				{
-					label: 'Read the dashboard',
-					items: [{ label: 'Screening and Treatment cascades', slug: 'dashboards/cascades' }],
 				},
 				{
 					label: 'Send data to a national dashboard',
 					items: [
-						{ label: 'Send data: start here', slug: 'send-data' },
-						{ label: 'File format (v3)', slug: 'send-data/format-v3' },
-						{ label: 'File format (v2)', slug: 'send-data/format-v2' },
-						{ label: 'Indicator list', slug: 'send-data/indicators' },
-						{ label: 'Common questions', slug: 'send-data/common-questions' },
+						{ label: 'Start here: choose a format', slug: 'send-data' },
+						{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },
+						{ label: 'Summary file: older format (v2)', slug: 'send-data/format-v2' },
+						{ label: 'Indicator keys and definitions', slug: 'send-data/indicators' },
+						{ label: 'Common questions about sending', slug: 'send-data/common-questions' },
 					],
 				},
 				{
 					label: 'Fix a problem',
 					items: [
-						{ label: 'Fix a failed import', slug: 'fix' },
-						{ label: 'Messages about your file', slug: 'fix/file-errors' },
-						{ label: 'Messages for admins', slug: 'fix/admin-errors' },
-						{ label: 'Numbers are missing', slug: 'fix/missing-numbers' },
+						{ label: 'Failed import: start here', slug: 'fix' },
+						{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
+						{ label: 'Importer errors (for admins)', slug: 'fix/admin-errors' },
+						{ label: 'Missing numbers or "No data"', slug: 'fix/missing-numbers' },
 						{ label: 'Leaf node export errors', slug: 'fix/leaf-export-errors' },
 					],
 				},
@@ -148,7 +162,7 @@ export default defineConfig({
 							collapsed: false,
 							items: [
 								{ label: 'What is new in 0.8.0', slug: 'releases/0-8-0' },
-								{ label: 'Upgrade to 0.8.0', slug: 'releases/0-8-0/upgrade' },
+								{ label: 'Upgrade to 0.8.0 (from 0.7.0)', slug: 'releases/0-8-0/upgrade' },
 								{ label: 'Roll back to 0.7.0', slug: 'releases/0-8-0/roll-back' },
 							],
 						},
@@ -156,25 +170,28 @@ export default defineConfig({
 							label: 'Earlier upgrades',
 							collapsed: true,
 							items: [
-								{ label: 'Upgrade to 0.7.0', slug: 'releases/upgrade-0-7-0' },
-								{ label: 'Upgrade to 0.6.1', slug: 'releases/upgrade-0-6-1' },
+								{ label: 'Upgrade to 0.7.0 (from 0.6.1)', slug: 'releases/upgrade-0-7-0' },
+								{ label: 'Upgrade to 0.6.1 (from 0.6.0)', slug: 'releases/upgrade-0-6-1' },
+							],
+						},
+						// Archived guides from Confluence, kept as written for nodes on older versions.
+						{
+							label: 'Earlier releases',
+							collapsed: true,
+							items: [
+								{ label: 'Upgrade to 0.6.0 (from 0.5.1)', slug: 'releases/earlier/upgrade-0-6-0' },
+								{ label: 'Upgrade a leaf node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/leaf-node' },
+								{ label: 'Upgrade a central node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/central-node' },
+								{ label: 'Features in 0.6.0', slug: 'releases/earlier/features-0-6-0' },
+								{ label: 'Upgrade to 0.5.1 (from 0.5.0)', slug: 'releases/earlier/upgrade-0-5-1' },
+								{ label: 'Upgrade to 0.5.0 (from 0.4.0)', slug: 'releases/earlier/upgrade-0-5-0' },
+								{ label: 'Upgrade to 0.4.0 (from 0.3.9)', slug: 'releases/earlier/upgrade-0-4-0' },
 							],
 						},
 					],
 				},
-				// Pages that were on the site before the 0.8.0 docs. Kept as they are.
-				{
-					label: 'Toolkit requirements',
-					items: [
-						{ label: 'Overview', slug: 'overview' },
-						{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
-						{ label: 'Data elements needed', slug: 'data-elements' },
-						{ label: 'Infrastructure', slug: 'infrastructure' },
-						{ label: 'Human resources and governance', slug: 'people-and-governance' },
-						{ label: 'National dashboard', slug: 'national-dashboard' },
-						{ label: 'Contributing', slug: 'contributing' },
-					],
-				},
+				{ label: 'Contributing', slug: 'contributing' },
+				// Starlight starter pages. Kept at the bottom, unchanged, as Tony asked.
 				{
 					label: 'Guides',
 					items: [

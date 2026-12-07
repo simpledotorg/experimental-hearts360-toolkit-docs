@@ -2,7 +2,7 @@
 title: Numbers are missing or a graph says "No data"
 description: What to check when a source shows no error on a HEARTS360 national dashboard, but its numbers are missing, a graph is empty or a new file changed nothing.
 sidebar:
-  label: Numbers are missing
+  label: "Missing numbers or \"No data\""
 keywords:
   - "No data"
   - "numbers missing"
@@ -34,6 +34,10 @@ import { Steps } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
 This page covers the cases where there is no error message to look up. Find the heading that matches what you see.
+
+## On a leaf node: a new upload does not show
+
+The graphs on a leaf node show a new upload only after the dashboard data is refreshed. The node does this by itself every hour, and an admin can start it at once. See [Refresh dashboard data](../../install/refresh-data/). The rest of this page is about central nodes.
 
 ## Nothing shows at all
 

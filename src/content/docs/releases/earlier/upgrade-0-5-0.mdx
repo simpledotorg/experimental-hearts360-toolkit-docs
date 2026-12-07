@@ -1,0 +1,585 @@
+---
+title: "Migrate from v0.4.0 to v0.5.0"
+description: "Upgrade a HEARTS360 Toolkit installation from 0.4.0 to 0.5.0 and turn on Central Aggregation if you need it."
+sidebar:
+  label: "Upgrade to 0.5.0"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "0.4.0 to 0.5.0"
+  - "0.5.0"
+  - "central aggregation"
+  - "reporting schema"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, 0.4.0 to 0.5.0, 0.5.0, central aggregation, reporting schema"
+---
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../0-8-0/upgrade/).
+:::
+
+This guide explains how to upgrade HEARTS360 Toolkit from **version 0.4.0** to **version 0.5.0**. It is intended for partners currently running version 0.4.0 who want to adopt the latest reporting improvements and, if needed, enable optional Central Aggregation.
+
+:::note
+**Who this guide is for:** Administrators managing an existing HEARTS360 Toolkit 0.4.0 installation.
+
+**Key point:** You do **not** need to use a Central Node to upgrade. HEARTS360 Toolkit 0.5.0 can continue to run as a standalone installation.
+:::
+
+## Overview
+
+![Two leaf nodes send zip files of aggregated data to a central SFTP server. The central node imports them into a central database and dashboard.](../../../../assets/confluence/upgrade-0-5-0/central-aggregation.png)
+
+HEARTS360 Toolkit 0.5.0 introduces **Central Aggregation**, an optional capability that allows multiple HEARTS360 Toolkit installations to share summary reports with a central installation.
+
+A **Leaf Node** is a local HEARTS360 Toolkit installation. It stores patient data and provides local dashboards.
+
+A **Central Node** is a HEARTS360 Toolkit installation managed by central administration. It collects summary data from multiple Leaf Nodes and displays regional or national dashboards.
+
+The data flow is straightforward: each Leaf Node sends summary data to a shared server, and the Central Node retrieves that data and updates the Central Dashboard.
+
+:::tip
+**Privacy protection:** Patient data always stays on the Leaf Node. The Central Node receives only summary data. It does not receive patient names, phone numbers, visit history, or other personally identifiable information (PII).
+:::
+
+Upgrading to version 0.5.0 does not change your current workflow. You can continue using HEARTS360 Toolkit as a standalone installation, and connect to a Central Node later if needed.
+
+The upgrade includes a **database migration**, which updates the reporting schema used for dashboards. It does **not** change patient data, users, roles and permissions, data ingestion, or existing dashboard data.
+
+:::caution
+Schedule a short maintenance window before upgrading.
+:::
+
+## What’s New in 0.5.0
+
+| Version 0.4.0 | Version 0.5.0 |
+|---|---|
+| Local dashboards only | Local dashboards with optional Central Aggregation |
+| No Exporter service | Exporter service sends summary data every hour to the Central Node |
+| No Importer service | Importer service imports summary data every hour from Leaf Nodes |
+| Local reporting only | Local, regional, and national dashboards |
+
+## New Features
+
+### Central Aggregation
+
+Connect multiple HEARTS360 installations to one Central Node. Each Leaf Node sends summary data, while patient data always remains on the Leaf Node.
+
+### Exporter Service
+
+The **Exporter service** runs on each Leaf Node. It creates a summary data file every hour and uploads it through an **SFTP server**.
+
+### Importer Service
+
+The **Importer service** runs on the Central Node. It downloads uploaded files every hour and imports them into the Central Dashboard.
+
+### Database Migration
+
+The upgrade includes a database migration that supports the new reporting features. This migration updates only the reporting schema, so you do **not** need to upload your data again after upgrading.
+
+### Existing Workflows
+
+Your current data import process, dashboards, users, and permissions continue to work as before. If you do not use Central Aggregation, continue using HEARTS360 Toolkit as a standalone installation.
+
+### Should You Upgrade?
+
+**Yes.** Version 0.5.0 includes the latest reporting improvements and adds optional Central Aggregation. Even if you do not need Central Aggregation today, you can upgrade now and continue using HEARTS360 exactly as before.
+
+## Before You Begin
+
+- Confirm that you are running **HEARTS360 Toolkit 0.4.0**.
+- Back up your database, `.env` file, `docker-compose.yml`, and any custom ingestion scripts.
+- Complete the backup steps described in your existing backup procedure before starting the upgrade.
+
+:::note
+You do **not** need a Central Node to upgrade to version 0.5.0. You can continue using HEARTS360 Toolkit as a standalone installation and enable Central Aggregation later.
+:::
+
+## Upgrade from 0.4.0 to 0.5.0
+
+### What the Upgrade Changes
+
+The 0.5.0 upgrade updates the **reporting schema**, which is the set of database tables used to build dashboards. It adds support for Central Aggregation and improves reporting.
+
+The upgrade does **not** change:
+
+- Patient data
+- Users
+- Roles and permissions
+- Data ingestion
+- Existing workflows
+
+During the upgrade, the reporting tables are recreated. Because of this, dashboards will appear empty until the reporting data is rebuilt.
+
+After the migration completes, use **Refresh Data** from the Admin Dashboard to rebuild the reporting tables. Your dashboards should then display the same data as before the upgrade.
+
+### Step 1 — Stop the Containers
+
+```bash
+docker compose down
+```
+
+### Step 2 — Update the Version
+
+Open your `.env` file and update:
+
+```bash
+HEART360TK_VERSION=0.5.0
+```
+
+### Step 3 — Update the Grafana Administrator Password
+
+Starting with HEARTS360 Toolkit 0.5.0, the default Grafana administrator password has changed.
+
+Update the following setting in your `docker-compose.yml` file.
+
+**From**
+
+```yaml
+GF_SECURITY_ADMIN_PASSWORD=your_secure_password
+```
+
+**To**
+
+```yaml
+GF_SECURITY_ADMIN_PASSWORD=Admin@Heart360
+```
+
+After the upgrade, sign in to Grafana using:
+
+- **Username:** admin
+- **Password:** Admin@Heart360
+
+### Step 4 — Pull the New Images and Start the Containers
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Step 5 — Reset the Grafana Administrator Password
+
+Run the following command:
+
+```bash
+docker exec grafana sh -c "/usr/share/grafana/bin/grafana cli admin reset-admin-password 'Admin@Heart360'"
+```
+
+A successful command displays output similar to:
+
+```text
+Admin password changed successfully ✔
+```
+
+If you are already signed in to Grafana, log out and sign in again using the updated credentials.
+
+:::note
+If the new password does not work immediately, restart the Grafana container:
+
+```bash
+docker restart grafana
+```
+
+Then try signing in again.
+:::
+
+### Step 6 — Run the Database Migration
+
+Replace the placeholders before running the command:
+
+| Placeholder | Replace with |
+|---|---|
+| `heart360tk_root` | Your PostgreSQL username |
+| `heart360tk_database` | Your PostgreSQL database name |
+
+```bash
+docker exec postgres psql -U heart360tk_root -d heart360tk_database \
+-v ON_ERROR_STOP=1 \
+-f /docker-entrypoint-initdb.d/migrations/0.4.0_to_0.5.0.sql
+```
+
+A successful migration ends with output similar to:
+
+```text
+CREATE FUNCTION
+GRANT
+GRANT
+DO
+
+ schedule
+----------
+        3
+(1 row)
+
+RESET
+COMMIT
+```
+
+:::caution
+The migration may display `NOTICE` messages, such as an existing index or relation. These are expected and do not indicate failure.
+
+The migration is successful only if it ends with **COMMIT**.
+:::
+
+Restart the Grafana container after the migration:
+
+```bash
+docker restart grafana
+```
+
+### Step 7 — Verify the Upgrade
+
+Open Grafana and sign in. The dashboards will appear empty immediately after the upgrade. This is expected because the reporting schema was updated during migration.
+
+Open the **Admin Dashboard** and click **Refresh Data** to rebuild the reporting tables using your existing patient data.
+
+The upgrade is successful if all of the following are true:
+
+- All containers are running without errors. Use `docker ps`.
+- The database migration ends with **COMMIT**.
+- The **Refresh Data** process completes successfully.
+- The HTN, DM, and Overdue dashboards load successfully.
+- The dashboard counts match the data shown before the upgrade.
+- Patient data, users, roles, and permissions are unchanged.
+
+If you are using **Central Aggregation**, continue with [Set Up a Central Node](#set-up-a-central-node).
+
+If you are **not** using Central Aggregation, the upgrade is complete and no additional configuration is required.
+
+## Set Up a Central Node
+
+:::note
+This section is intended for the **Central Node administrator**. If you are setting up a Leaf Node, you can skip this section.
+:::
+
+The Central Node requires an **SFTP server** to receive export ZIP files from connected Leaf Nodes. The Importer service downloads these files from the SFTP server and imports the aggregated data into the Central Dashboard.
+
+Before setting up HEARTS360 Toolkit as a Central Node, complete the earlier 0.4.0 to 0.5.0 database migration described in this guide.
+
+### Step 1 — Set Up the SFTP Server
+
+Set up and configure the SFTP server on the Central Node. Ensure that it is reachable by all Leaf Nodes that will upload export files.
+
+### Step 2 — Add Importer
+
+Add the following **importer** service to your `docker-compose.yml` file:
+
+```yaml
+importer:
+  image: simpledotorg/heart360tk-importer:${HEART360TK_VERSION}
+  container_name: h360tk-importer
+  restart: unless-stopped
+  depends_on:
+    - postgres
+  environment:
+    - IMPORT_CRON=${IMPORT_CRON}
+    - IMPORT_PROTOCOL=${IMPORT_PROTOCOL}
+    - IMPORT_AGGREGATE_DATA=${IMPORT_AGGREGATE_DATA}
+    - IMPORT_FOLDER_PATH=${IMPORT_FOLDER_PATH}
+    - POSTGRES_HOST=${POSTGRES_HOST}
+    - POSTGRES_DB=${POSTGRES_DB}
+    - POSTGRES_USER=${POSTGRES_USER}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    - SFTP_HOST=${SFTP_HOST}
+    - SFTP_PORT=${SFTP_PORT}
+    - SFTP_USER=${SFTP_USER}
+    - SFTP_PASSWORD=${SFTP_PASSWORD}
+    - SFTP_TIMEOUT=${SFTP_TIMEOUT}
+    - S3_BUCKET=${S3_BUCKET}
+    - S3_KEY_PREFIX=${S3_KEY_PREFIX}
+    - S3_REGION=${S3_REGION}
+    - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+    - S3_SECRET_KEY=${S3_SECRET_KEY}
+    - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
+```
+
+### Step 3 — Configure the Importer
+
+Update the following settings in the `.env` file:
+
+```bash
+IMPORT_CRON=10 * * * *
+IMPORT_PROTOCOL=sftp
+IMPORT_AGGREGATE_DATA=true
+IMPORT_FOLDER_PATH=path_where_export_files_are_uploaded
+```
+
+Also configure the following SFTP connection details in the `.env` file:
+
+- `SFTP_HOST` — SFTP server host
+- `SFTP_PORT` — SFTP server port
+- `SFTP_USER` — SFTP username
+- `SFTP_PASSWORD` — SFTP password
+- `SFTP_DEST_PATH` — SFTP destination path
+
+:::note
+By default, `IMPORT_CRON=10 * * * *` runs the importer every hour at **10 minutes past the hour**. This is **5 minutes after** the default exporter schedule of `5 * * * *`, helping ensure export files have finished uploading before import starts.
+:::
+
+### Step 4 — Configure PostgreSQL
+
+Update the PostgreSQL container configuration by adding the following command:
+
+```yaml
+command:
+  - postgres
+  - -c
+  - app.is_central_node=true
+```
+
+:::note
+Setting `app.is_central_node=true` configures the PostgreSQL instance as a **Central Node**. This disables the scheduled hourly reporting refresh because the Central Node does not require it.
+:::
+
+### Step 5 — Share the Connection Details
+
+Provide each Leaf Node administrator with the following:
+
+- SFTP host
+- SFTP port
+- SFTP username
+- SFTP password
+- SFTP destination path
+- A unique `SOURCE_KEY` for their HEARTS360 installation
+
+### Step 6 — Start the Containers
+
+If containers are already running, stop them first:
+
+```bash
+docker compose down
+```
+
+Start the containers again:
+
+```bash
+docker compose up -d
+```
+
+Confirm that:
+
+- The SFTP server is running and accessible from all Leaf Nodes.
+- Export ZIP files from each connected Leaf Node are successfully uploaded.
+- The Central Dashboard imports uploaded files and displays aggregated data from all connected Leaf Nodes.
+- The organization hierarchy and dashboard data in the Central Dashboard match the corresponding data from each Leaf Node.
+- The **Refresh Data** button is not visible on the Admin Dashboard.
+
+## Connect to a Central Node (Optional)
+
+Connect to a Central Node only if you want to share summary reports from multiple HEARTS360 installations.
+
+A **Leaf Node** stores patient data and creates local dashboards. A **Central Node** receives summary data and displays regional or national dashboards.
+
+:::tip
+**Patient data stays on the Leaf Node.** Only aggregated summary data is sent to the Central Node. No patient names, phone numbers, or other PII are transferred.
+:::
+
+### Before You Start
+
+Ask your Central Node administrator for these six values before you begin:
+
+- SFTP host
+- SFTP port
+- SFTP username
+- SFTP password
+- SFTP destination path
+- A unique `SOURCE_KEY` for your HEARTS360 installation
+
+### What Is a SOURCE\_KEY?
+
+A `SOURCE_KEY` is a unique identifier for your Leaf Node. The Central Node administrator creates and provides this value. Every Leaf Node must use a different `SOURCE_KEY`.
+
+:::caution
+Do **not** reuse a `SOURCE_KEY` from another Leaf Node. Duplicate values can cause exported data to be mixed together on the Central Node.
+:::
+
+### Check Your Organization Hierarchy
+
+Before connecting to a Central Node, make sure every connected Leaf Node uses the same organization hierarchy and naming conventions.
+
+- Use the same names for every level, such as **Region**, **District**, and **Facility**.
+- Use the same organization name everywhere.
+- For example, use **District A** consistently, not **District A**, **District-A**, and **District\_A** for the same district.
+
+If names do not match, the Central Node treats them as different organizations, which can create incorrect dashboard counts and reports.
+
+### Step 1 — Add the Exporter Service
+
+Add the following Exporter service to your `docker-compose.yml` file:
+
+```yaml
+exporter:
+  image: simpledotorg/heart360tk-exporter:${HEART360TK_VERSION}
+  container_name: h360tk-exporter
+  restart: unless-stopped
+  depends_on:
+    - postgres
+  environment:
+    - SOURCE_KEY=${SOURCE_KEY}
+    - EXPORT_CRON=${EXPORT_CRON}
+    - UPLOAD_PROTOCOL=${UPLOAD_PROTOCOL}
+    - UPLOAD_DEST_PATH=${UPLOAD_DEST_PATH}
+    - POSTGRES_HOST=${POSTGRES_HOST}
+    - POSTGRES_DB=${POSTGRES_DB}
+    - POSTGRES_USER=${POSTGRES_USER}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    - S3_BUCKET=${S3_BUCKET:-}
+    - S3_KEY_PREFIX=${S3_KEY_PREFIX:-}
+    - S3_REGION=${S3_REGION:-}
+    - S3_ACCESS_KEY=${S3_ACCESS_KEY:-}
+    - S3_SECRET_KEY=${S3_SECRET_KEY:-}
+    - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
+    - SFTP_HOST=${SFTP_HOST:-}
+    - SFTP_PORT=${SFTP_PORT:-}
+    - SFTP_USER=${SFTP_USER:-}
+    - SFTP_PASSWORD=${SFTP_PASSWORD:-}
+    - SFTP_DEST_PATH=${SFTP_DEST_PATH:-}
+    - SFTP_TIMEOUT=${SFTP_TIMEOUT:-60}
+  volumes:
+    - ./export:/export:rw
+```
+
+### Step 2 — Configure the Exporter
+
+Update your `.env` file using the values provided by the Central Node administrator:
+
+```bash
+EXPORT_CRON=5 * * * *
+UPLOAD_PROTOCOL=sftp
+SOURCE_KEY=your_unique_leaf_id
+SFTP_HOST=provided.by.central.operator
+SFTP_PORT=provided_port
+SFTP_USER=provided_username
+SFTP_PASSWORD=provided_password
+SFTP_DEST_PATH=provided_path
+```
+
+`EXPORT_CRON=5 * * * *` runs the Exporter every hour at **5 minutes past the hour**.
+
+:::note
+Only replace the placeholder values for `SOURCE_KEY` and the `SFTP_*` settings with the values provided by the Central Node administrator. Leave `EXPORT_CRON` and `UPLOAD_PROTOCOL` unchanged.
+:::
+
+### Step 3 — Start the Exporter
+
+Start the Exporter:
+
+```bash
+docker compose up -d exporter
+```
+
+Check the Exporter logs:
+
+```bash
+docker compose logs -f exporter
+```
+
+### Step 4 — Verify the Connection
+
+Confirm the following:
+
+- The exporter starts without errors.
+- A ZIP file is uploaded to the configured SFTP server every hour.
+- The Central Node administrator confirms the file was received.
+- Your organization appears on the Central Dashboard.
+
+If the ZIP file is not uploaded, check the SFTP host, port, username, password, destination path, and `SOURCE_KEY`. Then review the Exporter logs for connection or authentication errors.
+
+## Quick Reference
+
+| Question or issue | Answer |
+|---|---|
+| Will I lose patient data, users, or permissions? | No. The upgrade updates only the reporting schema. Patient data, users, roles, and permissions are not changed. Back up your system before upgrading. |
+| Is any PII sent to the Central Node? | No. Only aggregated summary data is sent. No patient names, phone numbers, visit history, or other PII are transferred. |
+| Do I need a Central Node to upgrade? | No. HEARTS360 Toolkit 0.5.0 works as a standalone installation. You can connect to a Central Node later if needed. |
+| Does my EHR integration change? | No. Your existing data upload and ingestion process continues to work as before. Organization hierarchy names matter only if you connect to a Central Node. |
+| The migration command failed. What should I do? | Confirm that you are running the 0.5.0 Docker images. Restart the containers using `docker compose down` and `docker compose up -d`, then run the migration again. |
+| The services will not start. | Run `docker compose logs` to check for errors. Verify your `.env` file and `docker-compose.yml`. |
+| The dashboards are empty after the upgrade. | This is expected. Open the Admin Dashboard and click **Refresh Data** to rebuild the reporting tables. If the refresh fails, check the PostgreSQL logs. |
+| The Leaf Node cannot connect to the Central Node. | Verify the `SFTP_*` settings, `SOURCE_KEY`, and `EXPORT_CRON` values. Check the Exporter logs using `docker compose logs -f exporter`. |
+| The Central Node is unavailable. | The Leaf Node continues to work normally. Patient data remains available locally. The Exporter retries the upload during the next scheduled run. |
+| No data appears on the Central Dashboard. | Confirm that the Exporter uploaded the ZIP file, the Importer processed it successfully, all connected Leaf Nodes use the same organization hierarchy names, and every Leaf Node has a unique `SOURCE_KEY`. |
+| The upgrade failed before completion. | Restore your database, `.env` file, and `docker-compose.yml` from backup. Change `HEART360TK_VERSION` back to `0.4.0`, restart the previous version, and contact support if the problem continues. |
+
+## Rollback (If the Upgrade Fails)
+
+If the upgrade or database migration fails, you can restore your previous **HEARTS360 Toolkit 0.4.0** installation using the backup created before the upgrade.
+
+:::caution
+Always back up your database, `.env` file, and `docker-compose.yml` before starting the upgrade.
+:::
+
+Follow the steps below to restore your HEARTS360 Toolkit 0.4.0 installation.
+
+### Step 1 — Back Up the Database
+
+```bash
+docker exec postgres pg_dump -U h360tk_root -Fc heart360tk_database > heart360_backup_before_upgrade.dump
+```
+
+Verify that the backup was created successfully:
+
+```bash
+ls -lh heart360_backup_before_upgrade.dump
+```
+
+### Step 2 — Revert to Version 0.4.0
+
+Restore your previous `.env` file and set:
+
+```bash
+HEART360TK_VERSION=0.4.0
+```
+
+### Step 3 — Restore the Previous Docker Compose Configuration
+
+Remove the Exporter service from the `docker-compose.yml` file to restore the previous configuration.
+
+### Step 4 — Stop the Application
+
+```bash
+docker compose down
+```
+
+### Step 5 — Restore the Database
+
+Start only the PostgreSQL container:
+
+```bash
+docker compose up -d postgres
+```
+
+Restore the database from your backup:
+
+```bash
+docker exec -i postgres pg_restore -U h360tk_root -d heart360tk_database --clean --if-exists < heart360_backup_before_upgrade.dump
+```
+
+### Step 6 — Start HEARTS360 Toolkit
+
+```bash
+docker compose up -d
+```
+
+### Step 7 — Verify the Rollback
+
+Confirm that:
+
+- Grafana dashboards load successfully.
+- The **Admin Dashboard** opens and **Refresh Data** works correctly.
+- Your dashboards display the same data as before the upgrade.
+
+:::note
+If the rollback does not complete successfully, verify that your backup file is valid and check the PostgreSQL logs for errors:
+
+```bash
+docker logs -f postgres
+```
+:::

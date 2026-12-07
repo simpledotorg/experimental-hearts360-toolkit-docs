@@ -29,15 +29,12 @@ head:
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Shot from '../../../components/Shot.astro';
 
-This page is for anyone who runs a HEARTS360 Toolkit node. It tells you which guides to follow to reach the latest release, and it lists what changed in each release.
+This page is for developers and admins who run a HEARTS360 Toolkit node. It tells you which guides to follow to reach the latest release, and it lists what changed in each release.
 
 ## Current release: 0.8.0
 
 In 0.8.0 the central node can take screening and population numbers from other sources, such as a ministry file. The dashboard has two new graphs, Screening cascade and Treatment cascade, and you can set your own logo and title.
-
-<Shot id="cascades-overview" />
 
 <CardGrid>
   <LinkCard title="Release 0.8.0" description="What is new and what you need to do for your kind of node. This is the page to share with your team." href="0-8-0/" />
@@ -61,7 +58,7 @@ Then find your version in the first column and follow the guides in the order sh
 | 0.7.0 | [Upgrade to 0.8.0](0-8-0/upgrade/) |
 | 0.6.1 | [Upgrade to 0.7.0](upgrade-0-7-0/), then [Upgrade to 0.8.0](0-8-0/upgrade/) |
 | 0.6.0 | [Upgrade to 0.6.1](upgrade-0-6-1/), then [Upgrade to 0.7.0](upgrade-0-7-0/), then [Upgrade to 0.8.0](0-8-0/upgrade/) |
-| 0.5.1 or older | These guides are archived, because we know of no node that still runs these versions. Ask the team that installed your node for them. |
+| 0.5.1 or older | These guides are archived, because we know of no node that still runs these versions. They are under **Earlier releases**: [Upgrade to 0.6.0](earlier/upgrade-0-6-0/), [Upgrade to 0.5.1](earlier/upgrade-0-5-1/), [Upgrade to 0.5.0](earlier/upgrade-0-5-0/) and [Upgrade to 0.4.0](earlier/upgrade-0-4-0/). |
 
 :::note[Can I skip a version?]
 We tested only the step from 0.7.0 to 0.8.0, so the safe route is one guide at a time. The database is the same in 0.6.0, 0.6.1 and 0.7.0, and the only database script on the way to 0.8.0 is the one in the 0.8.0 guide. Going straight from 0.6.x to 0.8.0 is therefore likely to work, but nobody has tested it. Take a database backup first if you try it.
@@ -80,11 +77,15 @@ Open a release to read what changed in it.
 
 - **Send summary data (v2 format):** Your EHR can now send monthly patient counts for each facility straight to the national dashboard, without installing the Toolkit. You upload one zip with three files. The national dashboard adds up the numbers for every level above. See the [summary data file format (v2)](../send-data/format-v2/).
 
+  ![How v2 data gets from an EHR to the dashboard: the EHR counts patients, makes three files, zips them, uploads the zip to the SFTP folder, and the dashboard imports it and adds up the totals.](../../../assets/confluence/releases/v2-data-flow.png)
+
 **For the national dashboard (central node)**
 
 - **Two formats at once:** The national dashboard accepts zips from leaf nodes (v1) and from EHRs (v2) side by side.
 - **Safer imports:** One broken zip no longer stops the import for every EHR. Before, a zip that couldn't be read, or a `source_key` written as a number, stopped the whole run.
 - **Clearer errors in Data source monitoring:** New checks catch common mistakes and say how to fix them, for example a zip name that doesn't match its `source_key`. For v2 files, every problem is listed with its line number. When a zip fails, **Data available?** now shows **No data** instead of **Available**.
+
+  ![Data source monitoring with two sources Received and one Failed. The error column gives the problem and its line number, and Data available? shows No data for the failed source.](../../../assets/confluence/releases/monitoring-failed-v2.png)
 
 **For leaf nodes**
 
@@ -98,7 +99,7 @@ Guide: [Upgrade to 0.7.0 (from 0.6.1)](upgrade-0-7-0/)
 <summary>0.6.1: Each user sees only the locations they can access</summary>
 
 - **Access right filtering:** The location tree now shows only the locations each user can access. Levels above an allowed location are greyed out and cannot be selected.
-- **Team name format:** New teams can omit the location level, for example `heart360tk_view_patients_jakarta`. Old team names with the level still work.
+- **Team name format:** New teams can omit the location level, for example `heart360tk_view_patients_district_a1`. Old team names with the level still work.
 - **All Locations drill-down:** Selecting **All Locations** now lists every top-level location in the drill-down.
 - **Overdue Patient List:** Leaf nodes now show clearer messages for dashboard-only users or users without access. The central node hides the Overdue Patient List tab because patient data is not available there.
 - **Dashboard fixes:** The central node drill-down title now shows the latest reporting month instead of `NaN`, and the Uncontrolled Blood Sugar panel shows `No data` when there is no data.

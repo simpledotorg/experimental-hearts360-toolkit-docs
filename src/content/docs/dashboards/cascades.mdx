@@ -1,22 +1,23 @@
 ---
-title: Screening and Treatment cascades
-description: What the Screening cascade and the Treatment cascade on a HEARTS360 national dashboard show, where they appear and which data they need.
+title: Data behind the Screening and Treatment cascades
+description: Which indicators and which sources feed each bar of the Screening and Treatment cascades on a HEARTS360 central node.
 sidebar:
-  label: Screening and Treatment cascades
+  label: Data for the cascade graphs
 keywords:
   - "cascade"
   - "screening cascade"
   - "treatment cascade"
   - "overview indicators"
-  - "patients protected"
+  - "indicator key"
   - "eligible population"
-  - "adults screened"
-  - "raised BP"
-  - "starter medicine"
+  - "population.eligible_18plus"
+  - "population.htn_prevalence_pct"
+  - "screening.screened"
+  - "screening.raised_bp"
+  - "screening.starter_medicine"
   - "estimated people with hypertension"
   - "prevalence"
   - "No data"
-  - "funnel"
 head:
   - tag: meta
     attrs:
@@ -25,33 +26,55 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: "cascade, screening cascade, treatment cascade, overview indicators, patients protected, eligible population, adults screened, raised BP, starter medicine, estimated people with hypertension, prevalence, No data, funnel"
+      content: "cascade, screening cascade, treatment cascade, overview indicators, indicator key, eligible population, population.eligible_18plus, population.htn_prevalence_pct, screening.screened, screening.raised_bp, screening.starter_medicine, estimated people with hypertension, prevalence, No data"
 ---
 
 import Shot from '../../../components/Shot.astro';
-import Video from '../../../components/Video.astro';
+
+This page is for central node admins and for senders who build screening and population files. It lists the indicator behind each bar and the source that sends it.
 
 The Hypertension tab on a central node starts with a row called **Overview indicators**. It holds three graphs: the Screening cascade, the Treatment cascade and Patients protected from heart attacks and strokes.
 
 <Shot id="cascades-overview" />
 
-## Screening cascade
+## Screening cascade bars
 
-The Screening cascade shows how far screening has reached among eligible adults. The first bar is the adults eligible for screening, and each bar after it is a share of that number: adults screened, adults found with raised blood pressure, adults given starter medicine, and adults diagnosed this year.
+Each bar shows the total for the place you picked and every place below it. The bar names are the ones on the screen.
 
-<Shot id="cascade-screening" />
+| Bar | Indicator key | Sent by | Format |
+| --- | --- | --- | --- |
+| Adults eligible for screening | [`population.eligible_18plus`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
+| Adults screened | [`screening.screened`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
+| BP ≥ 140/90 | [`screening.raised_bp`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
+| Given starter medicine | [`screening.starter_medicine`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
+| Diagnosed this year | [`patients_registered.nb_new_patients`](../../send-data/indicators/#hypertension-indicators-8), added up from January to the month shown | Leaf nodes and EHRs | v1, v2 or v3 |
 
-## Treatment cascade
+The **Given starter medicine** bar shows only when the screening file has a value above 0 for it. The **Adults screened** and **BP ≥ 140/90** bars say "No data" when no screening source has sent them.
 
-The Treatment cascade shows how many people with hypertension are in care. The first bar is the estimated number of people with hypertension, and each bar after it is a share of that number: cumulative registered patients, patients under care, and patients with blood pressure controlled.
+## Treatment cascade bars
 
-<Shot id="cascade-treatment" />
+| Bar | Indicator key | Sent by | Format |
+| --- | --- | --- | --- |
+| Estimated people with hypertension | [`population.eligible_18plus`](../../send-data/indicators/#population-indicators-v3-only) and [`population.htn_prevalence_pct`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
+| Cumulative registered patients | `patients_registered.cumulative_number_of_patients` | An EHR that sends this key | v2 or v3 |
+| Patients under care | `patients_category.nb_patients_under_care` | An EHR that sends this key | v2 or v3 |
+| Patients with BP controlled | [`patients_category.nb_patients_controlled`](../../send-data/indicators/#hypertension-indicators-8) | Leaf nodes and EHRs | v1, v2 or v3 |
+
+**The estimate is calculated, not sent.** For each place, the central node multiplies the eligible population by the prevalence and divides by 100: `population.eligible_18plus × population.htn_prevalence_pct ÷ 100`. It uses the two values for the same month. For example, 10,000 adults with a prevalence of `30` give an estimate of 3,000.
+
+**Two keys are not in the leaf node export.** The 0.8.0 leaf node export sends the 22 keys on the [Indicator list](../../send-data/indicators/). It does not include `patients_registered.cumulative_number_of_patients` or `patients_category.nb_patients_under_care`, so leaf node data does not fill the **Cumulative registered patients** and **Patients under care** bars.
+
+## Which month the bars use
+
+Both cascades use the place you picked and the latest completed month.
+
+- **Population:** the latest month on or before the month shown. You can send the population once a year.
+- **Screening:** the latest month of the current year. Send screening numbers as totals for the year so far.
+- **Patient keys:** the month shown.
 
 ## Where the cascades appear
 
 On a central node, the row shows when you look at All locations and at the first two levels below it, for example a region and a district. It is hidden at lower levels, such as a single facility. On a leaf node the row is not shown, and the Hypertension tab starts at Program management indicators.
-
-<Video id="cascades-drill-down" />
 
 ## Which data the cascades need
 
@@ -59,8 +82,14 @@ On a central node, the row shows when you look at All locations and at the first
 | --- | --- | --- |
 | Screening cascade | Screening numbers (`screening.*`) and the eligible population (`population.eligible_18plus`) | A screening source and a population source, in the v3 format |
 | Treatment cascade, first bar | The eligible population and the hypertension prevalence (`population.htn_prevalence_pct`) | A population source, in the v3 format |
-| Treatment cascade, other bars | The patient numbers that EHRs and leaf nodes already send | EHRs and leaf nodes |
+| Treatment cascade, other bars | The patient keys in the Treatment cascade table above | EHRs and leaf nodes |
 
 If no source sends a number, its bar says "No data". See [What "No data" means](../../fix/missing-numbers/#what-no-data-means).
 
 <Shot id="cascade-no-data" />
+
+## Next step
+
+- To let only trusted sources send screening and population numbers, see [Restrict indicators by source](../../admin/restrict-indicators/).
+- To build a screening or population file, see [File format (v3)](../../send-data/format-v3/).
+- If a bar is empty or a number is missing, see [Missing numbers or "No data"](../../fix/missing-numbers/).

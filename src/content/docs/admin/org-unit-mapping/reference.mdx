@@ -2,7 +2,7 @@
 title: mapping.yaml rule reference
 description: Every field of an org unit mapping rule in mapping.yaml, what each combination does, how levels are counted and which rule wins.
 sidebar:
-  label: mapping.yaml reference
+  label: "mapping.yaml rule reference"
 keywords:
   - "mapping.yaml"
   - "reference"
@@ -53,11 +53,11 @@ greenfield_ehr:
       targetOrgUnitHierarchy:
         - "North Region"
 
-uganda_leaf_01:
+ehr_a:
   mappings:
     - sourceOrgUnitId: 1
       targetOrgUnitHierarchy:
-        - "Northern Region"
+        - "East Region"
 ```
 
 ## The fields of a rule
@@ -104,25 +104,25 @@ List the parents from the top down, and do not include the place itself. The lev
 | You write | Level | The dashboard shows |
 | --- | --- | --- |
 | `[]` | 1 | Place |
-| `"Central Region"` | 2 | Central Region › Place |
-| `"Central Region"`, `"Kampala"` | 3 | Central Region › Kampala › Place |
+| `"North Region"` | 2 | North Region › Place |
+| `"North Region"`, `"Greenfield District"` | 3 | North Region › Greenfield District › Place |
 
 ## A shortcut for long parent lists
 
-If another rule for the same source already places Kampala, you can write only "Kampala". The rest of the chain is filled in for you.
+If another rule for the same source already places Greenfield District, you can write only "Greenfield District". The rest of the chain is filled in for you.
 
 ```yaml
 - sourceOrgUnitId: 2
-  targetOrgUnitName: "Kampala"
+  targetOrgUnitName: "Greenfield District"
   targetOrgUnitHierarchy:
-    - "Central Region"
+    - "North Region"
 - sourceOrgUnitId: 5
-  targetOrgUnitName: "Mulago Clinic"
+  targetOrgUnitName: "Facility A"
   targetOrgUnitHierarchy:
-    - "Kampala"   # becomes Central Region, Kampala
+    - "Greenfield District"   # becomes North Region, Greenfield District
 ```
 
-The shortcut works only when the other rule gives Kampala a name and its own parents. If it does not, Kampala becomes a new top-level place. When you are not sure, write the full list. If two rules put the same place in different spots, or point at each other in a circle, the import stops.
+The shortcut works only when the other rule gives Greenfield District a name and its own parents. If it does not, Greenfield District becomes a new top-level place. When you are not sure, write the full list. If two rules put the same place in different spots, or point at each other in a circle, the import stops.
 
 ## Which rule wins
 
@@ -151,13 +151,13 @@ Edit the rule, or put a `#` in front of each of its lines, and import again. The
 
 ## Check the result in the database
 
-This query shows where each of a source's places ended up. Replace `uganda_leaf_01` with your source key.
+This query shows where each of a source's places ended up. Replace `ehr_a` with your source key.
 
 ```sql
 SELECT m.leaf_org_unit_id, m.central_org_unit_id, o.name, o.level, o.parent_id
 FROM heart360tk_reporting.import_facility_mapping m
 JOIN heart360tk_schema.org_units o ON o.id = m.central_org_unit_id
-WHERE m.leaf_node_key = 'uganda_leaf_01';
+WHERE m.leaf_node_key = 'ehr_a';
 ```
 
 Each dashboard place holds patient data from one source place only, so numbers are never mixed. A region shows the total of everything under it.

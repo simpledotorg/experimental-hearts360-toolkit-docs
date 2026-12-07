@@ -2,7 +2,7 @@
 title: "Send data to a national dashboard"
 description: "Choose a file format, get your source key and upload details, and send your first file to a HEARTS360 national dashboard."
 sidebar:
-  label: "Send data: start here"
+  label: "Start here: choose a format"
 keywords:
   - "send data"
   - "SFTP"
@@ -35,11 +35,13 @@ head:
 import { FileTree, Steps } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 
-This section is for anyone who sends hypertension, diabetes, screening or population numbers to a HEARTS360 national or state dashboard. That includes EHR vendors and ministry data officers. It helps you choose a file format, tells you what to ask the dashboard admin for, and walks you through your first file.
+This section is for anyone who sends hypertension, diabetes, screening or population numbers to a HEARTS360 national or state dashboard. That includes EHR vendors and ministry IT teams. It helps you choose a file format, tells you what to ask the dashboard admin for, and walks you through your first file.
 
 ## How it works
 
 You send one zip file with three files in it: one that says who you are, one that lists your places, and one that holds your numbers. You upload the zip to the dashboard's server over SFTP. The central node, which is the server behind the national dashboard, checks the zip on a schedule and shows your numbers. Each month you send the zip again, with all months in it.
+
+A summary file holds no patient data. See [Data and patient privacy](../data-and-privacy/).
 
 <FileTree>
 - your_source_key.zip

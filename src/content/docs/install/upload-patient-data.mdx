@@ -2,7 +2,7 @@
 title: "Upload patient data to a leaf node"
 description: "Upload a patient list to a HEARTS360 leaf node by hand or on a daily schedule, and set the column names and date formats."
 sidebar:
-  label: "Upload patient data"
+  label: "Upload patient data (leaf node)"
 keywords:
   - "upload"
   - "patient list"
@@ -21,6 +21,10 @@ keywords:
   - "automate"
   - "blood sugar type"
   - "RBS"
+  - "sample file"
+  - "PHC-A_CURRENT.xlsx"
+  - "test data"
+  - "refresh"
 head:
   - tag: meta
     attrs:
@@ -29,12 +33,12 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: "upload, patient list, line list, CSV, XLSX, Excel, FTP, FileBrowser, ingestion, column mapping, header row, date format, cron, daily upload, automate, blood sugar type, RBS"
+      content: "upload, patient list, line list, CSV, XLSX, Excel, FTP, FileBrowser, ingestion, column mapping, header row, date format, cron, daily upload, automate, blood sugar type, RBS, sample file, PHC-A_CURRENT.xlsx, test data, refresh"
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-This page is for the person who looks after a leaf node. It explains how to upload a patient file by hand, how to adjust the script that reads the file to your own column names, and how to send a new file every day without anyone doing it by hand. At the end, your patient data shows on the dashboard.
+This page is for the developer or admin who runs a leaf node. It explains how to upload a patient file by hand in FileBrowser, how to set your own column names in the upload script `ingest_file_h360tk.py`, and how to send a new file every day over FTP on port `2121`. At the end, your patient data is in the leaf node's database and shows on its dashboard after a refresh.
 
 :::note[Before you start]
 The leaf node is installed and running. If it is not, follow [Install a leaf node](../leaf-node/#choose-your-setup) first. The addresses on this page use `localhost`. If the node runs on a server, replace `localhost` and `127.0.0.1` with the address of that server.
@@ -44,6 +48,18 @@ The leaf node is installed and running. If it is not, follow [Install a leaf nod
 
 Uploading by hand is the quickest way to load your first file and to check that the node reads it correctly.
 
+### Step 1: Start with the sample file
+
+Load a file that is known to work before you try your own. If the sample loads and your own file does not, you know the problem is in your file and not in the node.
+
+- **Download the sample:** [PHC-A_CURRENT.xlsx](../../downloads/PHC-A_CURRENT.xlsx). It is made-up patient data, with no real patients. It has one header row and 42 rows, one for each of 42 patients at one facility, PHC-A, which has four sub-facilities (SHC-A to SHC-D).
+- **Its columns** have the names the upload script expects by default, such as `Patient ID`, `First Name`, `Registration Date`, `Visit Time`, `Systolic`, `Diastolic`, `Diagnosis 1` and `Diagnosis 2`. You can use it as a template for your own file.
+- **Its Region column is empty.** The script then puts every patient under the default region `Demo Region`, so the location list shows Demo Region › Region-A › PHC-A.
+
+The [test_data folder on GitHub](https://github.com/simpledotorg/h360tk_demo/tree/main/test_data) has more files (PHC-A to PHC-F, CURRENT and PAST) if you want more facilities.
+
+### Step 2: Upload the file
+
 To upload manually through UI, navigate to:
 
 - **Web Admin URL:** [http://localhost:8090/](http://localhost:8090/)
@@ -52,11 +68,25 @@ To upload manually through UI, navigate to:
 
 Or upload files in FileBrowser at [http://localhost:8080/](http://localhost:8080/).
 
-When the upload finishes, the node reads the file by itself. You do not need to start anything. Open the dashboard and reload the page. You should see your facilities in the location list and numbers on the graphs.
+When the upload finishes, the node reads the file by itself. You do not need to start anything.
 
 The user name and password above are the defaults. Change them before other people can reach the server, as described in [Important Security Note](../leaf-node/#important-security-note).
 
+### Step 3: Refresh the data and check the dashboard
+
+The node saves the patients at once, but **the graphs do not change until the dashboard data is refreshed**. This happens by itself every hour. To see the numbers now, refresh them by hand as described in [Refresh dashboard data](../refresh-data/).
+
+Then open the Hypertension and Diabetes Program dashboard. You should see your facilities in the location list and numbers on the graphs.
+
+### Step 4: Make your own file
+
+- For the columns your file needs and which ones are required, see [Patient file: data elements](../../data-elements/).
+- If your columns have other names than the sample, change the names in the script, as described in [Data Ingestion Script](#data-ingestion-script).
+
 ## File Format
+
+- [What each column means and which are required](../../data-elements/)
+- [Which patient details you can leave out](../../data-and-privacy/)
 
 :::note
 We recommend using **CSV** files for data import, as they provide faster ingestion. **Excel (.xlsx)** files are also supported but may take longer to process.
@@ -142,8 +172,10 @@ So **no manual trigger is required**: uploading the file is enough.
 You can upload files using tools like `curl`:
 
 ```bash
-curl -T ./test_data/01_Sample_Data.xlsx "ftp://webuser:userpass456@127.0.0.1:2121/01_Sample_Data.xlsx"
+curl -T ./PHC-A_CURRENT.xlsx "ftp://webuser:userpass456@127.0.0.1:2121/PHC-A_CURRENT.xlsx"
 ```
+
+This example uploads the [sample file](#step-1-start-with-the-sample-file) from the folder you are in.
 
 ## Automating Daily File Generation and Upload
 
@@ -254,7 +286,7 @@ Before you rely on the schedule, check these four things:
 
 ## If the file does not show on the dashboard
 
-First reload the dashboard page, because it does not refresh by itself. If the numbers are still missing, read the upload log. It records every file the node received and what the script did with it:
+First refresh the dashboard data, because the graphs do not show a new upload until the data is refreshed. See [Refresh dashboard data](../refresh-data/). Then reload the dashboard page. If the numbers are still missing, read the upload log. It records every file the node received and what the script did with it:
 
 ```text
 logs/sftpgo-ingest/ingest-hook.log
@@ -264,4 +296,4 @@ A permission error in this log usually points to the `HOST_UID` and `HOST_GID` s
 
 ## Next step
 
-When your numbers show, give other people a login and decide which locations each person can see: [User access and teams](../../admin/user-access/#step-by-step-give-a-new-user-access).
+After an upload, refresh the dashboard data so that the new numbers show on the graphs: [Refresh dashboard data](../refresh-data/).

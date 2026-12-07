@@ -2,7 +2,7 @@
 title: Org unit mapping examples
 description: Copy a mapping.yaml rule for common problems, such as a missing region, a wrong parent, a duplicate name or a source that sends only clinics.
 sidebar:
-  label: Mapping examples
+  label: "Example rules to copy"
 keywords:
   - "mapping examples"
   - "mapping recipes"
@@ -33,42 +33,42 @@ import Shot from '../../../../components/Shot.astro';
 
 Find the heading that matches your problem and copy the rule. After you save the file, purge the source and press Force import, as described in [Org unit mapping](../#fix-a-place-in-five-steps).
 
-Most examples use a test source called `uganda_leaf_01`. It sends three places and no region:
+Most examples use a test source called `ehr_a`. It sends three places and no region:
 
 ```csv title="orgunit.csv"
 id,name,level,parent_id
-1,North District,1,
-2,Gulu Hospital,2,1
-3,Gulu Annex,3,2
+1,Greenfield District,1,
+2,Facility A,2,1
+3,Facility A Annex,3,2
 ```
 
 Rules that are shown without a source key go under that source's `mappings:` line.
 
 ## A level is missing
 
-The source sends North District at the top. In your country it belongs inside Northern Region, which the source does not send.
+The source sends Greenfield District at the top. In your country it belongs inside North Region, which the source does not send.
 
 ```yaml
-uganda_leaf_01:
+ehr_a:
   mappings:
     - sourceOrgUnitId: 1
-      targetOrgUnitName: "North District"
+      targetOrgUnitName: "Greenfield District"
       targetOrgUnitHierarchy:
-        - "Northern Region"
+        - "North Region"
 ```
 
-Northern Region is created for you. North District goes under it, and the two places below move down with it.
+North Region is created for you. Greenfield District goes under it, and the two places below move down with it.
 
 <FileTree>
-- Northern Region
-  - North District
-    - Gulu Hospital
-      - Gulu Annex
+- North Region
+  - Greenfield District
+    - Facility A
+      - Facility A Annex
 </FileTree>
 
 ## A place is under the wrong parent
 
-North District should be under South Region.
+Greenfield District should be under South Region.
 
 ```yaml
 - sourceOrgUnitId: 1
@@ -80,56 +80,56 @@ The rule has no name line, so the name stays the same and only the parent change
 
 ## A place should be at the top
 
-You want Gulu Hospital to show at the top and not under North District.
+You want Facility A to show at the top and not under Greenfield District.
 
 ```yaml
 - sourceOrgUnitId: 2
-  targetOrgUnitName: "Gulu Hospital"
+  targetOrgUnitName: "Facility A"
   targetOrgUnitHierarchy: []
 ```
 
-`[]` means "no parent". Gulu Hospital moves to level 1, and Gulu Annex moves with it to level 2.
+`[]` means "no parent". Facility A moves to level 1, and Facility A Annex moves with it to level 2.
 
 ## Two places have the same name
 
-The source has more than one place called Gulu Annex, and you want a clearer name.
+The source has more than one place called Facility A Annex, and you want a clearer name.
 
 ```yaml
-- sourceOrgUnitName: "Gulu Annex"
-  targetOrgUnitName: "Gulu Annex Clinic"
+- sourceOrgUnitName: "Facility A Annex"
+  targetOrgUnitName: "Facility A Annex Clinic"
 ```
 
-This changes every place called Gulu Annex in this source. If you mean only one of them, use its ID.
+This changes every place called Facility A Annex in this source. If you mean only one of them, use its ID.
 
 ## A source sends only clinics
 
-The source `flat_leaf_02` sends a flat list of clinics, with no region or district. You want both clinics under Eastern Region.
+The source `ehr_b` sends a flat list of clinics, with no region or district. You want both clinics under East Region.
 
 ```csv title="orgunit.csv"
 id,name,level,parent_id
-10,Mbale Clinic,1,
-11,Soroti Clinic,1,
+10,Facility B,1,
+11,Facility C,1,
 ```
 
 ```yaml
-flat_leaf_02:
+ehr_b:
   mappings:
     - sourceOrgUnitId: 10
-      targetOrgUnitName: "Mbale Clinic"
+      targetOrgUnitName: "Facility B"
       targetOrgUnitHierarchy:
-        - "Eastern Region"
+        - "East Region"
     - sourceOrgUnitId: 11
-      targetOrgUnitName: "Soroti Clinic"
+      targetOrgUnitName: "Facility C"
       targetOrgUnitHierarchy:
-        - "Eastern Region"
+        - "East Region"
 ```
 
-Eastern Region is created once, and both clinics share it.
+East Region is created once, and both clinics share it.
 
 <FileTree>
-- Eastern Region
-  - Mbale Clinic
-  - Soroti Clinic
+- East Region
+  - Facility B
+  - Facility C
 </FileTree>
 
 ## A ministry file uses different names from the EHRs
@@ -149,41 +149,41 @@ eligible_population_and_prevelance:
 
 ## The place already exists on the dashboard
 
-The dashboard already has a facility with ID 300. You want this source's Gulu Hospital data to go there.
+The dashboard already has a facility with ID 300. You want this source's Facility A data to go there.
 
 ```yaml
-uganda_leaf_01:
+ehr_a:
   mappings:
     - sourceOrgUnitId: 2
       targetOrgUnitId: 300
 ```
 
-The data goes to place 300. Its name and position do not change, and Gulu Annex moves under it. If another facility already uses place 300, this source does not import. See [Messages about two sources sharing a place](../../../fix/file-errors/#messages-about-two-sources-sharing-a-place).
+The data goes to place 300. Its name and position do not change, and Facility A Annex moves under it. If another facility already uses place 300, this source does not import. See [Messages about two sources sharing a place](../../../fix/file-errors/#messages-about-two-sources-sharing-a-place).
 
 ## You want to choose the ID yourself
 
-You want Gulu Hospital to show as Gulu Referral Hospital, with ID 500.
+You want Facility A to show as Greenfield Referral Hospital, with ID 500.
 
 ```yaml
 - sourceOrgUnitId: 2
   targetOrgUnitId: 500
-  targetOrgUnitName: "Gulu Referral Hospital"
+  targetOrgUnitName: "Greenfield Referral Hospital"
   targetOrgUnitHierarchy:
-    - "Northern Region"
-    - "North District"
+    - "North Region"
+    - "Greenfield District"
 ```
 
 The first time, place 500 is created with this name. After that it is reused.
 
 ## You want to move a district for every source
 
-District 120 is used by several sources, and it should sit under Northern Region.
+District 120 is used by several sources, and it should sit under North Region.
 
 ```yaml
 - sourceOrgUnitId: 1
   targetOrgUnitId: 120
   targetOrgUnitHierarchy:
-    - "Northern Region"
+    - "North Region"
 ```
 
 :::caution

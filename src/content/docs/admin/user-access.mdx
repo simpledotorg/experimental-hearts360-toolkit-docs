@@ -2,7 +2,7 @@
 title: "User access and teams"
 description: "Give a user access to one region, district or facility on a HEARTS360 dashboard by adding them to a Grafana team with the right name."
 sidebar:
-  label: "User access and teams"
+  label: "User access by location (teams)"
 keywords:
   - "user access"
   - "permissions"
@@ -45,16 +45,18 @@ To give someone access, add them to a Grafana team named after a location. They 
 
 > **Log in as admin → create the user → add them to a team → the user logs in. Done.**
 
-- **Team name:** `heart360tk_view_<type>_<location>`, for example `heart360tk_view_patients_bantul`.
+- **Team name:** `heart360tk_view_<type>_<location>`, for example `heart360tk_view_patients_district_a1`.
 - **No level needed:** you do not have to say whether the location is a region, district, facility or sub-facility. HEARTS360 finds it by name.
 - **Type of access:** `patients` = dashboards and the overdue patient list. `aggregated` = dashboards only.
-- **Old team names still work:** teams created before version 0.6.1, which include the level, such as `heart360tk_district_view_patients_bantul`, keep working in 0.6.1.
+- **Old team names still work:** teams created before version 0.6.1, which include the level, such as `heart360tk_district_view_patients_district_a1`, keep working in 0.6.1.
 
 ## How access works
 
 A team gives access to one location and everything below it. The level does not matter: HEARTS360 finds the location by its name.
 
-For example, a user in the team `heart360tk_view_patients_bantul` can open Bantul and every puskesmas and pustu under it. DI Yogyakarta and All Locations appear greyed out, so the user can see where Bantul sits, but they show no data for above levels. Sleman, another district, does not appear at all.
+For example, a user in the team `heart360tk_view_patients_district_a1` can open District A1 and every clinic and health post under it. Province A and All Locations appear greyed out, so the user can see where District A1 sits, but they show no data for the levels above. District A2, another district, does not appear at all.
+
+![Diagram of a district team: the district and every clinic and health post below it can be opened, the province and All Locations are greyed out, and another district is not in the tree.](../../../assets/confluence/user-access/team-access-tree.png)
 
 ## Team name format
 
@@ -73,12 +75,16 @@ Every access team follows one pattern: `heart360tk_view_<type>_<location>`.
 | `patients` | Yes | Yes |
 | `aggregated` | Yes | No, the Overdue list tab shows a message instead of patient data |
 
+![The Overdue list tab for a user in an aggregated team, with a message that the list needs patient-level access.](../../../assets/confluence/user-access/overdue-aggregated-message.png)
+
 **Leaf node and central node**
 
 The overdue patient list needs patient-level data, and only a leaf node instance has it.
 
 - **Leaf node:** a user with patients access sees the overdue patient list.
 - **Central node:** the instance only holds data combined from the leaf nodes, so the Overdue list tab shows a message instead, whatever the user's access type.
+
+![The Overdue list tab on a central node, with a message that patient-level data is not available on this instance.](../../../assets/confluence/user-access/overdue-central-message.png)
 
 ### How to write the location name
 
@@ -93,11 +99,11 @@ Only `ALL` stays in capitals.
 
 | **Location in the tree** | **Access wanted** | **Team name** |
 | --- | --- | --- |
-| West Java | Dashboards + overdue list | `heart360tk_view_patients_west_java` |
-| Bantul | Dashboards + overdue list | `heart360tk_view_patients_bantul` |
+| Province A | Dashboards + overdue list | `heart360tk_view_patients_province_a` |
+| District A1 | Dashboards + overdue list | `heart360tk_view_patients_district_a1` |
 | PHC-A | Dashboards + overdue list | `heart360tk_view_patients_phc-a` |
-| Puskesmas Sewon | Dashboards only | `heart360tk_view_aggregated_puskesmas_sewon` |
-| Pustu A | Dashboards only | `heart360tk_view_aggregated_pustu_a` |
+| Clinic A1-1 | Dashboards only | `heart360tk_view_aggregated_clinic_a1-1` |
+| Health Post A | Dashboards only | `heart360tk_view_aggregated_health_post_a` |
 
 ## Full access to every location
 
@@ -108,6 +114,8 @@ There are three ways to give someone access to everything, including **All Locat
 | Admin | Administration → Users → the user → under Permissions, click **Change** next to **Grafana Admin** | Yes |
 | National team, full | Add to `heart360tk_view_patients_ALL` | Yes |
 | National team, dashboards only | Add to `heart360tk_view_aggregated_ALL` | No |
+
+![A user's page in Grafana Administration, with the Grafana Admin permission and its Change link highlighted.](../../../assets/confluence/user-access/grafana-admin-permission.png)
 
 ## What the user sees
 
@@ -128,9 +136,13 @@ If a user sees "No data" on a graph, see [What "No data" means](../../fix/missin
 | **User** | **Starts at** |
 | --- | --- |
 | Admin or `_ALL` team | All Locations |
-| One team, e.g. `heart360tk_view_patients_bantul` | Bantul |
+| One team, e.g. `heart360tk_view_patients_district_a1` | District A1 |
 | Several teams | The highest-level location they have. If two are at the same level, the first alphabetically. |
 | No access | All Locations, with an “Access Denied” message asking for an access team |
+
+![A user in a district team lands on that district's Hypertension dashboard after login.](../../../assets/confluence/user-access/start-location.png)
+
+![A user in no team sees All Locations with an Access Denied message that asks for an access team.](../../../assets/confluence/user-access/access-denied-no-team.png)
 
 This is only the starting point. Users can then pick any location they have access to.
 
@@ -145,26 +157,50 @@ This is only the starting point. Users can then pick any location they have acce
 
 <Shot id="location-tree" />
 
+![The location tree for a user in a district team: the district, its clinics and health posts can be opened, and the province and All Locations above are greyed out.](../../../assets/confluence/user-access/tree-one-team.png)
+
 ### When a user is in more than one team
 
-- The user gets every location from all their teams. For example, teams for Puskesmas Sewon and Puskesmas Depok give both.
+- The user gets every location from all their teams. For example, teams for Clinic A1-1 and Clinic A2-1 give both.
 - If the same location comes from a patients team and an aggregated team, patients wins.
 - One wrong team name does not affect the others. It just gives nothing.
 
+![The location tree for a user in two clinic teams from different districts: both clinics can be opened, and the districts above them are greyed out.](../../../assets/confluence/user-access/tree-two-teams.png)
+
 ## Step by step: give a new user access
 
-Example: a nurse who needs Bantul's dashboards and overdue list.
+Example: a nurse who needs District A1's dashboards and overdue list.
 
 <Steps>
 
 1. Log in to HEARTS360 as an admin.
+
+   ![The Grafana login page with the Log in button highlighted.](../../../assets/confluence/user-access/login.png)
+
 2. Go to **Administration → Users → New user**. Fill in the name, email, username and password, then click **Create user**.
-3. Work out the team name: `heart360tk_view_patients_bantul`.
+
+   ![The New user form in Grafana, with name, email, username and password fields.](../../../assets/confluence/user-access/new-user.png)
+
+3. Work out the team name: `heart360tk_view_patients_district_a1`.
 4. Go to **Administration → Teams** and search for that name.
     - If the team exists, open it.
     - If not ("No teams found"), click **New team**, type the name exactly, and click **Create**. Then click **Open team details**.
+
+   ![Administration → Teams, searching for the team name. "No teams found" means the team needs to be created.](../../../assets/confluence/user-access/teams-search.png)
+
+   ![The New team form with the team name typed in and the Create button highlighted.](../../../assets/confluence/user-access/new-team.png)
+
+   ![The team is created. The message has an "Open team details" link.](../../../assets/confluence/user-access/team-created.png)
+
 5. Click **Add member**, choose **User**, pick the user, keep the role as Member, and click **Save**.
-6. Ask the user to log in. They start at Bantul and can see everything below it.
+
+   ![The team's Members tab with the Add member row: User, the new user, the role Member and the Save button highlighted.](../../../assets/confluence/user-access/add-member.png)
+
+   ![The team's Members tab now lists the new user as a Member.](../../../assets/confluence/user-access/team-members.png)
+
+6. Ask the user to log in. They start at District A1 and can see everything below it.
+
+   ![The dashboard the new user sees after login, opened at their district.](../../../assets/confluence/user-access/first-login.png)
 
 </Steps>
 
@@ -177,7 +213,7 @@ To change someone's access later, move them to a different team. They see the ch
 
 Versions before 0.6.1 used team names that include the level. Version 0.6.1 still supports them, so existing teams keep working and nobody loses access. Use the new format for new teams.
 
-Older format: `heart360tk_<level>_view_<type>_<location>`, for example `heart360tk_district_view_patients_bantul`.
+Older format: `heart360tk_<level>_view_<type>_<location>`, for example `heart360tk_district_view_patients_district_a1`.
 
 | **Level number** | **Write as `<level>`** |
 | --- | --- |
@@ -190,6 +226,8 @@ Older format: `heart360tk_<level>_view_<type>_<location>`, for example `heart360
 
 - The level must match the location's real level. `heart360tk_region_view_patients_phc-a` gives nothing, because PHC-A is a facility, not a region.
 - `heart360tk_<level>_view_<type>_ALL` gives every location at that level and below. Only the region version also opens **All Locations**. For example, `heart360tk_facility_view_patients_ALL` shows every facility and sub-facility, with All Locations and the levels above greyed out.
+
+![The location tree for a user in heart360tk_facility_view_patients_ALL: every clinic and health post can be opened, and All Locations and the levels above are greyed out.](../../../assets/confluence/user-access/tree-old-facility-all.png)
 
 </details>
 

@@ -2,7 +2,7 @@
 title: "Org unit mapping: put each place under the right parent"
 description: Move a district or facility to the right parent, join a place that shows twice or show a clearer name on a HEARTS360 national dashboard, with rules in mapping.yaml.
 sidebar:
-  label: Org unit mapping
+  label: "How mapping works"
 keywords:
   - "org unit mapping"
   - "mapping"
@@ -36,7 +36,26 @@ import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import Shot from '../../../../components/Shot.astro';
 import Video from '../../../../components/Video.astro';
 
-This page is for the admin of a central node. Different sources organise their places differently, so a district or facility can appear at the wrong level, under the wrong parent or twice on the national dashboard. You fix this by writing a rule in the file `mapping.yaml`. A rule can move a place, add a level that the source does not send, or change the name that is shown.
+<figure class="loom-embed">
+  <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+    <iframe
+      src="https://www.loom.com/embed/f740eacc0d8e4082a3ca0c64078397b8"
+      title="Walkthrough of the org unit mapping steps"
+      frameborder="0"
+      allow="fullscreen"
+      allowfullscreen
+      loading="lazy"
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+    ></iframe>
+  </div>
+  <figcaption>A walkthrough of the org unit mapping steps on this page.</figcaption>
+</figure>
+
+[Watch the walkthrough on Loom](https://www.loom.com/share/f740eacc0d8e4082a3ca0c64078397b8)
+
+This page is for the admin of a central node. When a district or facility shows at the wrong level, under the wrong parent or twice on the national dashboard, you fix it with rules in `config/orgunit_mapping/mapping.yaml`. A rule can move a place, add a level that the source does not send, or change the name that is shown. You check the result on **Data source monitoring** and in the location filter. Different sources organise their places differently, which is why these problems happen.
+
+![Without mapping: Greenfield District and its facilities sit at the top level next to the regions, although they belong under North Region. With mapping.yaml: Greenfield District sits under North Region, and Lakeside District under South Region.](../../../../assets/confluence/org-unit-mapping/without-and-with-mapping.png)
 
 <Video id="mapping-walkthrough" />
 
@@ -74,11 +93,17 @@ Places form a tree. The top is level 1, for example a region, and the facilities
    - Open `metadata.json` and copy the value of `source_key` exactly. It is the first line of your rule. If it is wrong, the rule does nothing and no message tells you why.
    - Open `orgunit.csv` and find the row of the place you want to change. Copy the number in its `id` column. The same name can appear at two levels, so check the `level` column before you copy.
 
+   ![orgunit.csv open in a spreadsheet. The row for Greenfield District is highlighted, with the note "Use this ID in your mapping" pointing at its id, 12.](../../../../assets/confluence/org-unit-mapping/orgunit-csv-id.png)
+
    <Shot id="mapping-find-id" />
 
 3. **Purge that source.**
 
    On **Data source monitoring**, tick the box next to that source only and press the purge button. This removes its data and the wrongly placed entries with it. If you skip this step, the old place stays in the location list and it looks as if your rule did not work. See [Purge a source](../data-sources/#purge-a-source).
+
+   ![Data source monitoring: one row for each source, with a tick box, the Data flow switch and the Org unit mapping column.](../../../../assets/confluence/org-unit-mapping/monitoring-mapping-column.png)
+
+   ![The Force import and Purge everything buttons at the top right of Data source monitoring.](../../../../assets/confluence/org-unit-mapping/force-import-purge-buttons.png)
 
 4. **Write the rule and save the file.**
 
@@ -87,6 +112,8 @@ Places form a tree. The top is level 1, for example a region, and the facilities
    <Tabs>
      <TabItem label="A place is at the wrong level">
        Greenfield District belongs inside North Region, but the source sent it at the top. Anyone who filters by North Region does not see its patients.
+
+       ![From the EHR, Greenfield District is at level 1 with its health centre and health post below it. After mapping, North Region is level 1 and Greenfield District moves to level 2, with everything below it one level down.](../../../../assets/confluence/org-unit-mapping/wrong-level.png)
 
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Put Greenfield District underneath North Region.
@@ -103,6 +130,8 @@ Places form a tree. The top is level 1, for example a region, and the facilities
      <TabItem label="The same place shows twice">
        Two sources send the same region with different capital letters, so the dashboard treats them as two places and splits the patients between them. Write a rule only for the source that spelled it differently.
 
+       ![From the EHR, the region arrives as NORTH REGION. After mapping, it shows as North Region.](../../../../assets/confluence/org-unit-mapping/same-place-twice.png)
+
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Send this source's data to the place already called "North Region".
        ehr_a:
@@ -115,6 +144,8 @@ Places form a tree. The top is level 1, for example a region, and the facilities
      </TabItem>
      <TabItem label="A name is unclear">
        A facility is named after its area, so "Riverside" could mean the area or the health centre. This rule changes the name that is shown. The place stays where it is, because the rule has no hierarchy line.
+
+       ![From the EHR, a level 3 place is called Riverside. After mapping, the same place is called Riverside Health Centre and stays under Greenfield District.](../../../../assets/confluence/org-unit-mapping/unclear-name.png)
 
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Show a clearer name. Nothing moves.
