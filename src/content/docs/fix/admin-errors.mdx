@@ -91,7 +91,7 @@ These messages mean the importer could not start, could not reach the upload fol
 
 | Message starts with | What it means | What to do |
 | --- | --- | --- |
-| `Importer is disabled (IMPORT_AGGREGATE_DATA=false). Container will exit.` | The importer is off. On a new central node it stays off until you turn it on. | Set `IMPORT_AGGREGATE_DATA=true`. |
+| `Importer is disabled (IMPORT_AGGREGATE_DATA=false). Container will exit.` | The importer is off, because `IMPORT_AGGREGATE_DATA` in `.env` is not `true`. | Set `IMPORT_AGGREGATE_DATA=true`. |
 | `Failed to download <source_key>.zip:` followed by an SFTP error | The importer cannot download one zip, even after three tries. Nothing that was already loaded is deleted. | Ask the sender to check that the zip is fully uploaded. Check the permissions of the upload folder, then press Force import. |
 | `Unsupported IMPORT_PROTOCOL: <value>` | The importer is set to use something other than SFTP. | Set `IMPORT_PROTOCOL=sftp`. |
 | `Invalid IMPORT_CRON expression '<value>': <reason>` | The schedule is not a valid cron expression. An empty `IMPORT_CRON` gives the same message. | Write the schedule as five cron fields, for example `10 * * * *` for 10 minutes past every hour. |

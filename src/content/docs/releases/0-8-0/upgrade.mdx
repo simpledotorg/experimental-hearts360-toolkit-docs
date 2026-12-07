@@ -121,15 +121,15 @@ Follow Steps 1 to 9 on every node, leaf or central. After Step 9, a leaf node go
    docker ps
    ```
 
-   Wait until postgres, grafana, importer, and exporter all show Up before continuing.
+   Wait until every container shows Up before you continue. A central node has `h360tk-importer` and no exporter. A leaf node has `h360tk-exporter` and no importer.
 
    <Fig src="confluence/upgrade-0-8-0/docker-ps.png" alt={"docker ps output: the grafana, importer, exporter and postgres containers all show Up, and each HEARTS360 image name ends in 0.8.0."} caption={"Every HEARTS360 container is Up and runs 0.8.0."} />
 
-   A central node that was installed from the published images has no exporter container, so you will not see one there. You should see `0.8.0` at the end of each HEARTS360 image name in the IMAGE column.
+   You should see `0.8.0` at the end of each HEARTS360 image name in the IMAGE column.
 
 8. <span id="step-8--run-the-database-migration"></span>**Run the database migration.**
 
-   The migration adds one table and one column that 0.8.0 needs. It does not change any existing data. Run this command on Mac or Linux:
+   The migration adds the table and the column that 0.8.0 needs, with their indexes, and updates the function that purges a source. It does not change any existing data. Run this command on Mac or Linux:
 
    ```bash
    docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql'
@@ -157,6 +157,11 @@ Follow Steps 1 to 9 on every node, leaf or central. After Step 9, a leaf node go
    CREATE TABLE
    CREATE INDEX
    ALTER TABLE
+   ALTER TABLE
+   CREATE INDEX
+   GRANT
+   CREATE FUNCTION
+   GRANT
    COMMIT
    ```
 
@@ -223,7 +228,7 @@ Do these two steps on a central node only. A leaf node skips them.
 
     - **The first import loads every file again.** This is expected, because 0.8.0 has no record yet of what was imported before.
     - **Later imports skip files that have not changed.** The log shows `[UNCHANGED]` for each one.
-    - **If a source sends a restricted indicator it is not allowed to send:** The log shows a WARN line that starts `Source 'x' contains N restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported:` and then names the indicators. The source row on Data source monitoring shows the same warning. Other data is still imported.
+    - **If a source sends a restricted indicator it is not allowed to send:** The log shows a `[WARNING]` line with the zip name, then `Source 'x' contains N restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported:` and then names the indicators. The source row on Data source monitoring shows the same warning. Other data is still imported.
 
     You do not have to wait for the schedule to see the first import. Open **Dashboards › Admin › Data source monitoring** and press **Force import** to start an import now. See [Start an import now (Force import)](../../../admin/data-sources/#start-an-import-now-force-import).
 

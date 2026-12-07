@@ -7,10 +7,12 @@
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 
 const keywords = (Astro.locals.starlightRoute.entry.data as { keywords?: string[] }).keywords ?? [];
+// Archived guides for older releases rank below the current pages in search.
+const archived = Astro.locals.starlightRoute.id.startsWith('releases/earlier/');
 ---
 
 <Default>
-	<slot />
+	{archived ? <div data-pagefind-weight="0.4"><slot /></div> : <slot />}
 	{
 		keywords.length > 0 && (
 			<p class="sr-only search-keywords" data-pagefind-weight="2">

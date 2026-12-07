@@ -94,7 +94,7 @@ Full shape with every field:
 | --- | --- | --- | --- |
 | `import_export_version` | yes | integer | Always **3** for this format. |
 | `source_key` | yes | string | Unique identifier of the sending system (e.g. `ehr_a`). |
-| `source_h360tk_version` | yes | string | Heart360 Toolkit version for leaf nodes (`0.8.0`); `external` for ministry databases or other EHRs. |
+| `source_h360tk_version` | recommended | string | Heart360 Toolkit version for leaf nodes (`0.8.0`); `external` for ministry databases or other EHRs. The central node does not check this field. |
 | `includeIndicators` | yes | array of strings | Every indicator key present in `indicators.csv`. If `indicators.csv` has a key that is not in this list, the whole zip is refused. |
 | `generated_at` | optional | string | Human-readable timestamp of when the zip was built. |
 | `generated_at_epoch` | optional | integer | Same moment as `generated_at`, in Unix epoch seconds. |
@@ -151,7 +151,7 @@ The central node checks these rules on every version 3 zip. The table says what 
 | Rule | What happens if you break it |
 | --- | --- |
 | Send each screening or population indicator at one level only. | The file is refused. |
-| Every key in `indicators.csv` must be in `includeIndicators`, in lower case. | The file is refused. |
+| Every key in `indicators.csv` must be in `includeIndicators`. | The file is refused. |
 | Send a restricted indicator only if the central node admin allowed your source. | That indicator is left out, the rest of the file imports and the source shows a warning. |
 | Send all months every time. | A file with only the latest month removes the earlier months. |
 | Write `population.htn_prevalence_pct` as a percent, such as `34.1`. | A fraction such as `0.341` is accepted without a warning and gives an estimate 100 times too small. |
@@ -164,7 +164,7 @@ Send each screening or population indicator at one level only, for example only 
 
 ### Every key must be in includeIndicators
 
-Every `indicator_key` in `indicators.csv` must be listed in `includeIndicators` in `metadata.json`, spelled in lower case. If one is not listed, the whole zip is refused and nothing from it is imported. The source shows **Failed**, and the Error column names each key and its line. For example:
+Every `indicator_key` in `indicators.csv` must be listed in `includeIndicators` in `metadata.json`. Write keys in lower case, as in the indicator list. The check itself ignores case. If one is not listed, the whole zip is refused and nothing from it is imported. The source shows **Failed**, and the Error column names each key and its line. For example:
 
 ```text
 indicators.csv has 1 problem(s): indicator_key 'screening.raised_bp' is not listed in metadata.json includeIndicators (line 2)

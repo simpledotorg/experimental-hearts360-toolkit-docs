@@ -102,6 +102,10 @@ Places form a tree. The top is level 1, for example a region, and the facilities
 
    On **Data source monitoring**, tick the box next to that source only and press the purge button. This removes its data and the wrongly placed entries with it. If you skip this step, the old place stays in the location list and it looks as if your rule did not work. See [Purge a source](../data-sources/#purge-a-source).
 
+   :::caution
+   If this source shares places with an EHR or leaf node, the purge removes that EHR's patient numbers too, until the EHR imports again. Read the caution in [Purge a source](../data-sources/#purge-a-source) before you purge.
+   :::
+
    <Shot id="monitoring-overview" />
 
    <Fig src="confluence/org-unit-mapping/force-import-purge-buttons.png" alt={"The Force import and Purge everything buttons at the top right of Data source monitoring."} caption={"The Force import and Purge everything buttons."} />

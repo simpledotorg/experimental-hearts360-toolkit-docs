@@ -85,7 +85,7 @@ There are three ways to connect to HEARTS360. Pick the one that fits your system
 
     Once the system is running, access the dashboard at:
 
-    - **URL:** [http://localhost:3000/d/heart360demo/heart-360-global-dashboard](http://localhost:3000/d/heart360demo/heart-360-global-dashboard)
+    - **URL:** [http://localhost:3000/](http://localhost:3000/). After you log in, the HEARTS360 home page opens.
     - **Username:** `admin`
     - **Password:** the password set in `GF_PASSWORD` in your `.env` file
 
@@ -138,14 +138,14 @@ There are three ways to connect to HEARTS360. Pick the one that fits your system
 
     Once the system is running, access the dashboard at:
 
-    - **URL:** [http://localhost:3000/d/heart360demo/heart-360-global-dashboard](http://localhost:3000/d/heart360demo/heart-360-global-dashboard)
+    - **URL:** [http://localhost:3000/](http://localhost:3000/). After you log in, the HEARTS360 home page opens.
     - **Username:** `admin`
     - **Password:** the password set in `GF_PASSWORD` in your `.env` file
 
     **Send data to your national dashboard.** Your leaf node sends summary numbers every hour. Before you go live, set `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SOURCE_KEY` in `.env` to the values your national dashboard admin gives you.
 
     :::caution
-    The `.env` file in the repository already has values in `SFTP_HOST`, `SFTP_USER` and `SFTP_PASSWORD`. A leaf node sends its summary numbers to whatever address is written there, at 5 minutes past every hour. Replace these values with the ones from your national dashboard admin before you upload real patient data. To check what the node sent, open the **Leaf Node Monitoring Dashboard** under **Dashboards › Admin**.
+    The `.env` file in the repository already has values in `SFTP_HOST`, `SFTP_USER` and `SFTP_PASSWORD`. A leaf node sends its summary numbers to whatever address is written there, at 5 minutes past every hour. Replace these values with the ones from your national dashboard admin before you upload real patient data. To check what the node sent, open **Leaf Node - Monitoring Dashboard** under **Dashboards › Admin**.
     :::
   </TabItem>
 </Tabs>
@@ -159,7 +159,7 @@ docker ps --format "{{.Names}}  {{.Image}}"
 docker exec h360tk-exporter printenv SOURCE_VERSION
 ```
 
-You should see image names that end in `:0.8.0`, and the second command should print `0.8.0`. If you see an older number, stop the Toolkit with `docker compose down`, correct the version line in `.env` and start it again.
+Each `simpledotorg/heart360tk-` image name should end in `:0.8.0`, and the second command should print `0.8.0`. The `sftpgo` and `filebrowser-quantum` containers use other images. If you see an older number, stop the Toolkit with `docker compose down`, correct the version line in `.env` and start it again.
 
 A leaf node on 0.8.0 also sends its summary numbers in the version 3 file format. This matters only if you send data to a national dashboard: that dashboard must be on 0.8.0 as well.
 
@@ -227,7 +227,13 @@ FTP_PASSIVE_IP=host_IP
 ## Change the default passwords
 
 :::caution
-**The credentials provided above are default credentials.** Change them in the `.env` file before you go live: `GF_PASSWORD`, `POSTGRES_PASSWORD` and `SFTP_PASSWORD`.
+**The logins above are defaults.** Change them before you go live.
+
+- Set `GF_PASSWORD` in `.env` before the first start. Grafana uses it only when it creates the `admin` user. After that, change the password in Grafana.
+- Change the `webuser` password, and the `admin` passwords of SFTPGo and FileBrowser, in their own admin pages.
+- Leave `POSTGRES_PASSWORD` as it is. The database passwords are set inside the database image, so a new value in `.env` does not change them.
+
+`SFTP_PASSWORD` is not a default. It is the login your national dashboard admin gives you.
 :::
 
 ## Reset the database (delete all data)
@@ -235,7 +241,7 @@ FTP_PASSIVE_IP=host_IP
 If you want to completely reset the system and remove all existing data from the database, you can delete the database volume and recreate it.
 
 :::danger[This permanently deletes all data]
-These commands delete all data, including uploaded files, processed records, and any changes made to the database. This action **cannot be undone**. Make sure to take a backup if you need the data before running these commands.
+These commands delete everything in the database, including the patient records and any changes made to it. The files in the `.upload` folder stay. This action **cannot be undone**. Make sure to take a backup if you need the data before running these commands.
 :::
 
 Run the following commands from the project root directory:

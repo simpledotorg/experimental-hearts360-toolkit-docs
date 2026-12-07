@@ -109,7 +109,7 @@ The import runs automatically, on a schedule set by `IMPORT_CRON` in the `.env` 
 
 </Steps>
 
-The importer starts a run within a few seconds. If a run is already going, your request waits until it has finished. Reload the page after a short while. You should see a new time in the last attempt column of each source.
+The importer starts a run within a few seconds. If an import is already running, your request can be skipped. Reload the page after a short while. If the last attempt time has not changed, press **Force import** again when that run has finished. You should see a new time in the last attempt column of each source.
 
 Force import does the same checks as the scheduled run, so it helps to know what it leaves alone:
 
@@ -134,6 +134,10 @@ Turning the source back on does not import it at once. The source is read at the
 ## Purge a source
 
 A purge removes everything a source has sent: its numbers and its places. Purge a source when its places are wrong and you are about to fix them with a mapping rule, or when you want to remove old values that a new file no longer contains.
+
+:::caution[Purging a population or screening source can remove EHR patient numbers]
+A purge also removes the patient numbers that an EHR or leaf node sent for every place it shares with the purged source. This happens only when both sources send values at the same level, for example when a population file and an EHR both report by clinic. Before you purge, check that the EHR or leaf node is not paused and that its zip is on the upload server, so that its numbers come back at its next import, normally within the hour.
+:::
 
 :::caution[A purge with no box ticked removes every source]
 Before you purge, tick the box next to the EHR you are fixing or purge data for all EHRs. If no box is ticked, the button says Purge everything and removes data from every EHR, not just one. This cannot be undone.

@@ -74,12 +74,12 @@ This guide is for a national or state team that installs a central node for the 
 
 Complete the `.env` file with your PostgreSQL, SFTP, and importer settings. Set the import schedule with `IMPORT_CRON`.
 
-The importer is the service that reads the uploaded zip files and loads them into the dashboard. It needs every line shown below. Fill in each one, because a line that is left empty is passed to the importer as an empty value and the importer stops.
+The importer is the service that reads the uploaded zip files and loads them into the dashboard. It needs every line shown below. Fill in each one. Some empty lines stop the importer when it starts. Others make every import fail or find no files.
 
 ### Turn the importer on
 
 :::caution
-On a new central node the importer is off. It stays off until `IMPORT_AGGREGATE_DATA` is `true`, and while it is off nothing is imported, however many files are uploaded.
+The importer runs only when `IMPORT_AGGREGATE_DATA` is `true`. The `.env` in the repository already sets it to `true`. If the line is missing or has another value, the importer is off and nothing is imported, however many files are uploaded.
 :::
 
 Set these lines in `.env`:

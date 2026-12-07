@@ -56,7 +56,7 @@ This page is for a sender whose file failed and for the admin of a central node 
 </Steps>
 
 :::note[What a failed file means]
-When a zip fails a check, nothing from that zip is imported. The message lists every problem it found, with line numbers, so you can fix them all before you send again. Other sources are not affected.
+When a zip fails a check, nothing from that zip is imported. The message lists up to 10 problems, with up to 5 line numbers for each. Fix them all, then send the file again. Other sources are not affected.
 :::
 
 <Video id="refused-file-to-received" />
@@ -94,7 +94,7 @@ If the message is not on these pages, or the fix did not work, ask for help. Col
 - The source key.
 - The exact text in the Error column of Data source monitoring.
 - The name of the zip and when you sent it.
-- The Toolkit version of the central node. See [Check the version](../install/leaf-node/#check-the-version).
+- The Toolkit version of the central node. Run `docker ps --format "{{.Names}}  {{.Image}}"` and copy the importer's image name.
 - The last lines of the importer log. The central node admin gets them with the command above.
 
 If you are a sender, send these to the admin of the national dashboard that gave you your source key.
