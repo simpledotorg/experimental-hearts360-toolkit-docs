@@ -59,9 +59,9 @@ This matters most for the registration lines, which draw a month only when a row
 | Case | v2 | v3 |
 | --- | --- | --- |
 | `value` is `0` | Stored as 0. | Stored as 0. |
-| `value` is blank | The row is skipped, with no warning. | For one of the 22 reporting keys, the place and month are kept with no number. For a new key, such as `screening.screened`, the row is skipped. |
+| `value` is blank | The row is skipped, with no warning. | For a hypertension or diabetes key, the place and month are kept with no number. For a new key, such as `screening.screened`, the row is skipped. |
 | `org_unit_id` is blank | The row is skipped. | The row is skipped. |
-| Negative or decimal number for one of the 22 reporting keys | The zip is rejected. | The zip is rejected. New keys accept decimals. |
+| Negative or decimal number for a hypertension or diabetes key | The zip is rejected. | The zip is rejected. New keys accept decimals. |
 
 </details>
 
@@ -93,7 +93,7 @@ Names are compared exactly, so `PHC Riverside` and `PHC riverside` count as two 
 
 **Send patient numbers at facility level only, and send each screening or population indicator at one level only.**
 
-- **The 22 reporting keys:** count each patient once, at the facility where they are registered. Do not add rows for the district or the region. The dashboard adds up the higher levels itself, so a district row on top of its facilities doubles the district total.
+- **Hypertension and diabetes keys:** count each patient once, at the facility where they are registered. Do not add rows for the district or the region. The dashboard adds up the higher levels itself, so a district row on top of its facilities doubles the district total.
 - **Screening and population keys:** choose one level, for example districts, and use it for every place and every month. The same indicator at two levels is refused. See [One level per indicator](../format-v3/#one-level-per-indicator).
 
 ### Do I write prevalence as 30 or as 0.30?

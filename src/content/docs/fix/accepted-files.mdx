@@ -65,7 +65,7 @@ Some situations look like a problem, but the central node handles them as normal
 | Entries in `includeIndicators` in capitals or with spaces around them | They are tidied before they are compared. | No. Write them in lower case anyway. |
 | A row with a blank `org_unit_id` | The row is skipped without a message. | Fill in the `org_unit_id` if the number should be counted. |
 | A `value` of `0`, `+5` or a number with a space in front | It is accepted. | No. |
-| In a v3 zip, a blank `value` for one of the 22 reporting keys | The place and the month are kept with no number. A blank value on a new key is skipped. | Send `0` when the real count is zero. |
+| In a v3 zip, a blank `value` for a hypertension or diabetes key | The place and the month are kept with no number. A blank value on a new key is skipped. | Send `0` when the real count is zero. |
 | In a v3 zip, a decimal or a very large number for a new key | It is stored as it is. | No. |
 | The same indicator and place sent for two different months | These are two different figures. | No. |
 

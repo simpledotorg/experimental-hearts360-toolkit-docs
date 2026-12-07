@@ -35,11 +35,11 @@ This page is for senders who choose which numbers to send, and for admins who ch
 You know which format your files use. If you do not, see [Which format should my data follow?](../#which-format-should-my-data-follow).
 :::
 
-This document is the reference list of indicators accepted by the Heart360 Central Node, grouped by data format version. Use this document when you prepare a data file, check why an indicator was not imported, or plan a new data source for the central node.
-
 **Version support at a glance**
 
-v1 and v2 support the same 22 core indicators: 8 for hypertension and 14 for diabetes. v3 supports all 27, because it adds 5 new indicators: 3 for screening and 2 for population.
+v1 and v2 support the same 22 core indicators: 8 for hypertension and 14 for diabetes. v3 adds 5 new indicators: 3 for screening and 2 for population.
+
+A 0.8.0 leaf node sends 24 keys: the 22 core indicators and the 2 [Treatment cascade keys](#treatment-cascade-keys-2), which are listed after the table.
 
 | Indicator group | Number of indicators | v1 | v2 | v3 |
 | --- | --- | --- | --- | --- |
@@ -63,6 +63,15 @@ These 8 indicators are supported in v1, v2 and v3. They describe patients with h
 | 6 | `patients_category.nb_patients_controlled` | Patients whose last blood pressure reading in the past 3 months was under control (below 140/90) |
 | 7 | `patients_category.nb_patients_uncontrolled` | Patients whose last blood pressure reading in the past 3 months was not under control (140/90 or higher) |
 | 8 | `patients_category.nb_patients_no_visit` | Patients under care who had no visit in the last 3 months |
+
+## Treatment cascade keys (2)
+
+A 0.8.0 leaf node sends these 2 keys with the 22 core indicators, so its export has 24 keys. The central node reads them for two bars of the Treatment cascade. An EHR that sends aggregate data directly can send them too. See [Data for the cascade graphs](../../dashboards/cascades/#treatment-cascade-bars).
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `patients_registered.cumulative_number_of_patients` | Running total of registered hypertension patients. It feeds the **Cumulative registered patients** bar. |
+| 2 | `patients_category.nb_patients_under_care` | Number of hypertension patients under care. It feeds the **Patients under care** bar. |
 
 ## Diabetes indicators (14)
 

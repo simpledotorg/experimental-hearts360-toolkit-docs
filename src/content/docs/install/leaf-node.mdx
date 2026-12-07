@@ -89,7 +89,7 @@ There are three ways to connect to HEARTS360. Pick the one that fits your system
     - **Username:** `admin`
     - **Password:** the password set in `GF_PASSWORD` in your `.env` file
 
-    To upload manually through UI, navigate to:
+    To upload a patient file by hand, open the web admin page:
 
     - **Web Admin URL:** [http://localhost:8090/](http://localhost:8090/)
     - **Username:** `webuser`
@@ -163,7 +163,7 @@ You should see image names that end in `:0.8.0`, and the second command should p
 
 A leaf node on 0.8.0 also sends its summary numbers in the version 3 file format. This matters only if you send data to a national dashboard: that dashboard must be on 0.8.0 as well.
 
-## HOST_UID and HOST_GID Configuration
+## HOST_UID and HOST_GID configuration
 
 If you are using localhost, skip this section and start the Docker containers.
 
@@ -173,7 +173,7 @@ The `sftpgo` container runs using a specific user and group ID defined by:
 user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
 ```
 
-These values should match user and group IDs which has created .upload directory to avoid permission issues when reading/writing uploaded files.
+These values must match the user ID and group ID that created the `.upload` directory. If they differ, the container cannot read or write the uploaded files.
 
 **Why this is important**
 
@@ -185,16 +185,16 @@ These values should match user and group IDs which has created .upload directory
 
 **How to set it correctly**
 
-In your .env file, replace `1000` with your actual values
+In your `.env` file, replace `1000` with your own values:
 
 ```bash title=".env"
 HOST_UID=0
 HOST_GID=0
 ```
 
-Most cases the ./upload directory is created with root user so this configuration will work.
+In most cases the root user creates the `.upload` directory, so these values work.
 
-In case if this doesn't work and you see permission errors related to upload, check from which user the .upload directory, inside the project directory, is created with.
+If you still see permission errors on upload, check which user created the `.upload` directory in the project folder.
 
 Run the following commands on your host:
 
@@ -224,13 +224,13 @@ Use this setting if you are setting this up on a remote server other than localh
 FTP_PASSIVE_IP=host_IP
 ```
 
-## Important Security Note
+## Change the default passwords
 
 :::caution
 **The credentials provided above are default credentials.** Change them in the `.env` file before you go live: `GF_PASSWORD`, `POSTGRES_PASSWORD` and `SFTP_PASSWORD`.
 :::
 
-## Reset Database (Delete All Data)
+## Reset the database (delete all data)
 
 If you want to completely reset the system and remove all existing data from the database, you can delete the database volume and recreate it.
 
@@ -252,7 +252,7 @@ What this does:
 - Deletes the persisted database files (`.database` directory)
 - Recreates a fresh database on next startup
 
-## Logs and Troubleshooting
+## Logs and troubleshooting
 
 The system generates logs at different levels which can help in debugging issues related to ingestion, uploads, and container behavior.
 

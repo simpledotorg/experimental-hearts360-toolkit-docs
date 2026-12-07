@@ -98,7 +98,7 @@ The restore puts your numbers back as they were when you took the backup. The ta
 
 Why restore the database as well as the code? v0.8.0 adds a table and a column. Reverting the code alone leaves them behind. They would not cause a problem, but restoring the backup returns the database to its original state.
 
-If you added a `restricted_indicator_groups` block to `mapping.yaml` in Step 10 of the upgrade, putting back your saved settings does not remove it. Version 0.7.0 was not written to read this block. Before you start everything in step 5, put a `#` in front of each line of the block. You can remove the `#` signs again at the next upgrade.
+If you added a `restricted_indicator_groups` block to `mapping.yaml` in Step 10 of the upgrade, putting back your saved settings does not remove it. Version 0.7.0 was not written to read this block. Before you start everything in step 5 on this page, put a `#` in front of each line of the block. You can remove the `#` signs again at the next upgrade.
 
 ## Next step
 

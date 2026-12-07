@@ -188,7 +188,7 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
 
 <Tabs>
   <TabItem label="EHR or leaf node">
-    A Toolkit leaf node sends every indicator it tracks, so `includeIndicators` lists the full set of 22 reporting keys.
+    A Toolkit leaf node sends every indicator it tracks. A 0.8.0 leaf node lists 24 keys in `includeIndicators`: the 22 core indicators and the two [Treatment cascade keys](../indicators/#treatment-cascade-keys-2). This sample zip lists 22, because it was made before those two keys were added.
 
     ```json title="leaf_node_1.zip › metadata.json"
     {
@@ -319,7 +319,7 @@ Start from a template, or check a sample zip on a test central node before you b
 | [metadata.json](../../downloads/metadata.json) | A v3 `metadata.json` to copy. Change `source_key` and the list in `includeIndicators`. |
 | [orgunit.csv](../../downloads/orgunit.csv) | A list of two provinces and six districts, with the header row. |
 | [indicators.csv](../../downloads/indicators.csv) | Screening numbers for two months, with the header row. |
-| [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 22 reporting keys. |
+| [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 22 core indicators. They were made before the leaf node export added the two Treatment cascade keys. |
 | [screening_indicators.zip](../../downloads/screening_indicators.zip) | A screening source zip. |
 | [eligible_population_and_prevelance.zip](../../downloads/eligible_population_and_prevelance.zip) | A population source zip. |
 

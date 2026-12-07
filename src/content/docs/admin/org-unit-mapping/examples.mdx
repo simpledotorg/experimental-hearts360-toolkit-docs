@@ -31,7 +31,7 @@ head:
 import { FileTree } from '@astrojs/starlight/components';
 import Shot from '../../../../components/Shot.astro';
 
-Find the heading that matches your problem and copy the rule. After you save the file, purge the source and press Force import, as described in [Org unit mapping](../#fix-a-place-in-five-steps).
+Find the heading that matches your problem and copy the rule. Purge the source, save the rule, then press Force import, as described in [Org unit mapping](../#fix-a-place-in-five-steps).
 
 Most examples use a test source called `ehr_a`. It sends three places and no region:
 
@@ -211,3 +211,8 @@ The data is not merged. `leaf_a` imports, and `leaf_b` fails with **Mapping conf
 To fix it, give the second facility its own name or ID. Both can still sit under the same region or district.
 
 <Shot id="mapping-conflict-row" />
+
+## Next step
+
+- Look up a field, or what a combination of fields does, in the [mapping.yaml rule reference](../reference/).
+- If nothing imports after your edit, see [Messages about mapping.yaml](../../../fix/admin-errors/#messages-about-mappingyaml).

@@ -39,11 +39,10 @@ To read what changes in this release before you start, see [Release 0.8.0](../#n
 ## Before you start
 
 - You are on v0.7.0 and all services are running.
-- You can open a terminal (Mac) or PowerShell (Windows).
+- You can open a terminal (Mac or Linux) or PowerShell (Windows).
 - Docker Desktop is running.
-- You have a fresh database backup (Step 2 below).
 
-You take a backup in Steps 2 and 3. If the upgrade fails, you can use it to [roll back to 0.7.0](../roll-back/).
+You back up the database in Step 2 and your settings in Step 3. If the upgrade fails, you can use it to [roll back to 0.7.0](../roll-back/).
 
 :::caution
 **Upgrade the central node first, then the leaf nodes.** A 0.8.0 leaf node sends version 3 files, and a 0.7.0 central node refuses them with the message `Unsupported import_export_version: 3`. Leaf nodes that stay on 0.7.0 for a while keep working with a 0.8.0 central node.
@@ -57,7 +56,7 @@ If your node is on a version older than 0.7.0, this guide is not your first step
 
 ## Common steps (do these on every node)
 
-Follow Steps 1–9 on every node, whether it is a leaf, a central, or both. Then continue to the section that matches your node type.
+Follow Steps 1 to 9 on every node, leaf or central. After Step 9, a leaf node goes straight to [Verify the upgrade](#verify-the-upgrade). A central node has two more steps first.
 
 <Steps>
 
@@ -172,19 +171,21 @@ Follow Steps 1–9 on every node, whether it is a leaf, a central, or both. Then
    docker restart grafana
    ```
 
-   Then run [Verify the upgrade](#verify-the-upgrade). The next section adds a feature for central nodes only. Skip it if you're a leaf node (EHR).
+   **On a leaf node,** you are done with the steps. Go to [Verify the upgrade](#verify-the-upgrade).
+
+   **On a central node,** continue with Step 10 in the next section.
 
 </Steps>
 
-## Upgrade a Central Node
+## Upgrade a central node
 
-A central node receives data from one or more leaf nodes.
+Do these two steps on a central node only. A leaf node skips them.
 
 <Steps>
 
 10. **Add the "who can send what" rules.**
 
-    This is the only new setting on the central node. Open `config/orgunit_mapping/mapping.yaml` and add a block at the top of the file. Only list the indicators you want to restrict. The usual HEARTS360 indicators (patient, visit, medication, etc.) stay open to every enabled source.
+    This is the only new setting on the central node. Open `config/orgunit_mapping/mapping.yaml` and add a block at the top of the file. Only list the indicators you want to restrict. The usual HEARTS360 indicators, such as the patient counts, stay open to every enabled source.
 
     ```yaml title="config/orgunit_mapping/mapping.yaml"
     restricted_indicator_groups:
@@ -221,19 +222,17 @@ A central node receives data from one or more leaf nodes.
 
     After the upgrade, you will see:
 
-    - **The first cycle re-imports everything:** Expected, since there is no prior record for the new skip check.
-    - **Unchanged files are skipped in later runs:** Saves time by avoiding unnecessary processing.
+    - **The first import loads every file again.** This is expected, because 0.8.0 has no record yet of what was imported before.
+    - **Later imports skip files that have not changed.** The log shows `[UNCHANGED]` for each one.
     - **If a source sends a restricted indicator it is not allowed to send:** The log shows a WARN line that starts `Source 'x' contains N restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported:` and then names the indicators. The source row on Data source monitoring shows the same warning. Other data is still imported.
 
-    The importer log shows all three: an IMPORTED line for each file, a WARN line when indicators were dropped, and `[UNCHANGED]` for each file on the next cycle.
-
-    You do not have to wait for the schedule to see the first cycle. Open **Dashboards › Admin › Data source monitoring** and press **Force import** to start an import now. See [Start an import now (Force import)](../../../admin/data-sources/#start-an-import-now-force-import).
+    You do not have to wait for the schedule to see the first import. Open **Dashboards › Admin › Data source monitoring** and press **Force import** to start an import now. See [Start an import now (Force import)](../../../admin/data-sources/#start-an-import-now-force-import).
 
     Your central node is now on v0.8.0. Continue to [Verify the upgrade](#verify-the-upgrade).
 
 </Steps>
 
-## Change the logo and dashboard title (Optional)
+## Change the logo and dashboard title (optional)
 
 From 0.8.0 you can show your own logo, browser tab icon and login title at any time after the upgrade: [Change the logo, browser icon and title](../../../admin/branding/).
 
