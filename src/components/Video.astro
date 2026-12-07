@@ -1,0 +1,38 @@
+---
+// A short screen recording from the shot list (src/data/media.json).
+// The file is public/media/<id>.mp4 and is served under the site's base path.
+// If the file is not there yet, the page still builds and shows a placeholder.
+import fs from 'node:fs';
+import path from 'node:path';
+import media from '../data/media.json';
+
+interface Props {
+	id: string;
+	caption?: string;
+}
+
+const { id } = Astro.props;
+const meta = (media as Record<string, { kind: string; caption: string; alt: string }>)[id];
+if (!meta) throw new Error(`Video: unknown media id "${id}". Add it to src/data/media.json.`);
+
+const exists = fs.existsSync(path.join(process.cwd(), 'public', 'media', `${id}.mp4`));
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+const src = `${base}media/${id}.mp4`;
+const caption = Astro.props.caption ?? meta.caption;
+if (!exists) console.warn(`[media] missing video: ${id}`);
+---
+
+<figure class="shot shot-video" data-media-id={id}>
+	{
+		exists ? (
+			<video controls muted playsinline preload="metadata" src={src} aria-label={meta.alt} />
+		) : (
+			<div class="shot-missing" data-missing-media={id}>
+				Video to come: {meta.alt}
+			</div>
+		)
+	}
+	<figcaption>{caption}</figcaption>
+</figure>

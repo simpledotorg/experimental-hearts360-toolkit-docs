@@ -1,0 +1,47 @@
+---
+title: "Upgrade to 0.6.1 (from 0.6.0)"
+description: "Upgrade a HEARTS360 node from 0.6.0 to 0.6.1."
+sidebar:
+  label: "Upgrade to 0.6.1"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "0.6.0 to 0.6.1"
+  - "0.6.1"
+  - "FileBrowser"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, 0.6.0 to 0.6.1, 0.6.1, FileBrowser"
+---
+
+:::note
+This guide is for an older release. Use it only as a step on the way to 0.8.0. The latest release is [Release 0.8.0](../0-8-0/).
+:::
+
+:::caution[This guide is not complete on this site yet]
+The step-by-step instructions for the upgrade from 0.6.0 to 0.6.1 have not been copied to this site yet. Ask the team that installed your node for the guide, and take a database backup before you start.
+:::
+
+{/* TODO: copy the body of the live guide "Migrate from v0.6.0 to v0.6.1" (Overview, What's new, Before you begin, Upgrade steps, Check the upgrade, Troubleshooting, Roll back to 0.6.0). The text was not available when this site was built. */}
+
+## What's new in 0.6.1
+
+- **Access right filtering:** The location tree now shows only the locations each user can access. Levels above an allowed location are greyed out and cannot be selected.
+- **Team name format:** New teams can omit the location level, for example `heart360tk_view_patients_jakarta`. Old team names with the level still work.
+- **All Locations drill-down:** Selecting **All Locations** now lists every top-level location in the drill-down.
+- **Overdue Patient List:** Leaf nodes now show clearer messages for dashboard-only users or users without access. The central node hides the Overdue Patient List tab because patient data is not available there.
+- **Dashboard fixes:** The central node drill-down title now shows the latest reporting month instead of `NaN`, and the Uncontrolled Blood Sugar panel shows `No data` when there is no data.
+- **FileBrowser fix:** FileBrowser login and uploads are fixed by pinning the working image `gtstef/filebrowser:1.5.8-stable-slim`.
+- **Security and processing fixes:** Grafana passwords are read from `.env`, the database port `5432` is closed, and each uploaded file is processed only once.
+
+The new team names are explained in [User access and teams](../../admin/user-access/).
+
+## Next step
+
+When the upgrade to 0.6.1 is done and checked, continue with [Upgrade to 0.7.0](../upgrade-0-7-0/#before-you-begin).

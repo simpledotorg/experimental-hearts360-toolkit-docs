@@ -1,0 +1,330 @@
+---
+title: "Summary data file format (v3)"
+description: "The three files in a version 3 summary data zip for a HEARTS360 national dashboard: metadata.json, orgunit.csv and indicators.csv."
+sidebar:
+  label: "File format (v3)"
+keywords:
+  - "data format v3"
+  - "v3"
+  - "version 3"
+  - "file format"
+  - "specification"
+  - "spec"
+  - "metadata.json"
+  - "orgunit.csv"
+  - "indicators.csv"
+  - "includeIndicators"
+  - "import_export_version"
+  - "zip"
+  - "screening"
+  - "population"
+  - "one level per indicator"
+  - "dynamic indicators"
+  - "ref_month"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "data format v3, v3, version 3, file format, specification, spec, metadata.json, orgunit.csv, indicators.csv, includeIndicators, import_export_version, zip, screening, population, one level per indicator, dynamic indicators, ref_month"
+---
+
+import { FileTree, TabItem, Tabs } from '@astrojs/starlight/components';
+
+This page describes version 3 of the summary data file: the zip that an EHR, a ministry system or a leaf node sends to a HEARTS360 national dashboard. Use v3 if you are a new sender or if you send screening or population numbers.
+
+It is for someone who builds a version 3 zip: a developer who writes an export, or a data officer who works from a spreadsheet. It describes the three files in the zip, the rules the central node checks and what it does when a rule is broken. Use it together with the [Indicator list](../indicators/#hypertension-indicators-8), which lists every key you can send.
+
+:::note[Before you start]
+You have your source key and the upload details for the central node. If you do not, see [What you need from the national dashboard admin](../#what-you-need-from-the-national-dashboard-admin). The central node runs 0.8.0 or later.
+:::
+
+## What's new in v3
+
+v3 extends v2. The file layout is almost the same. The one big change is that **indicator keys are no longer fixed in the protocol**. v2 rejected anything outside its 22 fixed indicator keys, so every new indicator needed a new protocol version. In v3 the sender declares its own indicator keys in `metadata.json`, and the central node accepts them.
+
+<details>
+<summary>Compare v2 and v3, for senders who know v2</summary>
+
+| | v2 | v3 |
+| --- | --- | --- |
+| `import_export_version` | `2` | `3` |
+| Indicators file | `heart360_merged_indicators.csv` | `indicators.csv`. The format inside is unchanged. |
+| Indicator keys | The 22 fixed keys only | Any key listed in `includeIndicators`, including the screening and population keys |
+| `includeIndicators` in `metadata.json` | Not used | Required. It lists every indicator key in `indicators.csv`. A key in `indicators.csv` that is not in the list refuses the whole zip. See [Every key must be in includeIndicators](#every-key-must-be-in-includeindicators). |
+
+</details>
+
+## The three files in the zip
+
+Every v3 zip contains exactly three files at its top level. Every source uses the same three file names. Only the contents change.
+
+<FileTree>
+- your_source_key.zip
+  - metadata.json who you are and which indicators the zip holds
+  - orgunit.csv your places
+  - indicators.csv your numbers
+</FileTree>
+
+### 1. metadata.json
+
+Full shape with every field:
+
+```json title="metadata.json"
+{
+ "import_export_version": 3,
+ "source_key": "ehr_a",
+ "source_h360tk_version": "0.8.0",
+ "includeIndicators": [
+  "patients_registered.cumulative_number_of_patients",
+  "patients_category.nb_patients_controlled"
+ ],
+ "generated_at": "2026-10-31 08:14:00 UTC",
+ "generated_at_epoch": 1793866440,
+ "generation_duration_seconds": 0.11,
+ "facility_count": 5,
+ "patient_count": 1568
+}
+```
+
+| Field | Required | Type | Description |
+| --- | --- | --- | --- |
+| `import_export_version` | yes | integer | Always **3** for this format. |
+| `source_key` | yes | string | Unique identifier of the sending system (e.g. `ehr_a`). |
+| `source_h360tk_version` | yes | string | Heart360 Toolkit version for leaf nodes (`0.8.0`); `external` for ministry databases or other EHRs. |
+| `includeIndicators` | yes | array of strings | Every indicator key present in `indicators.csv`. If `indicators.csv` has a key that is not in this list, the whole zip is refused. |
+| `generated_at` | optional | string | Human-readable timestamp of when the zip was built. |
+| `generated_at_epoch` | optional | integer | Same moment as `generated_at`, in Unix epoch seconds. |
+| `generation_duration_seconds` | optional | number | How long the export took to build, in seconds. |
+| `facility_count` | optional | integer | Number of facilities included in the export. |
+| `patient_count` | optional | integer | Number of patients included in the export. |
+
+### 2. orgunit.csv
+
+No changes from v2. Heart360 Toolkit nodes and external sources send their org unit ID in the `id` column. An external source that manages org unit codes can send its org unit code there instead.
+
+```csv title="orgunit.csv"
+id,name,level,parent_id
+10,Province A,1,
+20,District A,2,10
+31,Facility A,3,20
+32,Facility B,3,20
+```
+
+| Column | Required | Description |
+| --- | --- | --- |
+| `id` | yes | Sender's ID for this org unit. For external sources this is the `orgunit_id` or the `orgunit_code` (e.g. a Kab/Kota code). |
+| `name` | yes | Display name of the org unit. |
+| `level` | yes | 1 = province, 2 = district, 3 = facility, etc. |
+| `parent_id` | no (level 1) | The `id` of the parent row. Empty for the top level. |
+
+The `id` and `parent_id` values must be whole numbers up to 2,147,483,647 (10 digits). A 13-digit code is not supported in 0.8.0 and the zip fails. If your own code is longer, send a shorter number as the `id` and keep the long code in another system. See [What can a place ID look like?](../common-questions/#what-can-a-place-id-look-like)
+
+### 3. indicators.csv
+
+The main file. One row per org unit, month and indicator key. The format is the same as v2. Only the file name has changed, from `heart360_merged_indicators.csv` to `indicators.csv`.
+
+```csv title="indicators.csv"
+ref_month,org_unit_id,indicator_key,value
+2026-10-01,31,patients_registered.cumulative_number_of_patients,1800
+2026-10-01,31,patients_category.nb_patients_controlled,700
+2026-10-01,32,patients_registered.cumulative_number_of_patients,1650
+2026-10-01,32,patients_category.nb_patients_controlled,640
+```
+
+| Column | Description |
+| --- | --- |
+| `ref_month` | First day of the month the figure refers to (`YYYY-MM-01`). |
+| `org_unit_id` | Matches an `id` in `orgunit.csv`. |
+| `indicator_key` | `table.column` for Heart360 tables; any registered key for new indicators. |
+| `value` | Integer or decimal. Interpretation is defined by the indicator key. |
+
+The keys you can send are in the [Indicator list](../indicators/#screening-indicators-v3-only).
+
+## Rules for your numbers
+
+The central node checks these rules on every version 3 zip. The table says what happens if you break one. The sections below explain the rules that need an example.
+
+| Rule | What happens if you break it |
+| --- | --- |
+| Send each screening or population indicator at one level only. | The file is refused. |
+| Every key in `indicators.csv` must be in `includeIndicators`, in lower case. | The file is refused. |
+| Send a restricted indicator only if the central node admin allowed your source. | That indicator is left out, the rest of the file imports and the source shows a warning. |
+| Send all months every time. | A file with only the latest month removes the earlier months. |
+| Write `population.htn_prevalence_pct` as a percent, such as `34.1`. | A fraction such as `0.341` is accepted without a warning and gives an estimate 100 times too small. |
+
+For the all-months rule, see [Do I send all months every time?](../common-questions/#do-i-send-all-months-every-time). For the percent rule, see [Population indicators](../indicators/#population-indicators-v3-only).
+
+### One level per indicator
+
+Send each screening or population indicator at one level only, for example only districts. A file that sends it at two levels, or at a level that clashes with another source, is refused. For example, if one file sends `screening.screened` for every district and also for every facility, the file is refused. The check does not compare different months, so a district in 2025 and a facility in 2026 are both accepted, but send one level for all months anyway. For the messages, see [Messages about one level per indicator](../../fix/file-errors/#messages-about-one-level-per-indicator).
+
+### Every key must be in includeIndicators
+
+Every `indicator_key` in `indicators.csv` must be listed in `includeIndicators` in `metadata.json`, spelled in lower case. If one is not listed, the whole zip is refused and nothing from it is imported. The source shows **Failed**, and the Error column names each key and its line. For example:
+
+```text
+indicators.csv has 1 problem(s): indicator_key 'screening.raised_bp' is not listed in metadata.json includeIndicators (line 2)
+```
+
+To fix it, add the key to `includeIndicators`, or remove its rows from `indicators.csv`, then send the zip again. This is different from a restricted indicator, which is left out and does not refuse the zip.
+
+### To stop sending an indicator
+
+If you remove an indicator from `indicators.csv` and from `includeIndicators`, its old values stay on the dashboard. Each import replaces only the indicators that the new zip lists. To remove the old values, ask the central node admin to purge your source on Data source monitoring and then press Force import. The purge removes all your numbers, and the import loads the new zip again.
+
+Before the admin purges, check that your zip is still on the upload server and that your source is not paused. See [Purge a source](../../admin/data-sources/#purge-a-source).
+
+## Restricted indicator keys
+
+The central node admin can reserve some keys, usually the screening and population keys, for named sources. If your zip sends a key that your source may not send, that key is left out, the rest of the file imports, and the source shows Received with a warning that names the left-out keys. Ask the admin to add your `source_key` before you send these keys. The admin's steps are in [Restrict indicators to trusted sources](../../admin/restrict-indicators/).
+
+## Full examples by source
+
+These examples come from a test set with three kinds of source: a Toolkit leaf node, a screening source and a population source. Every zip has the same three files and the same format. The only difference is which indicators each source sends. Each `indicators.csv` below shows its first rows only. The full files are in the [sample zips](#templates-and-sample-files).
+
+<Tabs>
+  <TabItem label="EHR or leaf node">
+    A Toolkit leaf node sends every indicator it tracks, so `includeIndicators` lists the full set of 22 reporting keys.
+
+    ```json title="leaf_node_1.zip › metadata.json"
+    {
+      "import_export_version": 3,
+      "source_key": "leaf_node_1",
+      "source_h360tk_version": "dev-0.8.0",
+      "generated_at": "2026-12-07 05:37:15 UTC",
+      "generated_at_epoch": 1796621835,
+      "generation_duration_seconds": 0.11,
+      "facility_count": 2,
+      "patient_count": 37,
+      "includeIndicators": [
+        "blood_sugar_controlled.diabetes_controlled",
+        "blood_sugar_controlled.diabetes_patients_under_care",
+        "blood_sugar_missed_visits.diabetes_patients_under_care",
+        "blood_sugar_missed_visits.missed_visit",
+        "blood_sugar_severity.diabetes_patients_under_care",
+        "blood_sugar_severity.uncontrolled_high",
+        "blood_sugar_severity.uncontrolled_moderate",
+        "dm_bp_control.bp_controlled_130_80",
+        "dm_bp_control.bp_controlled_140_90",
+        "dm_bp_control.dm_patients_under_care",
+        "dm_patients_catagory.nb_patients_lost_to_follow_up",
+        "dm_patients_catagory.total_number_of_patients",
+        "dm_patients_under_care.nb_dm_patients_under_care",
+        "dm_patients_under_care.nb_new_dm_patients",
+        "patients_category.nb_patients_controlled",
+        "patients_category.nb_patients_lost_to_follow_up",
+        "patients_category.nb_patients_newly_registered",
+        "patients_category.nb_patients_no_visit",
+        "patients_category.nb_patients_uncontrolled",
+        "patients_category.total_number_of_patients",
+        "patients_registered.nb_new_patients",
+        "patients_under_care.nb_patients_under_care"
+      ]
+    }
+    ```
+
+    ```csv title="leaf_node_1.zip › orgunit.csv"
+    id,name,level,parent_id
+    121,Province A,1,
+    122,District A1,2,121
+    123,Clinic A1-1,3,122
+    126,Clinic A1-2,3,122
+    ```
+
+    ```csv title="leaf_node_1.zip › indicators.csv (first rows)"
+    ref_month,org_unit_id,indicator_key,value
+    2026-12-01,123,patients_category.total_number_of_patients,10
+    2026-12-01,123,patients_category.nb_patients_newly_registered,3
+    2026-12-01,123,patients_category.nb_patients_lost_to_follow_up,1
+    2026-12-01,123,patients_category.nb_patients_no_visit,2
+    2026-12-01,123,patients_category.nb_patients_uncontrolled,1
+    2026-12-01,123,patients_category.nb_patients_controlled,3
+    ```
+  </TabItem>
+  <TabItem label="Screening source">
+    A screening source sends only the three `screening.*` keys, at district level. `source_h360tk_version` is `external` because the sender is not a Toolkit node.
+
+    ```json title="screening_indicators.zip › metadata.json"
+    {
+      "import_export_version": 3,
+      "source_key": "screening_indicators",
+      "source_h360tk_version": "external",
+      "includeIndicators": [
+        "screening.raised_bp",
+        "screening.screened",
+        "screening.starter_medicine"
+      ]
+    }
+    ```
+
+    ```csv title="screening_indicators.zip › orgunit.csv"
+    id,name,level,parent_id
+    100,PROVINCE A,1,
+    200,PROVINCE B,1,
+    101,DISTRICT A1,2,100
+    102,DISTRICT A2,2,100
+    103,DISTRICT A3,2,100
+    201,DISTRICT B1,2,200
+    202,DISTRICT B2,2,200
+    203,DISTRICT B3,2,200
+    ```
+
+    ```csv title="screening_indicators.zip › indicators.csv (first rows)"
+    ref_month,org_unit_id,indicator_key,value
+    2026-01-01,101,screening.screened,91
+    2026-01-01,101,screening.raised_bp,18
+    2026-01-01,101,screening.starter_medicine,9
+    2026-02-01,101,screening.screened,182
+    2026-02-01,101,screening.raised_bp,36
+    2026-02-01,101,screening.starter_medicine,18
+    ```
+  </TabItem>
+  <TabItem label="Population source">
+    A population source sends the two `population.*` keys, at district level. Prevalence is written as a percent.
+
+    ```json title="eligible_population_and_prevelance.zip › metadata.json"
+    {
+      "import_export_version": 3,
+      "source_key": "eligible_population_and_prevelance",
+      "source_h360tk_version": "external",
+      "includeIndicators": [
+        "population.eligible_18plus",
+        "population.htn_prevalence_pct"
+      ]
+    }
+    ```
+
+    The `orgunit.csv` is the same as the screening source's.
+
+    ```csv title="eligible_population_and_prevelance.zip › indicators.csv (first rows)"
+    ref_month,org_unit_id,indicator_key,value
+    2026-01-01,101,population.eligible_18plus,10000
+    2026-01-01,101,population.htn_prevalence_pct,30
+    2026-02-01,101,population.eligible_18plus,10000
+    2026-02-01,101,population.htn_prevalence_pct,30
+    ```
+  </TabItem>
+</Tabs>
+
+## Templates and sample files
+
+Start from a template, or check a sample zip on a test central node before you build your own. The place names in these files are made up.
+
+| File | What it is |
+| --- | --- |
+| [metadata.json](../../downloads/metadata.json) | A v3 `metadata.json` to copy. Change `source_key` and the list in `includeIndicators`. |
+| [orgunit.csv](../../downloads/orgunit.csv) | A list of two provinces and six districts, with the header row. |
+| [indicators.csv](../../downloads/indicators.csv) | Screening numbers for two months, with the header row. |
+| [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 22 reporting keys. |
+| [screening_indicators.zip](../../downloads/screening_indicators.zip) | A screening source zip. |
+| [eligible_population_and_prevelance.zip](../../downloads/eligible_population_and_prevelance.zip) | A population source zip. |
+
+Rename each zip to your own `<source_key>.zip`, and change `source_key` in its `metadata.json` to match, before you send it.
+
+## Next step
+
+Upload the zip to the central node, then read [Common questions when sending data](../common-questions/). If the import failed, see [Fix a failed import](../../fix/).

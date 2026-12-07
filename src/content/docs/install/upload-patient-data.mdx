@@ -1,0 +1,267 @@
+---
+title: "Upload patient data to a leaf node"
+description: "Upload a patient list to a HEARTS360 leaf node by hand or on a daily schedule, and set the column names and date formats."
+sidebar:
+  label: "Upload patient data"
+keywords:
+  - "upload"
+  - "patient list"
+  - "line list"
+  - "CSV"
+  - "XLSX"
+  - "Excel"
+  - "FTP"
+  - "FileBrowser"
+  - "ingestion"
+  - "column mapping"
+  - "header row"
+  - "date format"
+  - "cron"
+  - "daily upload"
+  - "automate"
+  - "blood sugar type"
+  - "RBS"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upload, patient list, line list, CSV, XLSX, Excel, FTP, FileBrowser, ingestion, column mapping, header row, date format, cron, daily upload, automate, blood sugar type, RBS"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+This page is for the person who looks after a leaf node. It explains how to upload a patient file by hand, how to adjust the script that reads the file to your own column names, and how to send a new file every day without anyone doing it by hand. At the end, your patient data shows on the dashboard.
+
+:::note[Before you start]
+The leaf node is installed and running. If it is not, follow [Install a leaf node](../leaf-node/#choose-your-setup) first. The addresses on this page use `localhost`. If the node runs on a server, replace `localhost` and `127.0.0.1` with the address of that server.
+:::
+
+## Upload a file by hand
+
+Uploading by hand is the quickest way to load your first file and to check that the node reads it correctly.
+
+To upload manually through UI, navigate to:
+
+- **Web Admin URL:** [http://localhost:8090/](http://localhost:8090/)
+- **Username:** `webuser`
+- **Password:** `userpass456`
+
+Or upload files in FileBrowser at [http://localhost:8080/](http://localhost:8080/).
+
+When the upload finishes, the node reads the file by itself. You do not need to start anything. Open the dashboard and reload the page. You should see your facilities in the location list and numbers on the graphs.
+
+The user name and password above are the defaults. Change them before other people can reach the server, as described in [Important Security Note](../leaf-node/#important-security-note).
+
+## File Format
+
+:::note
+We recommend using **CSV** files for data import, as they provide faster ingestion. **Excel (.xlsx)** files are also supported but may take longer to process.
+:::
+
+## Data Ingestion Script
+
+There is an ingestion script `ingest_file_h360tk.py` which gets triggered when a file is uploaded and inserts data into the database. There are several customizations that you can apply to this script to better suit your data format.
+
+You need this section only if your file does not match the sample file, for example when your columns have other names or your data starts on a later row. If the sample file loads and your own file does not, check these settings in the order below.
+
+| Setting in the script | Default | What to change |
+| --- | --- | --- |
+| `HEADER_ROW` | `1`: the header is on row 1 and data starts on row 2 | Your Excel file might contain metadata at the beginning. If the header is on row 4, set `4`, and data starts on row 5. |
+| The `COL_` variables, for example `COL_FIRST_NAME = 'First Name'` | The column names of the sample file | If your file uses a different column name, change the value, for example `COL_FIRST_NAME = 'Full Name'`, or `COL_INDIVIDUAL_ID = 'System ID'` if your patient ID is in a column called "System ID". |
+| `CSV_DATE_FORMATS` | A list of common date formats | If your data contains date formats not included in this list, add them. |
+| `SP_REGION_VALUE` | `"Demo Region"` | If your dataset does not include a region field, this value is used. Change it to your own region name. |
+| `HIERARCHY_LEVELS` | Region → District → Facility → Sub-Facility | If your data has fewer levels, remove the lines you do not need. See the example below. |
+| `DEFAULT_SUGAR_TYPE` | `"RBS"` | A blood sugar record needs a type. The script reads it from the column in `COL_BS_TYPE` and uses this value when it is missing. Change it if your system uses a different default. |
+
+:::caution
+Don't change or comment out any of the variables starting with `COL_`. The script uses these to read values and stops with an error if one is commented out. Change only the column name on the right of the `=` sign.
+:::
+
+The default hierarchy is configured in the script as:
+
+```python
+HIERARCHY_LEVELS = [
+{'level': 1, 'column': [COL_REGION], 'display_name': 'Region', 'var_name': 'region', 'default': SP_REGION_VALUE},
+{'level': 2, 'column': [COL_DISTRICT], 'display_name': 'District', 'var_name': 'district', 'default': None},
+{'level': 3, 'column': [COL_PHC], 'display_name': 'Facility', 'var_name': 'facility', 'default': 'UNKNOWN'},
+{'level': 4, 'column': [COL_SHC], 'display_name': 'Sub-Facility', 'var_name': 'sub_facility', 'default': None},
+]
+```
+
+If your data has only 3 levels, you can modify it like this:
+
+```python
+HIERARCHY_LEVELS = [
+{'level': 1, 'column': [COL_REGION], 'display_name': 'Region', 'var_name': 'region', 'default': SP_REGION_VALUE},
+{'level': 2, 'column': [COL_DISTRICT], 'display_name': 'District', 'var_name': 'district', 'default': None},
+{'level': 3, 'column': [COL_PHC], 'display_name': 'Facility', 'var_name': 'facility', 'default': 'UNKNOWN'}
+]
+```
+
+## FTP Server Configuration (Automated Uploads)
+
+:::note
+This configuration is needed when the system is hosted somewhere other than localhost. If you are using it on your local system, and running the service on localhost, you might choose to skip this.
+:::
+
+The system includes an FTP server powered by SFTPGo, which allows you to automate file uploads for ingestion.
+
+The FTP service is exposed on:
+
+- **Host:** `127.0.0.1`
+- **Port:** `2121`
+- **Protocol:** FTP
+- **Username:** `webuser`
+- **Password:** `userpass456`
+
+This is configured in the Docker setup under the `sftpgo` service, which exposes the FTP port and passive data ports for file transfer.
+
+### How It Works
+
+- Files uploaded via FTP are stored in the shared `.upload` directory
+- The system automatically triggers the ingestion script:
+    - `ingest_file_h360tk.py`
+- This is handled via an upload hook configured in the FTP service
+
+So **no manual trigger is required**: uploading the file is enough.
+
+### Important Notes
+
+- Ensure `FTP_PASSIVE_IP` is correctly set in your `.env`:
+    - `127.0.0.1` → for local usage
+    - Your Host IP → for network access
+- Passive ports `50000–50100` must be open if accessing from outside
+- Change default credentials in production
+
+### Uploading Files via Command Line
+
+You can upload files using tools like `curl`:
+
+```bash
+curl -T ./test_data/01_Sample_Data.xlsx "ftp://webuser:userpass456@127.0.0.1:2121/01_Sample_Data.xlsx"
+```
+
+## Automating Daily File Generation and Upload
+
+This setup generates a file with your own logic, uploads it to the FTP server and runs every day by itself. The script writes a log to `/tmp/ftp_upload.log`.
+
+<Steps>
+
+1. **Create the upload script.**
+
+   ```bash
+   nano generate_and_upload.sh
+   ```
+
+   Add the following content. You only need to change the part under `ADD YOUR FILE GENERATION LOGIC HERE`, for example to run a Python script, export data from a database or transform existing files.
+
+   ```bash title="generate_and_upload.sh"
+   #!/bin/bash
+
+   # -------------------------------
+   # USER-DEFINED FILE GENERATION
+   # -------------------------------
+
+   # Example: Generate a file name with today's date
+   BASE_DIR="/path/to/output"
+   FILE_NAME="file_$(date +%F).xlsx"
+   FILE_PATH="$BASE_DIR/$FILE_NAME"
+
+   # Ensure output directory exists
+   mkdir -p "$BASE_DIR"
+
+   # -------------------------------
+   # ADD YOUR FILE GENERATION LOGIC HERE
+   # -------------------------------
+   # Replace this section with your actual logic
+   # Example placeholder:
+   echo "Sample data generated on $(date)" > "$FILE_PATH"
+
+   # Example alternatives:
+   # python generate_data.py "$FILE_PATH"
+   # psql -d mydb -c "COPY (SELECT ...) TO '$FILE_PATH' CSV HEADER"
+
+   # -------------------------------
+   # FTP CONFIGURATION
+   # -------------------------------
+
+   FTP_USER="webuser"
+   FTP_PASS="userpass456"
+   FTP_HOST="127.0.0.1"
+   FTP_PORT="2121"
+
+   LOG_FILE="/tmp/ftp_upload.log"
+
+   echo "[$(date)] Starting job..." >> "$LOG_FILE"
+
+   # Validate file creation
+   if [ ! -f "$FILE_PATH" ]; then
+       echo "[$(date)] ERROR: File generation failed: $FILE_PATH" >> "$LOG_FILE"
+       exit 1
+   fi
+
+   # -------------------------------
+   # FILE UPLOAD
+   # -------------------------------
+
+   curl -T "$FILE_PATH" "ftp://$FTP_USER:$FTP_PASS@$FTP_HOST:$FTP_PORT/$FILE_NAME" >> "$LOG_FILE" 2>&1
+
+   if [ $? -eq 0 ]; then
+       echo "[$(date)] SUCCESS: Uploaded $FILE_NAME" >> "$LOG_FILE"
+   else
+       echo "[$(date)] ERROR: Upload failed for $FILE_NAME" >> "$LOG_FILE"
+       exit 1
+   fi
+   ```
+
+   Make the script executable:
+
+   ```bash
+   chmod +x generate_and_upload.sh
+   ```
+
+2. **Schedule daily execution.** Edit crontab:
+
+   ```bash
+   crontab -e
+   ```
+
+   Add the following entry to run the script daily at midnight:
+
+   ```text
+   0 0 * * * /full/path/to/generate_and_upload.sh
+   ```
+
+</Steps>
+
+Before you rely on the schedule, check these four things:
+
+- Always use absolute paths in the script and in the crontab entry.
+- Install the tools your logic needs, such as `python` or `psql`.
+- Check the FTP user, password and connection.
+- Read `/tmp/ftp_upload.log` when an upload does not arrive.
+
+<details>
+<summary>Cron schedule format</summary>
+
+`0 0 * * *` runs the script daily at midnight. The five fields are the minute, the hour, the day of the month, the month and the day of the week. A `*` means "every".
+
+</details>
+
+## If the file does not show on the dashboard
+
+First reload the dashboard page, because it does not refresh by itself. If the numbers are still missing, read the upload log. It records every file the node received and what the script did with it:
+
+```text
+logs/sftpgo-ingest/ingest-hook.log
+```
+
+A permission error in this log usually points to the `HOST_UID` and `HOST_GID` settings. See [HOST_UID and HOST_GID Configuration](../leaf-node/#host_uid-and-host_gid-configuration). An error about a column or a date usually points to the settings under **Data Ingestion Script** on this page.
+
+## Next step
+
+When your numbers show, give other people a login and decide which locations each person can see: [User access and teams](../../admin/user-access/#step-by-step-give-a-new-user-access).

@@ -1,0 +1,133 @@
+---
+title: Restrict indicators to trusted sources
+description: Make sure screening and population numbers on a HEARTS360 national dashboard come only from the sources you trust, with restricted indicator groups in mapping.yaml.
+sidebar:
+  label: Restrict indicators
+keywords:
+  - "restricted"
+  - "restricted indicators"
+  - "restricted_indicator_groups"
+  - "allowed_sources"
+  - "who can send what"
+  - "trusted source"
+  - "screening"
+  - "population"
+  - "eligible population"
+  - "dropped indicators"
+  - "not allowed to send"
+  - "mapping.yaml"
+  - "ministry file"
+  - "control sources"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "restricted, restricted indicators, restricted_indicator_groups, allowed_sources, who can send what, trusted source, screening, population, eligible population, dropped indicators, not allowed to send, mapping.yaml, ministry file, control sources"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This page is for the admin of a central node that receives screening or population numbers. Some numbers should come from one owner only. If two sources send `screening.screened` for the same district, nobody can tell which number is right. A restricted indicator group gives those indicators a list of allowed sources, and the central node leaves them out of every other source's file.
+
+:::note[Before you start]
+The central node runs 0.8.0, and you know the source key of each source that should send these numbers. The rule applies only to files in the [v3 format](../../send-data/format-v3/). v1 and v2 files are not checked.
+:::
+
+## Add a rule
+
+<Steps>
+
+1. **Add a `restricted_indicator_groups` block at the top of `mapping.yaml`,** above the blocks for your sources. This example has two trusted sources: `EHR_A_screening` for screening numbers and `EHR_B_population` for population counts.
+
+   ```yaml title="config/orgunit_mapping/mapping.yaml"
+   restricted_indicator_groups:
+
+     screening:
+       indicators:
+         - screening.screened
+         - screening.raised_bp
+         - screening.starter_medicine
+       allowed_sources:
+         - EHR_A_screening
+
+     population:
+       indicators:
+         - population.eligible_18plus
+         - population.htn_prevalence_pct
+       allowed_sources:
+         - EHR_B_population
+   ```
+
+   - The group name, such as `screening`, is a label for the people who read the file.
+   - `indicators` lists the keys the rule covers. The keys are in the [indicator list](../../send-data/indicators/). Each key can be in one group only.
+   - `allowed_sources` lists the `source_key` of each source that may send them, spelled exactly as in that source's `metadata.json`. Put each source on its own line, starting with `-`.
+
+2. **Save the file and press Force import** on Data source monitoring. The importer reads `mapping.yaml` at every run, so you do not restart anything.
+
+3. **Read the importer log** with `docker compose logs importer` and check that it shows no mapping error. A mistake in `mapping.yaml` stops the import for every source, so do this check every time.
+
+</Steps>
+
+## What the rule does
+
+| A source sends | Result |
+| --- | --- |
+| A restricted indicator, and the source is on the allowed list | The indicator is imported as normal. |
+| A restricted indicator, and the source is not on the list | That indicator is left out. The rest of the file is imported, and the source's row shows a warning. |
+| Any indicator that is in no group | It is imported from any source, as before. The everyday reporting indicators, such as `patients_registered.*` and `treatment.*`, stay open unless you restrict them. |
+
+To add another trusted source later, add its `source_key` on a new line under `allowed_sources`. Make sure that each allowed source sends the indicator for different places.
+
+## What the sender sees
+
+The source still shows **Received**, so the sender may not notice by themselves. The source's row on Data source monitoring shows a warning that names the indicators that were dropped. The importer log has the same text.
+
+<Shot id="restricted-warning-row" />
+
+```text
+Source 'x' contains 2 restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported: population.eligible_18plus, population.htn_prevalence_pct
+```
+
+The same thing happens when the indicator is listed in `includeIndicators` and has no rows in `indicators.csv`. If the zip holds no other indicators, nothing is imported and the warning says so.
+
+There are two ways to clear the warning. If the source should not send these indicators, ask the sender to remove them from `indicators.csv` and from `includeIndicators`. If it should, add its source key under `allowed_sources`.
+
+## Change the allowed sources later
+
+You do not need to purge anything. The next import picks up the change and imports the affected sources again, even if their zips did not change.
+
+If you remove a source from `allowed_sources`, the next import of that source also removes the numbers it sent earlier for those indicators. The rest of its numbers stay.
+
+{/* TODO(verify): the second paragraph comes from reading the code and was not run. Confirm it on the final build (site-plan verify_on_final_build). */}
+
+## Questions
+
+<details>
+<summary>Two allowed sources send the same restricted indicator for the same place. What happens?</summary>
+
+The first source's number is kept and the second source's whole file is refused. Being on the allowed list does not let two sources send the same number for the same place. The error shows on the second source's row. See [Messages about two sources sharing a place](../../fix/file-errors/#messages-about-two-sources-sharing-a-place).
+
+</details>
+
+<details>
+<summary>What happens if I put the same indicator in two groups?</summary>
+
+The importer stops the whole run with an error that says to list each indicator in one group only, and nothing is imported until you fix the file. This is why you read the log after every edit.
+
+</details>
+
+<details>
+<summary>A v1 or v2 file sends a restricted indicator. Is it stopped?</summary>
+
+No. Restricted groups apply only to v3 files, so a v1 or v2 file is not checked and no warning is raised. The older rule still applies to those files: two v1 or v2 sources cannot share the same place at all.
+
+</details>
+
+## Next step
+
+Tell each sender which indicators they may send, and point them to [Send data to a national dashboard](../../send-data/#what-you-need-from-the-national-dashboard-admin).

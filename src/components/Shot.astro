@@ -1,0 +1,47 @@
+---
+// A screenshot from the shot list (src/data/media.json), with its alt text and caption.
+// The image file is src/assets/media/<id>.png (or .jpg/.jpeg/.webp).
+// If the file is not there yet, the page still builds and shows a short
+// placeholder, so media can be added later without touching the pages.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import media from '../data/media.json';
+
+interface Props {
+	id: string;
+	/** Display width in px. Images whose id starts with "faq-" default to 480. */
+	width?: number;
+	alt?: string;
+	caption?: string;
+}
+
+const { id } = Astro.props;
+const meta = (media as Record<string, { kind: string; caption: string; alt: string }>)[id];
+if (!meta) throw new Error(`Shot: unknown media id "${id}". Add it to src/data/media.json.`);
+
+const files = import.meta.glob<{ default: ImageMetadata }>(
+	'../assets/media/*.{png,jpg,jpeg,webp}',
+	{ eager: true }
+);
+const found = Object.entries(files).find(
+	([path]) => path.split('/').pop()?.replace(/\.[^.]+$/, '') === id
+);
+const image = found?.[1].default;
+const alt = Astro.props.alt ?? meta.alt;
+const caption = Astro.props.caption ?? meta.caption;
+const width = Astro.props.width ?? (id.startsWith('faq-') ? 480 : undefined);
+if (!image) console.warn(`[media] missing image: ${id}`);
+---
+
+<figure class="shot" data-media-id={id} style={width ? `max-width: ${width}px` : undefined}>
+	{
+		image ? (
+			<Image src={image} alt={alt} width={width ? Math.min(width, image.width) : undefined} />
+		) : (
+			<div class="shot-missing" data-missing-media={id}>
+				Image to come: {alt}
+			</div>
+		)
+	}
+	<figcaption>{caption}</figcaption>
+</figure>

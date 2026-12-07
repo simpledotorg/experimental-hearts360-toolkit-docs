@@ -1,0 +1,64 @@
+---
+title: Leaf node export errors
+description: Fix a failed export from a HEARTS360 leaf node to the central node, from the message on the Leaf Node Monitoring Dashboard.
+sidebar:
+  label: Leaf node export errors
+keywords:
+  - "export failed"
+  - "leaf node"
+  - "exporter"
+  - "SFTP login rejected"
+  - "Connection failed"
+  - "Permission denied"
+  - "Disk full"
+  - "Remote path not found"
+  - "SOURCE_KEY"
+  - "EXPORT_CRON"
+  - "S3"
+  - "last export status"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "export failed, leaf node, exporter, SFTP login rejected, Connection failed, Permission denied, Disk full, Remote path not found, SOURCE_KEY, EXPORT_CRON, S3, last export status"
+---
+
+import Shot from '../../../components/Shot.astro';
+
+A leaf node sends its summary numbers to the central node once an hour. If that export fails, the leaf node's admin sees it on **Dashboards › Admin › Leaf Node — Monitoring Dashboard**, in the **Last export status** card and the **Recent export attempts** table.
+
+<Shot id="leaf-export-status" />
+
+You fix most of these in the leaf node's `.env` file. After each change, run `docker compose up -d`.
+
+## Settings on the leaf node
+
+| Message | What it means | What to do |
+| --- | --- | --- |
+| `Missing required environment variables: SOURCE_KEY` | The exporter has no source key. | Set `SOURCE_KEY` to the name the central node admin gave you. |
+| `Missing required environment variables: SFTP_HOST, SFTP_USER, SFTP_PASSWORD` | The exporter is set to upload over SFTP, but the SFTP settings are blank. | Fill in the host, the user and the password of the central node. The port is `2222` and the folder is `/upload`. |
+| `Missing required environment variables: S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY` | The exporter is set to upload to S3, but the S3 settings are blank. | Fill in the bucket name, the access key and the secret key. |
+| `Invalid EXPORT_CRON expression '<value>': <reason>` | The exporter's schedule is not a valid cron expression. | Write the schedule as five cron fields, for example `5 * * * *` for 5 minutes past every hour. |
+| A raw database error | The exporter cannot reach the leaf node's own database. | Check that the database is running and that the exporter's database password in `.env` is correct. Then restart the exporter. |
+| A raw S3 error | The upload to S3 fails. | Check the bucket name, the access key and the secret key. Then restart the exporter. |
+
+## Connection to the central node
+
+| The dashboard shows | What it means | What to do | Who fixes it |
+| --- | --- | --- | --- |
+| `SFTP login rejected — check credentials` | The central node rejects the exporter's login. | Check `SFTP_USER` and `SFTP_PASSWORD`. They must match the upload user and password of the central node. | Leaf node admin |
+| `Connection failed — check network` | The central node cannot be reached, or the connection times out. | Check `SFTP_HOST` and `SFTP_PORT`, and check that this server can reach the central node on port `2222`. | Leaf node admin |
+| `Remote path not found` | The upload folder on the central node does not exist. | Ask the central node admin to check that `/upload` exists. Check that `SFTP_DEST_PATH` in your `.env` is `/upload`. | Central node admin |
+| `Permission denied — check SFTP access` | The exporter's user is not allowed to write into the upload folder. | Ask the central node admin to give the upload user write access. | Central node admin |
+| `Disk full on central node` | The central node has run out of disk space. | Ask the central node admin to free disk space. The next export tries again. | Central node admin |
+
+## Anything else
+
+| Message | What it means | What to do |
+| --- | --- | --- |
+| `relation "heart360tk_reporting.<table>" does not exist` | The exporter was told to export a table that does not exist. | Send the message to the support team with the items in [Still stuck?](../#still-stuck) |
+| The raw error, unchanged | Something else went wrong during an export. | Send the message to the support team with the items in [Still stuck?](../#still-stuck) |

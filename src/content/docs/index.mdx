@@ -1,40 +1,73 @@
 ---
-title: HEARTS360 Toolkit
-description: Documentation for the HEARTS360 toolkit.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: HEARTS360 Toolkit documentation
+description: Install the HEARTS360 Toolkit, send hypertension and diabetes numbers to a national dashboard, and fix a failed import.
+template: doc
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  # Add the hero image when src/assets/media/cascades-overview.png exists:
+  # image:
+  #   file: ../../assets/media/cascades-overview.png
+  #   alt: The national dashboard with the Screening cascade, the Treatment cascade and the count of patients protected from heart attacks and strokes.
+  tagline: Dashboards that help health teams see how many people with hypertension and diabetes are treated and under control, from one clinic up to the whole country.
   actions:
-    - text: Example Guide
-      link: guides/example/
+    - text: Install the Toolkit
+      link: install/leaf-node/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
-      icon: external
+    - text: Send data to a national dashboard
+      link: send-data/
       variant: minimal
+keywords:
+  - "HEARTS360"
+  - "Heart360"
+  - "h360"
+  - "toolkit"
+  - "docs"
+  - "getting started"
+  - "start here"
+  - "leaf node"
+  - "central node"
+  - "national dashboard"
+  - "hypertension dashboard"
+  - "diabetes dashboard"
+  - "Grafana"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "HEARTS360, Heart360, h360, toolkit, docs, getting started, start here, leaf node, central node, national dashboard, hypertension dashboard, diabetes dashboard, Grafana"
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-## Next steps
+## Start here
 
-<CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
-	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
-	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
-	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
-	</Card>
+Choose the card that matches what you want to do.
+
+<CardGrid>
+  <LinkCard title="Install the Toolkit for one EHR or programme" description="You have a patient list and want your own dashboard. Install a leaf node." href="install/leaf-node/" />
+  <LinkCard title="Set up a national or state dashboard" description="You want one dashboard that combines numbers from several sources. Set up a central node." href="install/central-node/" />
+  <LinkCard title="Send your numbers to a national dashboard" description="Your EHR or ministry system already has monthly counts. Choose a file format and send your first file." href="send-data/" />
+  <LinkCard title="Fix a failed import" description="A source shows Failed, or your numbers do not appear. Start from what you see on the screen." href="fix/" />
+  <LinkCard title="Upgrade to the latest release" description="Your node already runs. Find your version and follow the upgrade guide." href="releases/#find-your-upgrade-path" />
+  <LinkCard title="See what is new" description="Release 0.8.0 adds the Screening and Treatment cascades, screening and population data, and your own logo." href="releases/0-8-0/" />
 </CardGrid>
+
+## Leaf node and central node
+
+The Toolkit can be installed in two ways, and the guides use these two names on almost every page.
+
+| | Leaf node | Central node |
+| --- | --- | --- |
+| **What it is** | A Toolkit installed for one EHR or one health programme. | The server behind a national or state dashboard. |
+| **What it does** | It reads the patient list, calculates the indicators and shows them on its own dashboard. | It combines monthly summary numbers from many sources. |
+| **What it holds** | Patient records, including the list of overdue patients. | Summary numbers only. It holds no patient names. |
+| **Who sends it data** | The EHR, as a patient list file. | Leaf nodes, EHRs that send monthly counts, and ministry files with screening and population numbers. |
+
+## What the Toolkit is used for
+
+- **Routine monitoring.** An EHR sends its patient list to the Toolkit, and the dashboards show who is under care, whose blood pressure is controlled and who is overdue for a visit.
+- **Checking an EHR's own dashboard.** You can compare the Toolkit's numbers with the EHR's numbers to find data entry problems.
+- **District and national oversight.** One dashboard shows every facility, district and region, and you can open any level.

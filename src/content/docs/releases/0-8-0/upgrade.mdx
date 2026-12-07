@@ -1,0 +1,273 @@
+---
+title: "Upgrade to 0.8.0"
+description: "Upgrade a HEARTS360 leaf node or central node from 0.7.0 to 0.8.0, with a backup first and checks at the end."
+sidebar:
+  label: "Upgrade to 0.8.0"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "migration"
+  - "0.7.0 to 0.8.0"
+  - "update version"
+  - "backup"
+  - "pg_dump"
+  - "database migration"
+  - "HEART360TK_VERSION"
+  - ".env"
+  - "docker compose pull"
+  - "restart Grafana"
+  - "verify upgrade"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, migration, 0.7.0 to 0.8.0, update version, backup, pg_dump, database migration, HEART360TK_VERSION, .env, docker compose pull, restart Grafana, verify upgrade"
+---
+
+import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+This guide walks you through upgrading the HEARTS360 Toolkit from v0.7.0 to v0.8.0.
+
+It is for the person who runs a leaf node or a central node. At the end, the node runs 0.8.0, your numbers are the same as before, and you have a backup that lets you go back to 0.7.0.
+
+To read what changes in this release before you start, see [Release 0.8.0](../#new-in-this-release).
+
+## Before you start
+
+- You are on v0.7.0 and all services are running.
+- You can open a terminal (Mac) or PowerShell (Windows).
+- Docker Desktop is running.
+- You have a fresh database backup (Step 2 below).
+
+You take a backup in Steps 2 and 3. If the upgrade fails, you can use it to [roll back to 0.7.0](../roll-back/).
+
+:::caution
+**Upgrade the central node first, then the leaf nodes.** A 0.8.0 leaf node sends version 3 files, and a 0.7.0 central node refuses them with the message `Unsupported import_export_version: 3`. Leaf nodes that stay on 0.7.0 for a while keep working with a 0.8.0 central node.
+
+**On a central node, check your sources before you stop the containers.** Before the first import after the upgrade, check that every source's latest zip is on the upload server and that no source is paused. Open **Dashboards › Admin › Data source monitoring** to check. The first import after the upgrade loads every source again. See [Pause a source](../../../admin/data-sources/#pause-a-source).
+:::
+
+{/* TODO(verify): confirm on the final build whether this pre-import check is still needed (site-plan verify_on_final_build, item paused-source). */}
+
+If your node is on a version older than 0.7.0, this guide is not your first step. See [Find your upgrade path](../../#find-your-upgrade-path).
+
+## Common steps (do these on every node)
+
+Follow Steps 1–9 on every node, whether it is a leaf, a central, or both. Then continue to the section that matches your node type.
+
+<Steps>
+
+1. **Record your current data.**
+
+   Open Grafana and take a screenshot of one number you check often, for example % Controlled BP at latest visit in past 3 months at your usual location. Note the location so you can look at the same view after the upgrade and confirm your data is unchanged.
+
+2. <span id="step-2--back-up-the-database"></span>**Back up the database.**
+
+   Run these two commands in a terminal on Mac or Linux. The first command reads the database user name from the container, so you do not need to know it.
+
+   ```bash
+   docker exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc heart360tk_database -f /tmp/backup.dump'
+
+   docker cp postgres:/tmp/backup.dump ./heart360_backup_before_0.8.0.dump
+   ```
+
+   <details>
+   <summary>On Windows (PowerShell)</summary>
+
+   PowerShell handles the quotes in the first command differently, so run the backup from inside the container. Type these lines one at a time.
+
+   ```powershell
+   docker exec -it postgres sh
+   pg_dump -U "$POSTGRES_USER" -Fc heart360tk_database -f /tmp/backup.dump
+   exit
+   docker cp postgres:/tmp/backup.dump ./heart360_backup_before_0.8.0.dump
+   ```
+
+   On Windows, do not use `pg_dump ... > file.dump` in PowerShell. It can corrupt the file. Use the commands above.
+
+   </details>
+
+   Confirm `heart360_backup_before_0.8.0.dump` exists in the project folder and is larger than 0 KB. Keep it safe, because you need it to roll back.
+
+3. **Back up your settings.**
+
+   Copy `.env` and `docker-compose.yml` to a folder outside the project. You can put them back if anything goes wrong.
+
+4. **Stop the containers.**
+
+   ```bash
+   docker compose down
+   ```
+
+   Do not add `-v`. That would delete your database.
+
+5. **Update `.env`.** Open `.env` and change the version line:
+
+   ```ini title=".env"
+   HEART360TK_VERSION=0.8.0
+   ```
+
+6. **Start the containers.**
+
+   ```bash
+   docker compose up -d
+   ```
+
+7. **Check that the containers are running.**
+
+   ```bash
+   docker ps
+   ```
+
+   Wait until postgres, grafana, importer, and exporter all show Up before continuing.
+
+   A central node that was installed from the published images has no exporter container, so you will not see one there. You should see `0.8.0` at the end of each HEARTS360 image name in the IMAGE column.
+
+8. <span id="step-8--run-the-database-migration"></span>**Run the database migration.**
+
+   The migration adds one table and one column that 0.8.0 needs. It does not change any existing data. Run this command on Mac or Linux:
+
+   ```bash
+   docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql'
+   ```
+
+   <details>
+   <summary>On Windows (PowerShell)</summary>
+
+   Run the migration from inside the container. Type these lines one at a time.
+
+   ```powershell
+   docker exec -it postgres sh
+   psql -U "$POSTGRES_USER" -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql
+   exit
+   ```
+
+   </details>
+
+   Successful output ends like this:
+
+   ```text
+   BEGIN
+   SET
+   SET
+   CREATE TABLE
+   CREATE INDEX
+   ALTER TABLE
+   COMMIT
+   ```
+
+   The migration succeeded only if it ends with COMMIT. The script is safe to run again if needed.
+
+   If the last line is not COMMIT, the migration did not finish and nothing was changed. Read the error above the last line, fix the cause and run the command again. Running the migration a second time gives the same result as running it once.
+
+9. **Restart Grafana.**
+
+   ```bash
+   docker restart grafana
+   ```
+
+   Then run [Verify the upgrade](#verify-the-upgrade). The next section adds a feature for central nodes only. Skip it if you're a leaf node (EHR).
+
+</Steps>
+
+## Upgrade a Central Node
+
+A central node receives data from one or more leaf nodes.
+
+<Steps>
+
+10. **Add the "who can send what" rules.**
+
+    This is the only new setting on the central node. Open `config/orgunit_mapping/mapping.yaml` and add a block at the top of the file. Only list the indicators you want to restrict. The usual HEARTS360 indicators (patient, visit, medication, etc.) stay open to every enabled source.
+
+    ```yaml title="config/orgunit_mapping/mapping.yaml"
+    restricted_indicator_groups:
+      screening:
+        indicators:
+          - screening.screened
+          - screening.raised_bp
+          - screening.starter_medicine
+        allowed_sources:
+          - your_screening_source # the source_key of your screening source
+      population:
+        indicators:
+          - population.eligible_18plus
+          - population.htn_prevalence_pct
+        allowed_sources:
+          - your_population_source # the source_key of your population source
+    ```
+
+    You can skip this step if no source sends screening or population numbers to your central node yet. You can add the block later, when you add such a source.
+
+    **Rules**
+
+    - The names under `allowed_sources` must match the `SOURCE_KEY` values set in the sending leaf nodes' `.env` files.
+    - If a source sends an indicator it is not allowed to send, those indicators are left out and a warning names them on the Data source monitoring page. The rest of the file is still imported.
+    - Do not change anything else in `mapping.yaml`.
+
+    Full details about this feature, with an example and common questions, are in [Restrict indicators to trusted sources](../../../admin/restrict-indicators/#add-a-rule).
+
+11. **Watch the importer logs.**
+
+    ```bash
+    docker compose logs -f importer
+    ```
+
+    After the upgrade, you will see:
+
+    - **The first cycle re-imports everything:** Expected, since there is no prior record for the new skip check.
+    - **Unchanged files are skipped in later runs:** Saves time by avoiding unnecessary processing.
+    - **If a source sends a restricted indicator it is not allowed to send:** The log shows a WARN line that starts `Source 'x' contains N restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported:` and then names the indicators. The source row on Data source monitoring shows the same warning. Other data is still imported.
+
+    The importer log shows all three: an IMPORTED line for each file, a WARN line when indicators were dropped, and `[UNCHANGED]` for each file on the next cycle.
+
+    You do not have to wait for the schedule to see the first cycle. Open **Dashboards › Admin › Data source monitoring** and press **Force import** to start an import now. See [Start an import now (Force import)](../../../admin/data-sources/#start-an-import-now-force-import).
+
+    Your central node is now on v0.8.0. Continue to [Verify the upgrade](#verify-the-upgrade).
+
+</Steps>
+
+## Change the logo and dashboard title (Optional)
+
+From 0.8.0 you can show your own logo, browser tab icon and login title at any time after the upgrade: [Change the logo, browser icon and title](../../../admin/branding/).
+
+## Verify the upgrade
+
+Log in to Grafana at `http://<your-host>:3000/`.
+
+<Tabs>
+  <TabItem label="On every node">
+    - The dashboard has the new HEARTS360 look.
+    - The Hypertension and Diabetes Program dashboard shows the tabs Hypertension and Diabetes. On a leaf node it also shows Overdue list.
+    - The number you recorded in Step 1 is the same as before the upgrade, at the same location.
+  </TabItem>
+  <TabItem label="On a leaf node">
+    - Check the new zip file on the SFTP upload path the exporter uses.
+    - The zip contains `indicators.csv`, not the old `heart360_merged_indicators.csv`.
+    - Open **Dashboards › Admin › Leaf Node — Monitoring Dashboard** and wait for the next export. A new row appears in Recent export attempts, and the cards show Last export status, Last export attempt, and Last successful export.
+    - The Hypertension tab has no Overview indicators row. Screening cascade, Treatment cascade, and Patients protected from heart attacks and strokes are all hidden on a leaf node. The tab starts straight at Program management indicators.
+
+    If the export shows as failed, see [Leaf node export errors](../../../fix/leaf-export-errors/).
+  </TabItem>
+  <TabItem label="On the central node">
+    - After a second import cycle, the importer log shows `[UNCHANGED]` for each version 3 file that has not changed. Files from leaf nodes that are still on 0.7.0 are imported on every run, which is expected.
+    - Open **Dashboards › Admin › Data source monitoring**. Each leaf appears as a row with its import status, last data received, last attempt, and (if any) failure reason.
+    - On the Hypertension tab, at All locations, a region or a district, the Overview indicators row shows Screening cascade, Treatment cascade, and Patients protected from heart attacks and strokes.
+    - Every source shows **Received** on Data source monitoring. If a source shows **Failed**, read the Error column and see [Fix a failed import](../../../fix/#what-do-you-see).
+  </TabItem>
+</Tabs>
+
+Once these checks pass, your node is running v0.8.0.
+
+## If the upgrade does not work
+
+If a source shows Failed or your numbers are missing after the upgrade, start from [Fix a failed import](../../../fix/). If you cannot fix the problem, return the node to 0.7.0 with the backup from Step 2 and the settings from Step 3. The steps are in [Roll back to 0.7.0](../roll-back/).
+
+## Next step
+
+- **Central node:** add your screening or population source. See [Add and manage data sources](../../../admin/data-sources/#add-a-new-source).
+- **Leaf node:** nothing more is needed. If you have not done so yet, check who can see the dashboard in [User access and teams](../../../admin/user-access/#step-by-step-give-a-new-user-access).

@@ -1,0 +1,101 @@
+---
+title: Numbers are missing or a graph says "No data"
+description: What to check when a source shows no error on a HEARTS360 national dashboard, but its numbers are missing, a graph is empty or a new file changed nothing.
+sidebar:
+  label: Numbers are missing
+keywords:
+  - "No data"
+  - "numbers missing"
+  - "empty graph"
+  - "blank dashboard"
+  - "nothing shows"
+  - "not showing"
+  - "skipped"
+  - "UNCHANGED"
+  - "last received"
+  - "Received but missing"
+  - "paused"
+  - "double counted"
+  - "outcome counts"
+  - "eligible patients"
+  - "validation"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "No data, numbers missing, empty graph, blank dashboard, nothing shows, not showing, skipped, UNCHANGED, last received, Received but missing, paused, double counted, outcome counts, eligible patients, validation"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This page covers the cases where there is no error message to look up. Find the heading that matches what you see.
+
+## Nothing shows at all
+
+The source has no row on Data source monitoring, or its row never changes. Check these three things in order.
+
+<Steps>
+
+1. **Is the importer on?** On a new central node it is off until the admin turns it on. The admin runs `docker compose logs importer` and looks for `Importer is disabled`. See [Turn the importer on](../../install/central-node/#turn-the-importer-on).
+
+2. **Is the source paused?** The central node skips the zip of a paused source. The admin checks the **Data flow** switch on the source's row. See [Pause a source](../../admin/data-sources/#pause-a-source).
+
+   <Shot id="monitoring-pause-switch" />
+
+3. **Is the zip on the server, with the right name?** The zip must be in the upload folder and named `<source_key>.zip`. A source gets its row only after the central node has read its first zip.
+
+</Steps>
+
+If all three are right, wait for the next scheduled import or ask the admin to press Force import.
+
+## What "No data" means
+
+"No data" shows in three places, and it means something different in each one.
+
+| Where you see it | What it means | What to do |
+| --- | --- | --- |
+| Data source monitoring, in the **Data available?** column | The source's last zip failed, or nothing has been imported for it yet. | Read the Error column and find the message in [Error messages about your file](../file-errors/). |
+| A graph on the dashboard | No source sent that number for this place and month. For example, the Screening cascade says "No data" when no source sends screening numbers. | Check whether a source should send it. A blank value also counts as no number. See [0 or blank?](../../send-data/common-questions/#do-i-send-0-or-leave-the-value-blank) |
+| The whole dashboard, for one user | The user is probably not in an access team, so they have no location to look at. | See [What the user sees](../../admin/user-access/#what-the-user-sees). |
+
+<Shot id="cascade-no-data" />
+
+## I sent a new file and nothing changed
+
+You sent a v3 zip, the source still shows Received, and the time under **Last received** did not change. This is normal. The central node does not import a v3 zip again when nothing in it has changed since the last import. The importer log shows `[UNCHANGED]` for it, and nothing is missing.
+
+A v3 zip is imported again when the zip itself changes, when the admin changes its rules in `mapping.yaml`, or after the source was purged. Pressing Force import does not change this. v1 and v2 zips are imported on every run.
+
+## Received, but numbers are missing
+
+The source shows Received and no message, but some or all of its numbers do not appear on the dashboard. Check these causes.
+
+| What happened | Why the numbers are missing | What to do |
+| --- | --- | --- |
+| A v3 zip whose `metadata.json` still says `"import_export_version": 1` | The zip is read as version 1, so `indicators.csv` is ignored. The places load, but the numbers do not. | Set `import_export_version` to `3` and send the zip again. |
+| A key in `includeIndicators` that is a misspelling of a standard key | The central node stores it as a new indicator that no graph reads. | Copy each key from the [indicator list](../../send-data/indicators/) and send the zip again. If the wrong key was already imported, ask the admin to purge the source. |
+| The source shows Received with a warning about restricted indicators | The named indicators were left out on purpose. Everything else loaded. | See [Warnings about restricted indicators](../file-errors/#warnings-about-restricted-indicators). |
+| A key is listed in `includeIndicators`, but `indicators.csv` has no rows for it | The source's earlier numbers for that key are removed, and nothing replaces them. | Send the rows for that key, or take the key off the list. |
+| Totals for a district or a region are sent for a standard key, on top of the facilities | The dashboard adds up the levels itself, so the same patients are counted twice. | Send each standard key at facility level only. See [Count each patient once](../../send-data/format-v2/#count-each-patient-once-where-they-are-registered). |
+| The new zip holds only the latest month | Each zip replaces everything the source sent before, so the earlier months are gone. | Send all months in every zip. See [Do I send all months every time?](../../send-data/common-questions/#do-i-send-all-months-every-time) |
+
+{/* TODO(verify): rows 1 and 2 describe the tested build. Confirm on the final build whether these two mistakes are now refused with a message (site-plan verify_on_final_build). */}
+
+## My check says the outcome counts are more than the eligible patients
+
+The central node does not run this check. It checks only the format of the file: names, whole numbers, dates, IDs and duplicates. A message like this one comes from another tool, such as your own validation. It still points to a real problem in the numbers, so fix it before you send the file.
+
+The dashboard works from this rule. The patients counted for the control percentages are the total registered patients, minus patients registered in the last 3 months who are under care, minus patients lost to follow-up (no visit in 12 months). Controlled, uncontrolled and no-visit patients are three separate groups inside that number. A patient is in one group only, so the three groups together can never be more than that number.
+
+Check these five things in your file:
+
+1. Count each patient once, at the place where they are registered. Do not send totals for a parent place, such as a district.
+2. Use the same `ref_month` and the same place for every key in a set.
+3. Check that the total equals patients under care plus patients lost to follow-up.
+4. Use the time windows in [How to count](../../send-data/format-v2/#how-to-count). "Registered over 3 months ago" means 3 or more calendar months before `ref_month`.
+5. If the limit is a population estimate, use population and prevalence from the same source and year. Write prevalence as a percent, such as `34.1`, and not as `0.341`.

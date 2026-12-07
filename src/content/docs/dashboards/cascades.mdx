@@ -1,0 +1,66 @@
+---
+title: Screening and Treatment cascades
+description: What the Screening cascade and the Treatment cascade on a HEARTS360 national dashboard show, where they appear and which data they need.
+sidebar:
+  label: Screening and Treatment cascades
+keywords:
+  - "cascade"
+  - "screening cascade"
+  - "treatment cascade"
+  - "overview indicators"
+  - "patients protected"
+  - "eligible population"
+  - "adults screened"
+  - "raised BP"
+  - "starter medicine"
+  - "estimated people with hypertension"
+  - "prevalence"
+  - "No data"
+  - "funnel"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "cascade, screening cascade, treatment cascade, overview indicators, patients protected, eligible population, adults screened, raised BP, starter medicine, estimated people with hypertension, prevalence, No data, funnel"
+---
+
+import Shot from '../../../components/Shot.astro';
+import Video from '../../../components/Video.astro';
+
+The Hypertension tab on a central node starts with a row called **Overview indicators**. It holds three graphs: the Screening cascade, the Treatment cascade and Patients protected from heart attacks and strokes.
+
+<Shot id="cascades-overview" />
+
+## Screening cascade
+
+The Screening cascade shows how far screening has reached among eligible adults. The first bar is the adults eligible for screening, and each bar after it is a share of that number: adults screened, adults found with raised blood pressure, adults given starter medicine, and adults diagnosed this year.
+
+<Shot id="cascade-screening" />
+
+## Treatment cascade
+
+The Treatment cascade shows how many people with hypertension are in care. The first bar is the estimated number of people with hypertension, and each bar after it is a share of that number: cumulative registered patients, patients under care, and patients with blood pressure controlled.
+
+<Shot id="cascade-treatment" />
+
+## Where the cascades appear
+
+On a central node, the row shows when you look at All locations and at the first two levels below it, for example a region and a district. It is hidden at lower levels, such as a single facility. On a leaf node the row is not shown, and the Hypertension tab starts at Program management indicators.
+
+<Video id="cascades-drill-down" />
+
+## Which data the cascades need
+
+| Graph | Needs | Sent by |
+| --- | --- | --- |
+| Screening cascade | Screening numbers (`screening.*`) and the eligible population (`population.eligible_18plus`) | A screening source and a population source, in the v3 format |
+| Treatment cascade, first bar | The eligible population and the hypertension prevalence (`population.htn_prevalence_pct`) | A population source, in the v3 format |
+| Treatment cascade, other bars | The patient numbers that EHRs and leaf nodes already send | EHRs and leaf nodes |
+
+If no source sends a number, its bar says "No data". See [What "No data" means](../../fix/missing-numbers/#what-no-data-means).
+
+<Shot id="cascade-no-data" />

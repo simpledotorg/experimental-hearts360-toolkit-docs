@@ -1,0 +1,96 @@
+---
+title: Release 0.8.0
+description: What is new in HEARTS360 Toolkit 0.8.0 and what you need to do for a central node, a leaf node or a data sender.
+sidebar:
+  label: What is new in 0.8.0
+keywords:
+  - "0.8.0"
+  - "release 0.8.0"
+  - "what's new"
+  - "new features"
+  - "screening cascade"
+  - "treatment cascade"
+  - "v3"
+  - "restricted indicators"
+  - "branding"
+  - "who can send what"
+  - "do I need to upgrade"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "0.8.0, release 0.8.0, what's new, new features, screening cascade, treatment cascade, v3, restricted indicators, branding, who can send what, do I need to upgrade"
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import Shot from '../../../../components/Shot.astro';
+
+The central node can now take screening and population numbers from other sources, such as a ministry file. The dashboard has two new graphs, Screening cascade and Treatment cascade, which use those numbers. You can also show your own logo and title. Leaf nodes now send their data in a new file format, version 3, so the central node must be upgraded before the leaf nodes.
+
+<Shot id="cascades-overview" />
+
+## What you need to do
+
+<Tabs>
+  <TabItem label="I run a central node">
+    Upgrade the central node first, and the leaf nodes after it. A 0.8.0 leaf node sends version 3 files, and a 0.7.0 central node refuses them. The upgrade takes a database backup, a version change and one short database script.
+
+    Start here: [Upgrade to 0.8.0](upgrade/).
+
+    If you plan to add a screening or population source, finish the upgrade first. Then follow [Add and manage data sources](../../admin/data-sources/#add-a-new-source).
+  </TabItem>
+  <TabItem label="I run a leaf node">
+    Wait until your central node is on 0.8.0, then upgrade. You do not need to hurry, because leaf nodes on 0.6.x and 0.7.x keep working with a 0.8.0 central node.
+
+    Start here: [Upgrade to 0.8.0](upgrade/). If your node is older than 0.7.0, you need more than one guide. See [Find your upgrade path](../#find-your-upgrade-path).
+  </TabItem>
+  <TabItem label="I send data to a national dashboard">
+    You do not need to change anything. A 0.8.0 central node still accepts the version 1 and version 2 files you send today. Use the new version 3 format if you are a new sender, or if you send screening or population numbers.
+
+    Read more: [Send data to a national dashboard](../../send-data/#format-versions).
+  </TabItem>
+</Tabs>
+
+## New in this release
+
+### Screening cascade and Treatment cascade
+
+The Hypertension tab on a central node starts with two new graphs. The Screening cascade shows how many eligible adults were screened and diagnosed. The Treatment cascade shows how many of the people estimated to have hypertension are registered, under care and under control. They appear for All locations and for the first two levels below it, and they are not shown on a leaf node. [How to read the cascades](../../dashboards/cascades/).
+
+<Shot id="cascades-pair" />
+
+### Screening and population numbers from other sources
+
+A ministry file or any other system can now send screening and population numbers. These numbers use the new version 3 format, where new indicators can be added without a new release. Leaf nodes also send version 3 from this release. [Summary data file format (v3)](../../send-data/format-v3/).
+
+### Who can send what
+
+The central node admin can require that some indicators, for example screening or population, come only from approved sources. If another source sends them, those indicators are left out, the rest of the file still imports, and a warning on the admin page names what was dropped. [Restrict indicators to trusted sources](../../admin/restrict-indicators/).
+
+<Shot id="restricted-warning-row" />
+
+### No duplicate imports
+
+If a source sends a version 3 file that the central node has already imported, the file is skipped. The central node imports the file again only when the file changes, when the rules for that source in `mapping.yaml` change, or after the source was purged. [Why a file was skipped](../../fix/missing-numbers/#i-sent-a-new-file-and-nothing-changed).
+
+### Your own logo and title
+
+Add files to a `branding/` folder to replace the dashboard logo, the browser tab icon and the login title. No code change is needed. [Change the logo, browser icon and title](../../admin/branding/).
+
+<Shot id="branding-before-after" />
+
+### Refreshed dashboard
+
+The Hypertension and Diabetes Program dashboard has a refreshed look.
+
+## Something went wrong?
+
+If a source shows Failed after the upgrade, or your numbers are missing, start from what you see on the screen: [Fix a failed import](../../fix/).
+
+## Next step
+
+Follow the upgrade steps for your node: [Upgrade to 0.8.0](upgrade/).
