@@ -106,3 +106,16 @@ main:has(.home-hero) {
 main:has(.home-hero) .sl-markdown-content > p {
 	max-width: 45rem;
 }
+
+/* HEARTS360 brand blue (#3171E3) as the site accent: buttons, links, active sidebar item. */
+:root {
+	/* Dark theme: a lighter tint of the brand blue keeps links readable on dark backgrounds. */
+	--sl-color-accent-low: #10244a;
+	--sl-color-accent: #3171e3;
+	--sl-color-accent-high: #c9dcfb;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #dce8fb;
+	--sl-color-accent: #3171e3;
+	--sl-color-accent-high: #1b4fa8;
+}
