@@ -1,0 +1,131 @@
+---
+import TabListItem from './TabListItem.astro';
+
+interface Props {
+	tabs?: { label: string; id: string; initial?: boolean }[];
+	class?: string;
+}
+
+const { tabs } = Astro.props;
+---
+
+<tabbed-content>
+	<ul class:list={['tab-list', Astro.props.class]}>
+		<slot name="tab-list">
+			{
+				tabs?.map((tab) => (
+					<TabListItem id={tab.id} initial={tab.initial}>
+						{tab.label}
+					</TabListItem>
+				))
+			}
+		</slot>
+	</ul>
+
+	<div class:list={['panels', Astro.props.class]}>
+		<slot />
+	</div>
+</tabbed-content>
+
+<style>
+	tabbed-content {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.tab-list {
+		list-style: none;
+		padding: 0;
+	}
+</style>
+
+<script>
+	class Tabs extends HTMLElement {
+		connectedCallback() {
+			// Wait until children exist. On later page loads the element can be
+			// created before its contents are attached.
+			queueMicrotask(() => this.setup());
+		}
+
+		setup() {
+			if (this.dataset.ready === 'true') return;
+
+			const tablist = this.querySelector('.tab-list');
+			const tabs = [...this.querySelectorAll<HTMLAnchorElement>('.tab-list a')];
+			const panels = [...this.querySelectorAll<HTMLElement>('.panels > [id]')];
+			if (!tablist || tabs.length === 0 || panels.length !== tabs.length) return;
+
+			this.dataset.ready = 'true';
+			tablist.setAttribute('role', 'tablist');
+			tablist.setAttribute('aria-orientation', 'vertical');
+
+			let initialTab = 0;
+
+			tabs.forEach((tab, i) => {
+				tab.setAttribute('role', 'tab');
+				tab.id = `${this.id || 'tabs'}-tab-${i}`;
+				tab.setAttribute('aria-controls', panels[i].id);
+				tab.setAttribute('tabindex', '-1');
+				tab.parentElement?.setAttribute('role', 'presentation');
+				if (tab.dataset.initial === 'true') initialTab = i;
+
+				const onClick = (event: MouseEvent) => {
+					event.preventDefault();
+					if (tab.getAttribute('aria-selected') !== 'true') this.switchTab(i);
+				};
+				tab.addEventListener('click', onClick);
+				tab.addEventListener('auxclick', onClick);
+				tab.addEventListener('keydown', (event) => {
+					const dir =
+						event.key === 'ArrowUp' || event.key === 'ArrowLeft'
+							? i - 1
+							: event.key === 'ArrowDown' || event.key === 'ArrowRight'
+								? i + 1
+								: event.key === 'Home'
+									? 0
+									: event.key === 'End'
+										? tabs.length - 1
+										: null;
+					if (dir === null) return;
+					event.preventDefault();
+					const next = (dir + tabs.length) % tabs.length;
+					this.switchTab(next);
+				});
+			});
+
+			panels.forEach((panel, i) => {
+				panel.setAttribute('role', 'tabpanel');
+				panel.setAttribute('tabindex', '-1');
+				panel.setAttribute('aria-labelledby', tabs[i].id);
+				panel.hidden = true;
+			});
+
+			this.switchTab(initialTab, false);
+		}
+
+		switchTab(index: number, focus = true) {
+			const tabs = [...this.querySelectorAll<HTMLAnchorElement>('.tab-list a')];
+			const panels = [...this.querySelectorAll<HTMLElement>('.panels > [id]')];
+			const tab = tabs[index];
+			const panel = panels[index];
+			if (!tab || !panel) return;
+
+			tabs.forEach((item) => {
+				item.removeAttribute('aria-selected');
+				item.setAttribute('tabindex', '-1');
+			});
+			panels.forEach((item) => {
+				item.hidden = true;
+			});
+
+			tab.removeAttribute('tabindex');
+			tab.setAttribute('aria-selected', 'true');
+			panel.hidden = false;
+			if (focus) tab.focus();
+		}
+	}
+
+	if (!customElements.get('tabbed-content')) {
+		customElements.define('tabbed-content', Tabs);
+	}
+</script>

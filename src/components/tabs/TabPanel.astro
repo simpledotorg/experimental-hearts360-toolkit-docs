@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+	id: string;
+	initial?: boolean;
+}
+
+const { id, initial } = Astro.props;
+const attributes: HTMLAttributes<'div'> = initial ? { 'data-initial': 'true' } : {};
+---
+
+<div {id} {...attributes}>
+	<slot />
+</div>
+
+<style>
+	/*
+	Hide the inactive panels before JavaScript runs, without hiding them forever
+	if JavaScript never loads. The script then uses the `hidden` attribute.
+	*/
+	div {
+		animation: tab-panel-appear 10s steps(2, jump-none) 1;
+	}
+
+	div[data-initial],
+	div[role='tabpanel'] {
+		animation: none;
+	}
+
+	@keyframes tab-panel-appear {
+		from {
+			display: none;
+			content-visibility: hidden;
+		}
+	}
+</style>

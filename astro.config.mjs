@@ -16,30 +16,46 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'HEARTS360 Toolkit',
+			customCss: ['./src/styles/layout.css'],
+			components: {
+				// Top-level sidebar groups are shown as the switcher at the top of the sidebar.
+				Sidebar: './src/components/Sidebar.astro',
+			},
 			sidebar: [
 				{
-					label: 'Toolkit requirements',
+					label: 'Installation guide',
 					items: [
-						{ label: 'Overview', slug: 'overview' },
-						{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
-						{ label: 'Data elements needed', slug: 'data-elements' },
-						{ label: 'Infrastructure', slug: 'infrastructure' },
-						{ label: 'Human resources and governance', slug: 'people-and-governance' },
-						{ label: 'National dashboard', slug: 'national-dashboard' },
-						{ label: 'Contributing', slug: 'contributing' },
+						{ label: 'Pre-installation setup', slug: 'installation-guide/pre-installation-setup' },
+						{ label: 'Step 1. Start the toolkit', slug: 'installation-guide/start-the-toolkit' },
 					],
 				},
 				{
-					label: 'Guides',
+					label: 'Documentation',
 					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
-						{ label: 'Example Checklist', slug: 'guides/checklist-example' },
+						{
+							label: 'Toolkit requirements',
+							items: [
+								{ label: 'Overview', slug: 'overview' },
+								{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
+								{ label: 'Data elements needed', slug: 'data-elements' },
+								{ label: 'Infrastructure', slug: 'infrastructure' },
+								{ label: 'Human resources and governance', slug: 'people-and-governance' },
+								{ label: 'National dashboard', slug: 'national-dashboard' },
+								{ label: 'Contributing', slug: 'contributing' },
+							],
+						},
+						{
+							label: 'Guides',
+							items: [
+								{ label: 'Example Guide', slug: 'guides/example' },
+								{ label: 'Example Checklist', slug: 'guides/checklist-example' },
+							],
+						},
+						{
+							label: 'Reference',
+							items: [{ autogenerate: { directory: 'reference' } }],
+						},
 					],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
 				},
 			],
 		}),

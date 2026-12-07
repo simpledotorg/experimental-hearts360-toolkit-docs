@@ -1,0 +1,63 @@
+/*
+ * Vue-docs style layout: sidebar, content and "On this page" sit together in a
+ * centred container instead of the sidebar being pinned to the window edge.
+ *
+ * Change --h360-max-width to make the whole group wider or narrower.
+ * On windows narrower than this, the layout is Starlight's default.
+ */
+:root {
+	--h360-max-width: 88rem;
+	--h360-offset: max(0px, calc((100vw - var(--h360-max-width)) / 2));
+}
+
+@media (min-width: 50rem) {
+	/* Move the sidebar in from the window edge, and drop its filled panel look. */
+	.sidebar-pane {
+		inset-inline-start: var(--h360-offset);
+		background-color: var(--sl-color-bg);
+		border-inline-end: 0;
+	}
+
+	/* Shrink the content area on both sides so the group is centred. */
+	.main-frame {
+		padding-inline-start: calc(var(--sl-content-inline-start) + var(--h360-offset));
+		padding-inline-end: var(--h360-offset);
+	}
+
+	/* Keep the top bar (logo, search, theme) lined up with the group. */
+	header.header {
+		padding-inline: calc(var(--sl-nav-pad-x) + var(--h360-offset));
+	}
+}
+
+@media (min-width: 72rem) {
+	/* Match the quieter Vue look: no divider beside "On this page". */
+	.right-sidebar {
+		border-inline-start: 0;
+		/* Panel adds 1rem, so this lines "On this page" up with the top of the page title. */
+		padding-top: calc(var(--sl-nav-height) + 3rem);
+	}
+}
+
+/* More breathing room around the sidebar and the page content. */
+@media (min-width: 50rem) {
+	:root {
+		--sl-sidebar-pad-x: 1.75rem;
+		--sl-content-pad-x: 2.5rem;
+	}
+
+	/* Space above the first sidebar item and above the page title. */
+	.sidebar-content {
+		padding-top: 2.5rem;
+	}
+	.content-panel:first-of-type {
+		padding-top: 3rem;
+	}
+}
+
+/* Green "it worked" box used at the end of each installation step. */
+.starlight-aside--success {
+	--sl-color-asides-text-accent: var(--sl-color-green-high);
+	--sl-color-asides-border: var(--sl-color-green);
+	background-color: var(--sl-color-green-low);
+}

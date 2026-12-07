@@ -1,0 +1,41 @@
+---
+title: Step 1. Start the toolkit
+description: Get the HEARTS360 toolkit running on your laptop.
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+import Worked from '../../../components/Worked.astro';
+
+**Goal:** the toolkit runs on your laptop.
+
+<Tabs syncKey="ai-tool">
+	<TabItem label="Claude Code">
+		```text wrap
+		Help me set up the HEARTS360 toolkit on this laptop.
+		1. Check that Docker and git are installed. If one is missing, tell me how to install it for my computer, then stop.
+		2. Download https://github.com/simpledotorg/h360tk_demo into this folder.
+		3. Start it with: docker compose up -d
+		4. Check that http://localhost:3000 opens.
+		Tell me in plain words what worked and what failed.
+		```
+	</TabItem>
+	<TabItem label="Free account">
+		```text wrap
+		I'm setting up the HEARTS360 toolkit on my [Windows / Mac / Linux] laptop. It runs in Docker. The code is at https://github.com/simpledotorg/h360tk_demo. Give me the exact commands to check that Docker and git are installed, download the code and start it with docker compose. One command per line, with one line saying what each does.
+		```
+	</TabItem>
+</Tabs>
+
+## You do
+
+If the AI says Docker is missing, install Docker Desktop, open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in with admin / Admin@Heart360.
+
+<Worked>
+	You see the HEARTS360 dashboard. It's empty. That's normal.
+</Worked>
+
+## If it fails
+
+<Aside type="caution">
+	"port is already allocated" means another copy is running. Ask us before you stop anything. If the page won't open, wait 2 minutes. The first start is slow.
+</Aside>

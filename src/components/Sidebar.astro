@@ -1,0 +1,161 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import type { StarlightIcon } from '@astrojs/starlight/types';
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+import TabbedContent from './tabs/TabbedContent.astro';
+import TabListItem from './tabs/TabListItem.astro';
+import TabPanel from './tabs/TabPanel.astro';
+
+type SidebarEntry = StarlightRouteData['sidebar'][number];
+type SidebarGroup = Extract<SidebarEntry, { type: 'group' }>;
+
+const { sidebar } = Astro.locals.starlightRoute;
+
+function isGroup(entry: SidebarEntry): entry is SidebarGroup {
+	return entry.type === 'group';
+}
+
+// Each top-level group is one sidebar, chosen from the switcher above the links.
+const groups = sidebar.filter(isGroup);
+
+/** True when this sidebar contains the page the reader is on. */
+function containsCurrent(entries: SidebarEntry[]): boolean {
+	return entries.some((entry) =>
+		entry.type === 'link' ? entry.isCurrent : containsCurrent(entry.entries),
+	);
+}
+
+const currentIndex = groups.findIndex((group) => containsCurrent(group.entries));
+
+function tabId(label: string) {
+	return '__tab-' + label.toLowerCase().replaceAll(/\s+/g, '-');
+}
+
+function iconFor(label: string): StarlightIcon {
+	if (label === 'Installation guide') return 'rocket';
+	if (label === 'Documentation') return 'open-book';
+	return 'document';
+}
+---
+
+<SidebarPersister>
+	<TabbedContent class="tabbed-sidebar">
+		<Fragment slot="tab-list">
+			{
+				groups.map((group, index) => (
+					<TabListItem
+						id={tabId(group.label)}
+						initial={index === (currentIndex === -1 ? 0 : currentIndex)}
+						class="tab-item"
+					>
+						<Icon class="icon" name={iconFor(group.label)} />
+						{group.label}
+					</TabListItem>
+				))
+			}
+		</Fragment>
+		{
+			groups.map((group, index) => (
+				<TabPanel
+					id={tabId(group.label)}
+					initial={index === (currentIndex === -1 ? 0 : currentIndex)}
+				>
+					<SidebarSublist sublist={group.entries} />
+				</TabPanel>
+			))
+		}
+	</TabbedContent>
+</SidebarPersister>
+
+<div class="md:sl-hidden">
+	<MobileMenuFooter />
+</div>
+
+<style is:global>
+	/* The switcher markup is rendered by child components, so these rules are global. */
+	.tabbed-sidebar {
+		--tab-switcher-border-width: 1px;
+		--tab-switcher-padding: 0.25rem;
+		--tab-item-border-radius: 0.5rem;
+		--tab-switcher-border-radius: 0.75rem;
+
+		--tab-switcher-border-color: var(--sl-color-gray-5);
+		--tab-switcher-background-color: var(--sl-color-black);
+		--tab-switcher-text-color: var(--sl-color-gray-2);
+		--tab-switcher-text-color--active: var(--sl-color-white);
+		--tab-switcher-icon-color: var(--sl-color-gray-3);
+		--tab-switcher-icon-color--active: var(--sl-color-text-accent);
+		--tab-item-background-color--hover: var(--sl-color-gray-6);
+		--tab-item-background-color--active: var(--sl-color-gray-6);
+	}
+
+	[data-theme='light'] .tabbed-sidebar {
+		--tab-switcher-background-color: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		--tab-switcher-text-color: var(--sl-color-gray-2);
+		--tab-switcher-text-color--active: var(--sl-color-black);
+		--tab-switcher-icon-color: var(--sl-color-gray-3);
+		--tab-item-background-color--hover: var(--sl-color-white);
+		--tab-item-background-color--active: var(--sl-color-white);
+	}
+
+	.tabbed-sidebar.tab-list {
+		box-sizing: border-box;
+		width: 100%;
+		border: var(--tab-switcher-border-width) solid var(--tab-switcher-border-color);
+		border-radius: var(--tab-switcher-border-radius);
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		padding: var(--tab-switcher-padding);
+		margin: 0 0 1.25rem;
+		background-color: var(--tab-switcher-background-color);
+	}
+
+	.tabbed-sidebar .tab-item a {
+		box-sizing: border-box;
+		width: 100%;
+		border: var(--tab-switcher-border-width) solid transparent;
+		border-radius: var(--tab-item-border-radius);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0.55rem;
+		background-clip: padding-box;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: none;
+		color: var(--tab-switcher-text-color);
+	}
+
+	.tabbed-sidebar .tab-item a:hover {
+		color: var(--tab-switcher-text-color--active);
+		background-color: var(--tab-item-background-color--hover);
+	}
+
+	.tabbed-sidebar .tab-item a[aria-selected='true'] {
+		border-color: var(--tab-switcher-border-color);
+		color: var(--tab-switcher-text-color--active);
+		background-color: var(--tab-item-background-color--active);
+	}
+
+	.tabbed-sidebar .tab-item a .icon {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 1rem;
+		margin-inline: 0.15rem;
+		color: var(--tab-switcher-icon-color);
+	}
+
+	.tabbed-sidebar .tab-item a:hover .icon {
+		color: inherit;
+	}
+
+	.tabbed-sidebar .tab-item a[aria-selected='true'] .icon {
+		color: var(--tab-switcher-icon-color--active);
+	}
+</style>

@@ -1,0 +1,71 @@
+---
+title: Pre-installation setup
+description: What to have ready before a sample of your patient data can show on the national dashboard.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+**Goal:** a sample of your patient data shows on the national dashboard.
+
+Follow Steps 1 to 5 in order. Each step tells you what to ask the AI, what you do yourself, and how to know it worked. Don't go to the next step until the green box is true.
+
+<Aside type="tip" title="Stuck?">
+	Join a Zoom support room, or ask in the WhatsApp group. Not set up yet? Do the before-the-day checklist first.
+</Aside>
+
+## Keep this open
+
+| What | Where | Login |
+| --- | --- | --- |
+| Dashboard | [http://localhost:3000](http://localhost:3000) | admin / Admin@Heart360 |
+| Upload page | [http://localhost:8090](http://localhost:8090) | webuser / userpass456 |
+| Data refresh dashboard | [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh) | Same as dashboard |
+| Toolkit code and README | [github.com/simpledotorg/h360tk_demo](https://github.com/simpledotorg/h360tk_demo) | None |
+
+<Aside type="note">
+	"localhost" means your own laptop. These pages open only after Step 1. If a login doesn't work, ask in the WhatsApp group.
+</Aside>
+
+## Three rules
+
+<Aside type="caution">
+	1. Never give real patient data to any AI tool. Table names, column names and made-up rows are fine.
+	2. Check the AI's work. It can be wrong and still sound sure.
+	3. Start with 50 patients. Never your full database on the first try.
+</Aside>
+
+## Before you start: pick your AI tool
+
+| Tool | What to know |
+| --- | --- |
+| **Claude Code** (paid Claude plan; Pro is enough) | Works best. It reads the toolkit's files and runs commands for you, so the prompts are short. Use the prompts marked **Claude Code**. |
+| **Free Claude or ChatGPT** | Works too, but you copy more in and run each command yourself in a terminal (PowerShell on Windows, Terminal on Mac). Use the prompts marked **Free account**. |
+
+## Make Claude Pro last
+
+It gives you a set amount of use every 5 hours. If you reach it, Claude tells you when you can go on.
+
+- Start a new session (a fresh conversation with Claude) for each step. Type `/clear` when a step is done.
+- Use Sonnet for Steps 1 and 6. Type `/model` to switch. Use Opus only if your query in Step 3 gets hard.
+- Paste only the last 20 lines of an error, never a whole log.
+- Type `/usage` to see how much you've used.
+
+## Set up Claude Code
+
+Skip this if you use a free account.
+
+Follow the [official setup guide](https://code.claude.com/docs/en/quickstart) and sign in. Then open a terminal (the window where you type commands: PowerShell on Windows, Terminal on Mac) and type these lines, pressing Enter after each:
+
+```sh
+mkdir hearts360
+cd hearts360
+claude
+```
+
+## Paste this at the start of every new session
+
+```text wrap
+I'm connecting our EHR to the HEARTS360 toolkit. The toolkit is in the h360tk_demo folder (downloaded from https://github.com/simpledotorg/h360tk_demo in Step 1). The columns it needs are in h360tk_demo/test_data/README.md. Only read the files I name. Never open files with real patient data. Explain everything in plain words and keep answers short. Before you run any command, tell me what it does.
+```
+
+When Claude asks to run a command, read what it says the command does. Choose **Yes** only if you understand it. If you don't, choose **No** and ask it to explain.

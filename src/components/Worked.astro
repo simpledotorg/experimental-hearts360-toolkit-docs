@@ -1,0 +1,17 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+interface Props {
+	title?: string;
+}
+
+const { title = 'It worked if' } = Astro.props;
+---
+
+<aside aria-label={title} class="starlight-aside starlight-aside--success">
+	<p class="starlight-aside__title" aria-hidden="true">
+		<Icon name="approve-check-circle" class="starlight-aside__icon" />
+		{title}
+	</p>
+	<div class="starlight-aside__content"><slot /></div>
+</aside>
