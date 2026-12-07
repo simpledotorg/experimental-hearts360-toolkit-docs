@@ -43,7 +43,7 @@ A page refers to media by id. If the file is not there yet, the page still build
 - a screenshot as `src/assets/media/<id>.png` (`.jpg` and `.webp` also work)
 - a video as `public/media/<id>.mp4`, H.264, with no sound
 
-The home page hero image is set in the frontmatter of `src/content/docs/index.mdx`. Add it back there once `cascades-overview.png` exists (see the comment in that file).
+The home page hero picture is `src/assets/hero.png`, a laptop and phone mockup of the Hypertension dashboard on a transparent background. To change it, replace that file. The layout is in `src/components/overrides/Hero.astro` and the "Home page" part of `src/styles/custom.css`. If the file is missing, the hero shows the text alone.
 
 ## Search keywords
 

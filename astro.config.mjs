@@ -77,6 +77,7 @@ export default defineConfig({
 			customCss: ['./src/styles/custom.css'],
 			components: {
 				Banner: './src/components/overrides/Banner.astro',
+				Hero: './src/components/overrides/Hero.astro',
 				MarkdownContent: './src/components/overrides/MarkdownContent.astro',
 			},
 			head: [
