@@ -12,7 +12,7 @@ hero:
     - text: Install the Toolkit
       link: install/leaf-node/
       icon: right-arrow
-    - text: Send data to a national dashboard
+    - text: Send aggregate data directly
       link: send-data/
       variant: minimal
 keywords:
@@ -48,11 +48,11 @@ These guides are for developers and technical admins: EHR vendors and ministry I
 
 <CardGrid>
   <LinkCard title="Check what you need before you install" description="Server size, ports, the patient file and the people you need." href="overview/" />
-  <LinkCard title="Install a leaf node" description="Run the Toolkit with Docker for one EHR. It reads a patient file and calculates the indicators." href="install/leaf-node/" />
+  <LinkCard title="Install a leaf node" description="Run the Toolkit with Docker for one EHR or programme. It reads a patient file, calculates the indicators and sends them to the central node for you." href="install/leaf-node/" />
   <LinkCard title="Set up a central node" description="Run the server behind a national or state dashboard. It imports summary files from many sources." href="install/central-node/" />
   <LinkCard title="Connect a data source" description="Add a source to a central node, start an import and check that it arrived." href="admin/data-sources/" />
   <LinkCard title="Map org units" description="Put each district and facility under the right parent with rules in mapping.yaml." href="admin/org-unit-mapping/" />
-  <LinkCard title="Build and send a data file" description="Your EHR or ministry system has monthly counts. Choose a file format, build the zip and send it over SFTP." href="send-data/" />
+  <LinkCard title="Send aggregate data directly" description="Your EHR or ministry system already calculates the monthly counts. Build the zip and send it over SFTP, without installing the Toolkit." href="send-data/" />
   <LinkCard title="Fix a failed import" description="A source shows Failed, or your numbers do not appear. Start from what you see on the screen." href="fix/" />
   <LinkCard title="Upgrade to 0.8.0" description="What changed in 0.8.0, and the upgrade guide for your version." href="releases/" />
 </CardGrid>
@@ -66,6 +66,8 @@ The Toolkit can be installed in two ways, and the guides use these two names on 
 | **What it is** | A Toolkit installed for one EHR or one health programme. | The server behind a national or state dashboard. |
 | **What it does** | It reads the patient list, calculates the indicators and shows them on its own dashboard. | It combines monthly summary numbers from many sources. |
 | **What it holds** | Patient records, including the list of overdue patients. | Summary numbers only. It holds no patient names. |
-| **Who sends it data** | The EHR, as a patient list file. | Leaf nodes, EHRs that send monthly counts, and ministry files with screening and population numbers. |
+| **Who sends it data** | The EHR, as a patient list file. | Leaf nodes, and systems that send aggregate data directly: EHRs that send monthly counts, and ministry files with screening and population numbers. |
+
+A third kind of reader installs nothing. If your EHR or ministry system already calculates the numbers, you can send them to a central node as aggregate data files. See [Send aggregate data directly](send-data/).
 
 See the data flow diagram in [Requirements overview](overview/#how-hearts360-toolkit-works). Terms are in the [Glossary](glossary/).

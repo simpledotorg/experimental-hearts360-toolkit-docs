@@ -134,7 +134,7 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Send data to a national dashboard',
+					label: 'Send aggregate data directly',
 					items: [
 						{ label: 'Start here: choose a format', slug: 'send-data' },
 						{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },

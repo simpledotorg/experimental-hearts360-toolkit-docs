@@ -42,11 +42,11 @@ This page is for developers and technical admins who meet a word in these docs a
 
 | Term | Meaning | Read more |
 | --- | --- | --- |
-| Aggregate data (also summary numbers) | Counts and totals for each place and month, with no patient records. | [Data and patient privacy](../data-and-privacy/) |
+| Aggregate data (also summary numbers) | Counts and totals for each place and month, with no patient records. A leaf node sends aggregate data for you. A system that already calculates the numbers can send aggregate data directly, without installing the Toolkit. | [Data and patient privacy](../data-and-privacy/) |
 | BP controlled | Blood pressure below 140/90 at the patient's latest visit. The key `patients_category.nb_patients_controlled` counts only a visit in the past 3 months. | [Indicator keys and definitions](../send-data/indicators/#hypertension-indicators-8) |
 | Cascade | A row of bars in which each percent is a share of the first bar. A central node has a Screening cascade and a Treatment cascade. | [Data for the cascade graphs](../dashboards/cascades/) |
 | Central node (also national dashboard) | The server that combines summary numbers from many sources into one dashboard. It holds no patient records. | [Set up a central node](../install/central-node/) |
-| Data source (also source) | One sender of zip files to a central node, such as a leaf node, an EHR or a ministry system. Each source has its own source key. | [Add and manage data sources](../admin/data-sources/#add-a-new-source) |
+| Data source (also source) | One sender of zip files to a central node. A source is either a leaf node, or an EHR or ministry system that sends aggregate data directly. Each source has its own source key. | [Add and manage data sources](../admin/data-sources/#add-a-new-source) |
 | Data source monitoring | The admin page on a central node that shows each source as Received or Failed, with the time of its last file. | [The Data source monitoring page](../admin/data-sources/#the-data-source-monitoring-page) |
 | EHR | Electronic health record: the system clinics use to record patients and visits. | [What you need](../overview/) |
 | Eligible adults | The adults who should be screened for hypertension. The ministry sends this number in the population file as `population.eligible_18plus`. | [File format (v3)](../send-data/format-v3/) |
@@ -62,4 +62,4 @@ This page is for developers and technical admins who meet a word in these docs a
 | Population file and screening file | Files from the ministry. The population file holds eligible adults and the share with hypertension. The screening file holds the number screened, the number with raised blood pressure and the number given starter medicine. | [File format (v3)](../send-data/format-v3/) |
 | Refresh (dashboard data) | On a leaf node, rebuilding the totals the graphs read, so that a new upload shows. It runs every hour, and an admin can start it at once. | [Refresh dashboard data](../install/refresh-data/) |
 | Source key (`source_key`) | The name that identifies one data source. It is written in `source_key` in the zip's `metadata.json`, and the zip must be named `<source_key>.zip`. A leaf node sets it as `SOURCE_KEY` in `.env`. The key also names the source's rules in `mapping.yaml` and its row on Data source monitoring. All sources share one SFTP login and one upload folder. | [Add and manage data sources](../admin/data-sources/#add-a-new-source) |
-| Summary file (also summary zip, format v2 or v3) | The zip of aggregate data that a source sends to a central node. | [Send data to a national dashboard](../send-data/) |
+| Summary file (also summary zip, format v2 or v3) | The zip of aggregate data that a source sends to a central node. | [Send aggregate data directly](../send-data/) |
