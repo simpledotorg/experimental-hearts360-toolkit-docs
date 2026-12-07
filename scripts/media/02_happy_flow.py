@@ -13,12 +13,18 @@ def api(method, path, body=None, user=USER, pw=PW):
     except Exception as e:
         return {"error": str(e)}
 
-def main():
+def main(parts=('shots','viewer','video')):
     # data for the pictures: happy-flow files, with the two numbers the Treatment cascade reads added to the leaf files
-    clear_upload(); put_happy(); a, b_ = make_full_leaf(); put(a, b_)
+    clear_upload(); put_happy()
+    fixed = WEB / "fixed-leaf-zips"          # leaf zips from a fixed exporter, when available
+    if (fixed / "leaf_node_1.zip").exists():
+        put(fixed / "leaf_node_1.zip", fixed / "leaf_node_2.zip")
+    else:
+        a, b_ = make_full_leaf(); put(a, b_)
     with sync_playwright() as p:
+        if 'shots' not in parts: return rest(p, parts)
         b, ctx = browser(p); page = ctx.new_page(); login(page)
-        force_import(page)
+        print('logged in', flush=True); print('imported', force_import(page), flush=True)
         # --- cascades (All locations)
         open_dash(page); page.mouse.move(700, 8)
         ob = overview_box(page); ob["width"] += 6
@@ -41,9 +47,9 @@ def main():
         # numbered labels 1..6 on: Latest data received?, Last received, Error, Data available?, Data flow, Org unit mapping
         for n, label in enumerate(["Latest data received?", "Last received", "Error", "Data available?", "Data flow", "Org unit mapping"], 1):
             bx = ths.filter(has_text=label).first.bounding_box()
-            mark(page, {"x": bx["x"] + bx["width"] / 2 - 11, "y": bx["y"] - 14}, str(n))
+            mark(page, {"x": bx["x"] + min(bx["width"] / 2, 70) - 11, "y": bx["y"] - 14}, str(n))
         top = page.get_by_role("button", name="Force import").bounding_box()
-        clip_shot(page, "monitoring-overview", {"x": 12, "y": top["y"] - 6, "width": 1416, "height": table["y"] + table["height"] - top["y"] + 16}, pad=0)
+        clip_shot(page, "monitoring-overview", {"x": 12, "y": top["y"] - 6, "width": 1416, "height": table["y"] + table["height"] - top["y"] + 24}, pad=0)
         unmark(page)
         r = row(page, "leaf_node_1").bounding_box()
         clip_shot(page, "faq-received-row", {"x": table["x"], "y": ths.first.bounding_box()["y"], "width": table["width"], "height": r["y"] + r["height"] - ths.first.bounding_box()["y"]}, pad=4)
@@ -52,7 +58,7 @@ def main():
         pb = page.get_by_role("button", name="Purge everything").bounding_box()
         mark(page, {"x": fb["x"] - 6, "y": fb["y"] - 6, "width": fb["width"] + 12, "height": fb["height"] + 12}, "", "outline")
         hdr = page.locator("h1,h2").first.bounding_box() if page.locator("h1,h2").count() else None
-        y0 = max((hdr["y"] if hdr else fb["y"] - 80) - 10, 0)
+        y0 = 0
         clip_shot(page, "force-import-button", {"x": 12, "y": y0, "width": 1416, "height": fb["y"] + fb["height"] - y0 + 20})
         unmark(page)
         # pause switch: pause leaf_node_2, show the row, turn it back on
@@ -73,19 +79,27 @@ def main():
         r1 = row(page, "leaf_node_1").bounding_box()
         clip_shot(page, "purge-source", {"x": 12, "y": top2["y"] - 6, "width": 1416, "height": r1["y"] + r1["height"] - top2["y"] + 16})
         row(page, "leaf_node_1").locator("input[type=checkbox]").uncheck()
+        b.close(); return rest(p, parts)
+
+def rest(p, parts):
+    if 'viewer' in parts:
         # --- viewer: Access Denied
         api("POST", "/api/admin/users", {"name": "Viewer Demo", "login": "viewer_demo", "password": "viewer-demo-123", "email": "viewer_demo@example.org"})
         uid = api("GET", "/api/users/lookup?loginOrEmail=viewer_demo").get("id")
         api("PATCH", f"/api/orgs/1/users/{uid}", {"role": "Viewer"})
-        b.close()
         b2, c2 = browser(p); pg = c2.new_page()
         pg.goto(BASE + "/login"); pg.fill('input[name="user"]', "viewer_demo"); pg.fill('input[name="password"]', "viewer-demo-123"); pg.keyboard.press("Enter")
         pg.wait_for_timeout(4000)
         if pg.get_by_text("Skip", exact=True).count(): pg.get_by_text("Skip", exact=True).click()
-        pg.goto(MON); pg.wait_for_timeout(5000); pg.mouse.move(700, 4)
-        pg.screenshot(path=out("faq-access-denied"))
+        try:
+            pg.goto(MON)
+        except Exception as e:
+            print('viewer goto:', str(e)[:80])
+        pg.wait_for_timeout(5000); pg.mouse.move(700, 4); print('viewer url', pg.url)
+        pg.screenshot(path=out("faq-access-denied"), clip={"x": 0, "y": 0, "width": 1440, "height": 190})
         b2.close()
         api("DELETE", f"/api/admin/users/{uid}")
+    if 'video' in parts:
         # --- drill-down video
         def drill(pg):
             open_dash(pg, "&kiosk", 6000); caption(pg, "All locations", 3500)
@@ -97,4 +111,4 @@ def main():
         record(p, "cascades-drill-down", drill)
 
 if __name__ == "__main__":
-    main()
+    main(tuple(sys.argv[1:]) or ('shots', 'viewer', 'video'))

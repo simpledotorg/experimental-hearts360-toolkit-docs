@@ -167,12 +167,6 @@
     "caption": "Add three files, restart, refresh.",
     "alt": "Screen recording: three files are added to the branding folder, the dashboard is restarted, and the login page shows the new logo and title."
   },
-  "faq-zero-vs-blank": {
-    "kind": "screenshot",
-    "ext": "png",
-    "caption": "A month with no row (left) and a month with 0 (right).",
-    "alt": "A registration line with a gap in one month, next to the same line with a zero."
-  },
   "faq-ref-month-error": {
     "kind": "screenshot",
     "ext": "png",

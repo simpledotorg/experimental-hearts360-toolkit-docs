@@ -1,16 +1,17 @@
 """Shared helpers for the docs media capture scripts (HEARTS360 0.8.0 test central node)."""
-import os, subprocess, time, shutil, pathlib
+import os, re, subprocess, time, shutil, pathlib
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("H360_NODE_URL", "http://localhost:3321")
 HERE = pathlib.Path(__file__).resolve().parent
-# The folder of the local test central node (holds "SFTP folder" and mapping.yaml).
+# The folder of the local test central node (holds "SFTP folder", mapping.yaml and reset-test-node.sh).
 NODE = pathlib.Path(os.environ.get("H360_TEST_NODE", HERE / "test-node"))
 UPLOAD = NODE / "SFTP folder"
 MAPPING = NODE / "mapping.yaml"
 BRANDING = NODE / "branding"           # created by the branding script
 # The 0.8.0 happy-flow kit (Step 1, Step 2 and Step 3 folders with the sample zips).
 HAPPY = pathlib.Path(os.environ.get("H360_HAPPY_FLOW", HERE / "happy-flow"))
+WEB = HERE.parent
 # Where the captured files go. Copy .png files to src/assets/media/ and .mp4 files to public/media/.
 MEDIA = pathlib.Path(os.environ.get("H360_MEDIA_OUT", HERE / "out"))
 TMP = HERE / "_tmp"
@@ -76,9 +77,9 @@ def login(page):
         skip.first.click()
 
 
-def mp4(webm, out, max_s=40):
+def mp4(webm, out, max_s=40, speed=1.0):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-an", "-t", str(max_s), "-c:v", "libx264",
-                    "-pix_fmt", "yuv420p", "-crf", "30", "-preset", "slow", "-movflags", "+faststart", "-vf", "fps=20", str(out)], check=True)
+                    "-pix_fmt", "yuv420p", "-crf", "30", "-preset", "slow", "-movflags", "+faststart", "-vf", f"setpts=PTS/{speed},fps=20", str(out)], check=True)
 
 
 MON = BASE + "/d/heart360-central-node-monitoring?orgId=1"
@@ -112,7 +113,6 @@ def force_import(page, quiet=8, timeout=120, nochange=25):
 
 
 def out(name, ext="png"):
-    MEDIA.mkdir(parents=True, exist_ok=True)
     return str(MEDIA / f"{name}.{ext}")
 
 
@@ -160,8 +160,8 @@ def pick_location(page, name, wait=6000):
 
 def collapse_location(page):
     t = page.locator('[data-testid="data-testid dashboard-row-toggle-for-Change location"]')
-    if page.get_by_placeholder("Search").first.is_visible():
-        t.click(); page.wait_for_timeout(1000)
+    if t.get_attribute("aria-expanded") != "false":
+        t.click(); page.wait_for_timeout(1200)
 
 
 def make_full_leaf():
@@ -214,31 +214,30 @@ def row(page, source):
     return page.locator("table.h3ds-table tbody tr").filter(has=page.locator("td.h3ds-key", has_text=source)).first
 
 
-def auth_state():
+def auth_state(p):
     """Log in once and save the session so recordings start signed in."""
     path = TMP / "state.json"
-    with sync_playwright() as p:
-        b, ctx = browser(p, scale=1)
-        pg = ctx.new_page(); login(pg); ctx.storage_state(path=str(path)); b.close()
+    b, ctx = browser(p, scale=1)
+    pg = ctx.new_page(); login(pg); ctx.storage_state(path=str(path)); b.close()
     return str(path)
 
 
-def record(p, name, fn, size=(1280, 720), max_s=40):
+def record(p, name, fn, size=(1280, 720), max_s=40, speed=1.0, signed_in=True):
     """Run fn(page) in a signed-in context that records video; convert to MEDIA/<name>.mp4."""
     vdir = TMP / f"vid-{name}"
     if vdir.exists():
         shutil.rmtree(vdir)
     vdir.mkdir(parents=True)
-    state = auth_state()
+    state = auth_state(p) if signed_in else None
     b = p.chromium.launch(channel="chrome")
-    ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, storage_state=state,
+    ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, **({"storage_state": state} if state else {}),
                         record_video_dir=str(vdir), record_video_size={"width": size[0], "height": size[1]})
     page = ctx.new_page()
     fn(page)
     page.wait_for_timeout(500)
     ctx.close(); b.close()
     webm = sorted(vdir.glob("*.webm"))[-1]
-    mp4(webm, out(name, "mp4"), max_s)
+    mp4(webm, out(name, "mp4"), max_s, speed)
     return out(name, "mp4")
 
 
@@ -249,3 +248,138 @@ def caption(page, text, ms=0):
       d.textContent=t}""", text)
     if ms:
         page.wait_for_timeout(ms)
+
+
+def reset_node(mapping_file=None):
+    """Recreate the four test-node containers empty (the node's own reset script), optionally with another mapping.yaml."""
+    if mapping_file:
+        shutil.copy(mapping_file, MAPPING)
+    subprocess.run([str(NODE / "reset-test-node.sh")], check=True, capture_output=True)
+    for _ in range(30):
+        if sql("select 1") == "1":
+            break
+        time.sleep(2)
+
+
+def load_batch(folder, import_page=None):
+    """Copy every zip (and mapping.yaml) of a kit folder into the node."""
+    clear_upload()
+    for f in pathlib.Path(folder).glob("*.zip"):
+        shutil.copy(f, UPLOAD / f.name)
+    m = pathlib.Path(folder) / "mapping.yaml"
+    if m.exists():
+        shutil.copy(m, MAPPING)
+
+
+def monitoring_rows():
+    return sql("select source_key, data_status, coalesce(is_paused::text,''), coalesce(review_note,'') from heart360tk_reporting.import_source_control order by 1")
+
+
+def last_runs(n=12):
+    return sql(f"select source_key, status, left(coalesce(error_message,''),400) from heart360tk_reporting.import_run_log where log_type='leaf_node' order by id desc limit {n}")
+
+
+def tree_search(page, text):
+    open_location(page)
+    box = page.get_by_placeholder("Search").first
+    box.fill(text); page.wait_for_timeout(1500)
+
+
+def tree_box(page, width=520):
+    tree = page.locator('[data-testid="data-testid dashboard-row-wrapper-for-Change location"]').bounding_box()
+    tog = page.locator('[data-testid="data-testid dashboard-row-toggle-for-Change location"]').bounding_box()
+    b = union(tog, tree); b["width"] = width
+    return b
+
+
+def mon_page(page, filt=None):
+    page.goto(MON + "&kiosk"); page.wait_for_selector("table.h3ds-table"); page.wait_for_timeout(2500)
+    if filt:
+        page.locator("button", has_text=re.compile(rf"^{filt}")).first.click()
+        page.wait_for_timeout(1000)
+    page.mouse.move(700, 4)
+
+
+def table_clip(page, name, sources=None, header=True, outline_col=None, pad=4):
+    """Clip the monitoring table header + the given source rows (or the whole table)."""
+    ths = page.locator("table.h3ds-table th")
+    if sources:   # hide every other row so the clip is the header plus the wanted rows
+        page.evaluate("""(keep)=>{document.querySelectorAll('table.h3ds-table tbody tr').forEach(r=>{const k=r.querySelector('td.h3ds-key');
+          if(!k||!keep.some(s=>k.textContent.trim()===s)) r.style.display='none'})}""", sources)
+        page.wait_for_timeout(300)
+    h = ths.first.bounding_box()
+    if sources:
+        rows = [row(page, s).bounding_box() for s in sources]
+        y1 = max(r["y"] + r["height"] for r in rows)
+    else:
+        t = page.locator("div.h3ds-table-wrap").first.bounding_box(); y1 = t["y"] + t["height"]
+    tb = page.locator("div.h3ds-table-wrap").first.bounding_box()
+    if outline_col:
+        c = ths.filter(has_text=outline_col).first.bounding_box()
+        mark(page, {"x": c["x"] + 2, "y": h["y"] + 2, "width": c["width"] - 4, "height": y1 - h["y"] - 4}, "", "outline")
+    clip_shot(page, name, {"x": tb["x"], "y": h["y"], "width": tb["width"], "height": y1 - h["y"]}, pad=pad)
+    unmark(page)
+
+
+def tree_clip_box(page, width=520):
+    """From the 'Change location' heading down to the dashboard tabs."""
+    tog = page.locator('[data-testid="data-testid dashboard-row-toggle-for-Change location"]').bounding_box()
+    tab = page.get_by_role("tab", name="Hypertension").bounding_box()
+    return {"x": tog["x"], "y": tog["y"], "width": width, "height": tab["y"] - tog["y"] - 4}
+
+
+def treatment_mid(page):
+    h3 = page.locator("h3", has_text="Treatment cascade").first.bounding_box()
+    return h3["x"] - 30
+
+
+def edit_zip(src, dst, fn):
+    """Copy a zip, passing each member through fn(name, bytes) -> bytes (or None to drop it)."""
+    import zipfile
+    zin = zipfile.ZipFile(src)
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        for n in zin.namelist():
+            data = fn(n, zin.read(n))
+            if data is not None:
+                z.writestr(n, data)
+
+
+def metric_count(like="screening.%"):
+    return sql(f"select count(*) from heart360tk_reporting.indicator_metrics where indicator_key like '{like}'")
+
+
+def wait_row(page, source, text, tries=30, pause=4000, filt=None):
+    """Reload the monitoring page until the source's row shows `text`."""
+    for _ in range(tries):
+        page.reload(); page.wait_for_selector("table.h3ds-table"); page.wait_for_timeout(2500)
+        r = row(page, source)
+        if r.count() and text in r.inner_text():
+            return True
+        page.wait_for_timeout(pause)
+    return False
+
+
+def yaml_mock(page, old_tail, added):
+    """Show a plain 'editor' view of mapping.yaml with the added lines highlighted (used in the walkthrough video)."""
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;")
+    html = ("<body style='margin:0;background:#0f172a;color:#e2e8f0;font:15px/1.5 ui-monospace,Menlo,monospace;padding:70px 40px'>"
+            "<div style='color:#94a3b8;margin-bottom:12px'>mapping.yaml</div><pre style='margin:0'>"
+            + esc(old_tail) + "<span style='background:#14532d;color:#bbf7d0;display:block'>" + esc(added) + "</span></pre></body>")
+    page.set_content(html)
+
+
+def side_by_side(left, right, outname, ll, rl, gap=24, h=None):
+    """Join two PNGs (paths) side by side with a text label above each."""
+    from PIL import Image, ImageDraw, ImageFont
+    a, b = Image.open(left).convert("RGB"), Image.open(right).convert("RGB")
+    try:
+        font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 40)
+    except Exception:
+        font = ImageFont.load_default()
+    top = 70
+    W = a.width + b.width + gap * 3
+    H = max(a.height, b.height) + top + gap
+    c = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(c)
+    c.paste(a, (gap, top)); c.paste(b, (a.width + 2 * gap, top))
+    d.text((gap, 14), ll, fill=(16, 24, 40), font=font); d.text((a.width + 2 * gap, 14), rl, fill=(16, 24, 40), font=font)
+    c.save(out(outname))

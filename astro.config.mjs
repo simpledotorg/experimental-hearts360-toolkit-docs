@@ -13,6 +13,15 @@ import starlightLinksValidator from 'starlight-links-validator';
 const site = process.env.SITE;
 const base = process.env.BASE ?? '/';
 
+// Social share preview (WhatsApp, Slack, LinkedIn). The image URL is built from
+// SITE and BASE, so it is right on the github.io preview and under /toolkit.
+// Without SITE (a local build) the path stays relative to the site root.
+const baseWithSlash = base.endsWith('/') ? base : `${base}/`;
+const ogImage = `${site ? site.replace(/\/$/, '') : ''}${baseWithSlash}og-image.png`;
+const ogTitle = 'HEARTS360 Toolkit documentation';
+const ogDescription =
+	'Install, upgrade and send data to the HEARTS360 Toolkit, the open hypertension and diabetes dashboard.';
+
 // Search analytics. Off while siteId is empty. See "Search analytics" in README.md.
 // provider: 'plausible' or 'goatcounter'.
 // siteId: the Plausible domain (for example 'hearts360.org') or the GoatCounter
@@ -73,6 +82,16 @@ export default defineConfig({
 			head: [
 				// This is a preview. Keep it out of search engines until it is published.
 				{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } },
+				{ tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+				{ tag: 'meta', attrs: { property: 'og:title', content: ogTitle } },
+				{ tag: 'meta', attrs: { property: 'og:description', content: ogDescription } },
+				{ tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+				{ tag: 'meta', attrs: { name: 'twitter:title', content: ogTitle } },
+				{ tag: 'meta', attrs: { name: 'twitter:description', content: ogDescription } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
 				...(analyticsHead() ?? []),
 			],
 			plugins: [
