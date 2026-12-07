@@ -1,0 +1,213 @@
+---
+title: "Migrate from v0.3.9 to v0.4.0"
+description: "Upgrade a HEARTS360 Toolkit leaf node from 0.3.9 to 0.4.0."
+sidebar:
+  label: "Upgrade to 0.4.0"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "0.3.9 to 0.4.0"
+  - "0.4.0"
+  - "diagnosis_1"
+  - "diagnosis_2"
+  - "refresh dashboard"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, 0.3.9 to 0.4.0, 0.4.0, diagnosis_1, diagnosis_2, refresh dashboard"
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+:::note
+This guide is for an older version. For the current release, see [Upgrade to 0.8.0](../../0-8-0/upgrade/).
+:::
+
+:::note
+### Migration Guide
+
+This document provides a clear, step-by-step process for migrating the Heart360 Toolkit from **v0.3.9 to v0.4.0**.
+:::
+
+---
+
+## Overview
+
+This migration covers the following four parts:
+
+| Part | Description |
+|---|---|
+| **Part 1 — Update the Repository** | Apply version-related source changes and push code updates. |
+| **Part 2 — Update the Server** | Restart the deployment with the latest images and reset the schema (required for this version). |
+| **Part 3 — Re-upload Data** | Reprocess data as this update includes ingestion and schema changes. |
+| **Part 4 — Refresh the Dashboards** | Trigger the materialized view refresh so dashboards reflect the latest data. |
+
+:::caution
+⚠️ **v0.4.0 includes schema changes.** All steps in this guide are mandatory and must not be skipped.
+:::
+
+---
+
+## Part 1 — Update the Repository
+
+### Step 1: Update the .env file in [h360tk\_demo](https://github.com/simpledotorg/h360tk_demo) <Badge text="REQUIRED" variant="success" />
+
+Update the `.env` file to reflect the new version.
+
+**Before (v0.3.9):**
+
+```bash
+HEART360TK_VERSION=0.3.9
+```
+
+**After (v0.4.0):**
+
+```bash
+HEART360TK_VERSION=0.4.0
+```
+
+### Step 2: Update the ingestion file <Badge text="REQUIRED" variant="success" />
+
+This release introduces **2 new columns** in the ingestion file:
+
+- `diagnosis_1`
+- `diagnosis_2`
+
+**What you need to do:**
+
+**a) Update your data sheet** Add the following 2 new column headers to your [ingestion sheet](https://github.com/simpledotorg/h360tk_demo/blob/main/ingest_file_h360tk.py):
+
+- `diagnosis_1`
+- `diagnosis_2`
+
+> **Note:** We recommend using CSV files for data import, as they provide faster ingestion. Excel (.xlsx) files are also supported but may take longer to process.
+
+**b) Update the ingestion file** Update the [ingestion file](https://github.com/simpledotorg/h360tk_demo/blob/main/ingest_file_h360tk.py) to include the new columns and their mapping logic.
+
+> ⚠️ **If this step is skipped**, the ingestion service will not process `diagnosis_1` and `diagnosis_2` data correctly and the dashboard may show incomplete or missing values.
+
+### Step 3: Push the code <Badge text="REQUIRED" variant="success" />
+
+After validating all changes, push the updated code to the appropriate branch.
+
+**Checklist before pushing:**
+
+- [ ] .env version updated from 0.3.9 to 0.4.0
+- [ ] Ingestion file updated
+- [ ] Code pushed to the correct branch
+
+---
+
+## Part 2 — Update the Server
+
+### Step 1: Stop the containers <Badge text="REQUIRED" variant="success" />
+
+```bash
+docker compose down -v
+```
+
+### Step 2: Remove the schema <Badge text="REQUIRED" variant="success" />
+
+:::caution
+⚠️ **v0.4.0 includes schema changes.** The schema must be removed and rebuilt.
+:::
+
+```bash
+sudo rm -rf .database
+```
+
+### Step 3: Pull the new images <Badge text="REQUIRED" variant="success" />
+
+```bash
+docker compose pull
+```
+
+### Step 4: Start the containers <Badge text="REQUIRED" variant="success" />
+
+```bash
+docker compose up -d
+```
+
+:::note
+Verify all containers return to a healthy running state before proceeding.
+:::
+
+---
+
+## Part 3 — Re-upload Data <Badge text="REQUIRED" variant="success" />
+
+This version includes schema and ingestion changes. All data must be re-uploaded.
+
+:::caution
+⚠️ **Important:** The data import format has changed in v0.4.0. Two new columns (`diagnosis_1` and `diagnosis_2`) have been added to the ingestion sheet. **Do not re-upload your old data file** — it is in the old format and will result in missing or incorrect values on the dashboards.
+:::
+
+### 📋 Before Re-uploading
+
+- Export your data in the **new format** with `diagnosis_1` and `diagnosis_2` columns included
+- Verify the new columns are populated correctly before uploading
+
+### ⚙️ Re-upload Steps
+
+1. Access the ingestion service on **port 8080**
+2. Submit the updated data file in the new format
+3. Monitor the upload and processing status until completion
+
+---
+
+## Part 4 — Refresh the Dashboards <Badge text="ADMIN ONLY" variant="default" />
+
+1. Navigate to **Admin \> Admin · Dashboard Refresh**
+2. Click the **“Refresh Dashboard”** button
+3. Wait for completion and verify the **“ALL Good”** confirmation message
+
+> Below is the step-by-step procedure, with visual references, showing how to refresh the data.
+>
+> **Step -1**
+
+![Hypertension Program dashboard with an arrow pointing to Dashboards in the breadcrumb](../../../../assets/confluence/upgrade-0-4-0/refresh-step-1.png)
+
+> **Step -2**
+
+![Dashboards list with an arrow pointing to the Admin folder](../../../../assets/confluence/upgrade-0-4-0/refresh-step-2.png)
+
+> **Step -3**
+
+![Admin folder with an arrow pointing to Admin - Dashboard Refresh](../../../../assets/confluence/upgrade-0-4-0/refresh-step-3.png)
+
+> **Step -4**
+
+![Dashboard Refresh page with an arrow pointing to the Refresh Dashboard button](../../../../assets/confluence/upgrade-0-4-0/refresh-step-4.png)
+
+> **Step -5**
+
+![Overall status shows Queued while the refresh waits to start](../../../../assets/confluence/upgrade-0-4-0/refresh-step-5.png)
+
+> **Step -6**
+
+![Overall status shows All Good after the refresh](../../../../assets/confluence/upgrade-0-4-0/refresh-step-6.png)
+
+:::tip
+✅ Once you see the **“ALL Good”** confirmation, the migration is complete!
+:::
+
+---
+
+## 📌 Quick Reference
+
+| Step | Action | Guidance |
+|---|---|---|
+| 1 | Update .env | Change `HEART360TK_VERSION=0.3.9` → `HEART360TK_VERSION=0.4.0` |
+| 2 | Update ingestion file | Required - this version includes ingestion changes |
+| 3 | Push code | Push validated changes to the correct branch |
+| 4 | Stop containers | `docker compose down -v` |
+| 5 | Remove schema | `sudo rm -rf .database` — required for v0.4.0 |
+| 6 | Pull new images | `docker compose pull` |
+| 7 | Start containers | `docker compose up -d` |
+| 8 | Re-upload data | Required — schema and ingestion changes affect stored data |
+| 9 | Refresh dashboards | Trigger materialized view refresh, confirm **“ALL Good”** |

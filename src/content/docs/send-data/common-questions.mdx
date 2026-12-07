@@ -1,0 +1,162 @@
+---
+title: Common questions when sending data
+description: Answers to the questions EHR vendors and data officers ask most when they build and send a file to a HEARTS360 national dashboard.
+sidebar:
+  label: "Common questions about sending"
+keywords:
+  - "FAQ"
+  - "questions"
+  - "zero or blank"
+  - "missing value"
+  - "ref_month"
+  - "monthly"
+  - "daily"
+  - "facility ID"
+  - "13 digit"
+  - "duplicate name"
+  - "all months"
+  - "full history"
+  - "replace zip"
+  - "how long"
+  - "import schedule"
+  - "force import"
+  - "prevalence"
+  - "0.30"
+  - "which level"
+  - "stop sending"
+  - "Access Denied"
+  - "eligible population"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "FAQ, questions, zero or blank, missing value, ref_month, monthly, daily, facility ID, 13 digit, duplicate name, all months, full history, replace zip, how long, import schedule, force import, prevalence, 0.30, which level, stop sending, Access Denied, eligible population"
+---
+
+import Shot from '../../../components/Shot.astro';
+
+This page is for EHR vendors and data officers who build the file for a HEARTS360 national dashboard. The answers apply to the v2 and the v3 format unless one says otherwise.
+
+## Build the file
+
+### Which format should I use?
+
+**New senders use v3. If you already send v2 files, you can keep using v2.** Screening and population numbers need v3. See [Which format should my data follow?](../#which-format-should-my-data-follow)
+
+### Do I send 0 or leave the value blank?
+
+**Send `0` when the real count is zero.** A blank value means "no number was sent", and so does a key you leave out. The dashboard treats "no number" as missing data, so a graph can show a gap where you expected a zero.
+
+This matters most for the registration lines, which draw a month only when a row for that month exists. Send `patients_registered.nb_new_patients` and `dm_patients_under_care.nb_new_dm_patients` for every place and every month, even when the count is 0.
+
+<details>
+<summary>How v2 and v3 treat a blank value</summary>
+
+| Case | v2 | v3 |
+| --- | --- | --- |
+| `value` is `0` | Stored as 0. | Stored as 0. |
+| `value` is blank | The row is skipped, with no warning. | For a hypertension or diabetes key, the place and month are kept with no number. For a new key, such as `screening.screened`, the row is skipped. |
+| `org_unit_id` is blank | The row is skipped. | The row is skipped. |
+| Negative or decimal number for a hypertension or diabetes key | The zip is rejected. | The zip is rejected. New keys accept decimals. |
+
+</details>
+
+### Do I send daily or monthly numbers? What goes in ref_month?
+
+**Send one number for each month, and write `ref_month` as the first day of that month.** The central node holds no daily data, so add up your daily counts before you send. For January 2026, write `2026-01-01`.
+
+Any other form rejects the whole zip. `2026-01-15`, `2026-1-1`, `2026-01`, `01/01/2026` and `20260101` all fail. The error message lists the line numbers.
+
+<Shot id="faq-ref-month-error" />
+
+### What can a place ID look like?
+
+**A place ID is a whole number with at most 10 digits.** This applies to `id` and `parent_id` in `orgunit.csv` and to `org_unit_id` in the indicators file.
+
+- Text such as `PHC-4` and decimals such as `4.0` are rejected.
+- Leading zeros are dropped, so `0123` becomes `123`. Two IDs that differ only by leading zeros become the same ID.
+- The largest ID is 2,147,483,647. A 13-digit national facility code does not fit, and the zip fails. Send a shorter number as the `id`, for example a running number, and keep the long code in your own system. The `id` only links your three files to each other.
+
+### Can two places have the same name?
+
+**Not under the same parent.** The central node treats two places with the same name under the same parent as one place. If both carry numbers, the zip is refused with a message that starts `Mapping conflict`. Give each place its own name, for example by adding the village or the facility type.
+
+Names are compared exactly, so `PHC Riverside` and `PHC riverside` count as two different places.
+
+<Shot id="faq-duplicate-name" />
+
+### At which level do I send each number?
+
+**Send patient numbers at facility level only, and send each screening or population indicator at one level only.**
+
+- **Hypertension and diabetes keys:** count each patient once, at the facility where they are registered. Do not add rows for the district or the region. The dashboard adds up the higher levels itself, so a district row on top of its facilities doubles the district total.
+- **Screening and population keys:** choose one level, for example districts, and use it for every place and every month. The same indicator at two levels is refused. See [One level per indicator](../format-v3/#one-level-per-indicator).
+
+### Do I write prevalence as 30 or as 0.30?
+
+**Write prevalence as a percent, such as `30` or `34.1`.** The central node does not warn you about a fraction. With `0.30` in place of `30`, the estimated number of people with hypertension is 100 times too small, and the first bar of the Treatment cascade is wrong.
+
+<Shot id="faq-prevalence-fraction" />
+
+## Send and update
+
+### Do I send all months every time?
+
+**Yes. Put your full history in every zip, from the first month you report to the latest one.** Each zip replaces what your source sent before. A month that is missing from the new zip is gone from the dashboard. The registration totals add up the monthly new registrations from the first month you sent, so a missing early month also makes those lines too low.
+
+Replacing the file on the SFTP server is the correct way to send an update. A file that holds only the latest month removes all the earlier months.
+
+<Shot id="faq-last-month-only" />
+
+### How do I stop sending an indicator?
+
+**Removing an indicator from your v3 file does not remove its old values.** They stay on the dashboard. Ask the central node admin to purge your source and press Force import after you send the new file. See [To stop sending an indicator](../format-v3/#to-stop-sending-an-indicator).
+
+### What happens to my earlier numbers if my new zip fails?
+
+**A zip that fails a check is not imported, and your source shows Failed. Fix the file and send it again as soon as you can.** What happens to the numbers you sent before depends on the central node.
+
+- **On a central node where every source sends v1 or v2 files,** the dashboard data is cleared at every import and every zip that passes the checks is loaded again. Your earlier numbers are gone from the dashboard after that import, and they come back when your corrected zip is imported.
+- **On a central node that has at least one v3 source loaded,** your earlier numbers can stay on the dashboard until you send a corrected zip or the admin purges your source.
+
+Other senders are not affected by your failed zip. To find out why a zip failed, see [Fix a failed import](../../fix/).
+
+{/* TODO(verify): the second case was checked on build 8d54b8f. The first case (only v1 or v2 sources) was not re-run on that build. */}
+
+## After you send
+
+### How long until my data shows on the dashboard?
+
+**Allow up to one hour, plus the time the import takes.** The central node looks for new zips on a schedule that its admin sets. A new central node checks at 10 minutes past every hour. Small test files import in about a second.
+
+There is no second waiting step after the import. Reload the dashboard page to see the new numbers, because the page does not refresh by itself.
+
+If you sent a v3 zip that is the same as your last one, the central node skips it and the time under **Last received** does not change. This is normal. See [I sent a new file and nothing changed](../../fix/missing-numbers/#i-sent-a-new-file-and-nothing-changed).
+
+### How do I check that my file arrived?
+
+**Open Dashboards › Admin › Data source monitoring on the sandbox dashboard and find your `source_key`.** You should see **Received**. If you see **Failed**, the Error column says what to fix.
+
+<Shot id="faq-received-row" />
+
+### Can I start an import myself?
+
+**No, unless you are also an admin of the central node.** The **Force import** button is on Data source monitoring. Only a Grafana server admin, or a member of a team whose name ends in `_ALL`, can use it. Other users see Access Denied on that page.
+
+If you need your corrected zip imported right away, ask the central node admin to press Force import. It starts an import within a few seconds and covers every source.
+
+<Shot id="faq-access-denied" />
+
+### My check says the outcome counts are more than the eligible patients
+
+**The central node does not produce this message.** It checks the format of your file, such as names, whole numbers, dates and IDs. It does not compare your counts with each other or with a population. The message comes from another tool, for example your own validation.
+
+The rule the dashboard uses for these counts, and five things to check in your file, are in [Numbers are missing](../../fix/missing-numbers/#my-check-says-the-outcome-counts-are-more-than-the-eligible-patients).
+
+## Next step
+
+Build your file with the [summary data file format (v3)](../format-v3/). To start from a working example, download the [templates and sample zips](../format-v3/#templates-and-sample-files). If an import fails, start from [Fix a failed import](../../fix/).

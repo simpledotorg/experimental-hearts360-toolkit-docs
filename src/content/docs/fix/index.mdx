@@ -1,0 +1,102 @@
+---
+title: Fix a failed import
+description: Find out why a file sent to a HEARTS360 national dashboard failed, fix it and send it again.
+sidebar:
+  label: "Failed import: start here"
+keywords:
+  - "failed"
+  - "import failed"
+  - "error"
+  - "troubleshooting"
+  - "zip refused"
+  - "file rejected"
+  - "not imported"
+  - "Error column"
+  - "Data source monitoring"
+  - "importer log"
+  - "help"
+  - "support"
+  - "still stuck"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "failed, import failed, error, troubleshooting, zip refused, file rejected, not imported, Error column, Data source monitoring, importer log, help, support, still stuck"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+import Video from '../../../components/Video.astro';
+
+This page is for a sender whose file failed and for the admin of a central node who sees a source marked **Failed**. Most problems are in the file, and the sender can correct them in a few minutes.
+
+## The four steps
+
+<Steps>
+
+1. **Read the message.** On the central node, open **Dashboards › Admin › Data source monitoring** and find the row with your `source_key`. The **Error** column says why the latest import failed.
+
+   <Shot id="monitoring-failed-rows" />
+
+   If you cannot open this page, ask the central node admin to send you the text in the Error column.
+
+2. **Find the message on the list.** Copy the first few words of the message and paste them into the search box at the top of this site. You can also browse the lists:
+
+   - [Error messages about your file](file-errors/), for the sender.
+   - [Error messages for central node admins](admin-errors/), for `mapping.yaml`, the database and the importer.
+
+3. **Fix the file and send it again.** Upload the corrected zip under the same name, `<source_key>.zip`, so that it replaces the old one.
+
+4. **Check the result.** The central node imports new files on a schedule, usually once an hour. The admin can press **Force import** to start an import right away. Your row should now show **Received**.
+
+</Steps>
+
+:::note[What a failed file means]
+When a zip fails a check, nothing from that zip is imported. The message lists up to 10 problems, with up to 5 line numbers for each. Fix them all, then send the file again. Other sources are not affected.
+:::
+
+<Video id="refused-file-to-received" />
+
+## What do you see?
+
+| What you see | Go to |
+| --- | --- |
+| A source shows **Failed** | [Error messages about your file](file-errors/) |
+| A source shows **Received** with a warning about restricted indicators | [Warnings about restricted indicators](file-errors/#warnings-about-restricted-indicators) |
+| The source does not show at all, or its row never changes | [Nothing shows at all](missing-numbers/#nothing-shows-at-all) |
+| The source shows **Received**, but numbers are missing on the dashboard | [Received, but numbers are missing](missing-numbers/#received-but-numbers-are-missing) |
+| A graph or a row says **No data** | [What "No data" means](missing-numbers/#what-no-data-means) |
+| I sent a new file and nothing changed | [The file was skipped](missing-numbers/#i-sent-a-new-file-and-nothing-changed) |
+| Every source stopped importing after an edit to `mapping.yaml` | [Messages about mapping.yaml](admin-errors/#messages-about-mappingyaml) |
+| The export from a leaf node failed | [Leaf node export errors](leaf-export-errors/) |
+
+Some things look like a problem and are not, such as a file name in capitals or a zip that is uploaded twice. They are listed in [File variations the central node accepts](accepted-files/).
+
+## Where messages appear
+
+Messages show in two places. Look in the first one before you open the second.
+
+- **Data source monitoring, Error column.** This shows the message for the latest import of each source. A sender can see this page on the sandbox dashboard.
+- **The importer log.** Some messages never reach the monitoring page, for example a mistake in `mapping.yaml` or a wrong setting. The admin reads the log on the server:
+
+  ```sh
+  docker compose logs --tail 200 importer
+  ```
+
+## Still stuck?
+
+If the message is not on these pages, or the fix did not work, ask for help. Collect these five things first, because they let someone find the cause without asking you again.
+
+- The source key.
+- The exact text in the Error column of Data source monitoring.
+- The name of the zip and when you sent it.
+- The Toolkit version of the central node. Run `docker ps --format "{{.Names}}  {{.Image}}"` and copy the importer's image name.
+- The last lines of the importer log. The central node admin gets them with the command above.
+
+If you are a sender, send these to the admin of the national dashboard that gave you your source key.
+
+{/* TODO(verify): there is no confirmed support contact for central node admins. Add one line here when it exists (backlog: support-contact, P0). */}

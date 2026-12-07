@@ -1,0 +1,131 @@
+---
+title: "Indicator keys and definitions"
+description: "Every indicator key a source can send to a HEARTS360 national dashboard for hypertension, diabetes, screening and population, with what each one counts."
+sidebar:
+  label: "Indicator keys and definitions"
+keywords:
+  - "indicator"
+  - "indicator list"
+  - "indicator key"
+  - "definitions"
+  - "hypertension indicators"
+  - "diabetes indicators"
+  - "screening.screened"
+  - "screening.raised_bp"
+  - "population.eligible_18plus"
+  - "htn_prevalence_pct"
+  - "eligible population"
+  - "prevalence"
+  - "BP controlled"
+  - "patients under care"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "indicator, indicator list, indicator key, definitions, hypertension indicators, diabetes indicators, screening.screened, screening.raised_bp, population.eligible_18plus, htn_prevalence_pct, eligible population, prevalence, BP controlled, patients under care"
+---
+
+This page is for senders who choose which numbers to send, and for admins who check why an indicator did not import. It lists every indicator key the central node accepts, grouped by data format.
+
+:::note[Before you start]
+You know which format your files use. If you do not, see [Which format should my data follow?](../#which-format-should-my-data-follow).
+:::
+
+**Version support at a glance**
+
+v1, v2 and v3 all accept the 22 core indicators (8 for hypertension and 14 for diabetes) and the 2 Treatment cascade keys. v3 also accepts 5 new indicators: 3 for screening and 2 for population.
+
+A 0.8.0 leaf node sends 24 keys: the 22 core indicators and the 2 [Treatment cascade keys](#treatment-cascade-keys-2), which are listed after the table.
+
+| Indicator group | Number of indicators | v1 | v2 | v3 |
+| --- | --- | --- | --- | --- |
+| Hypertension | 8 | Yes | Yes | Yes |
+| Treatment cascade keys | 2 | Yes | Yes | Yes |
+| Diabetes | 14 | Yes | Yes | Yes |
+| Screening | 3 | No | No | Yes |
+| Population | 2 | No | No | Yes |
+| **Total** | **29** | **24** | **24** | **29** |
+
+## Hypertension indicators (8)
+
+These 8 indicators are supported in v1, v2 and v3. They describe patients with high blood pressure.
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `patients_registered.nb_new_patients` | Number of new hypertension patients registered in the period |
+| 2 | `patients_under_care.nb_patients_under_care` | Number of hypertension patients still under care (not lost to follow-up) |
+| 3 | `patients_category.total_number_of_patients` | Total number of hypertension patients ever registered |
+| 4 | `patients_category.nb_patients_lost_to_follow_up` | Patients with no visit in the last 12 months |
+| 5 | `patients_category.nb_patients_newly_registered` | Patients registered recently (in the last 3 months) |
+| 6 | `patients_category.nb_patients_controlled` | Patients whose last blood pressure reading in the past 3 months was under control (below 140/90) |
+| 7 | `patients_category.nb_patients_uncontrolled` | Patients whose last blood pressure reading in the past 3 months was not under control (140/90 or higher) |
+| 8 | `patients_category.nb_patients_no_visit` | Patients under care who had no visit in the last 3 months |
+
+## Treatment cascade keys (2)
+
+A 0.8.0 leaf node sends these 2 keys with the 22 core indicators, so its export has 24 keys. The central node reads them for two bars of the Treatment cascade. An EHR that sends aggregate data directly can send them too, in v1, v2 or v3. See [Data for the cascade graphs](../../dashboards/cascades/#treatment-cascade-bars).
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `patients_registered.cumulative_number_of_patients` | Running total of registered hypertension patients. It feeds the **Cumulative registered patients** bar. |
+| 2 | `patients_category.nb_patients_under_care` | Number of hypertension patients under care. It feeds the **Patients under care** bar. |
+
+## Diabetes indicators (14)
+
+These 14 indicators are supported in v1, v2 and v3. They describe patients with diabetes. Some groups include a "patients under care" value; this is the base number used to work out the rate for that group.
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `dm_patients_under_care.nb_new_dm_patients` | Number of new diabetes patients registered in the period |
+| 2 | `dm_patients_under_care.nb_dm_patients_under_care` | Number of diabetes patients still under care (not lost to follow-up) |
+| 3 | `dm_patients_catagory.total_number_of_patients` | Total number of diabetes patients ever registered |
+| 4 | `dm_patients_catagory.nb_patients_lost_to_follow_up` | Diabetes patients with no visit in the last 12 months |
+| 5 | `blood_sugar_controlled.diabetes_patients_under_care` | Base number for the blood sugar control rate |
+| 6 | `blood_sugar_controlled.diabetes_controlled` | Patients whose last blood sugar reading was within the target range |
+| 7 | `blood_sugar_severity.diabetes_patients_under_care` | Base number for the blood sugar severity rates |
+| 8 | `blood_sugar_severity.uncontrolled_moderate` | Patients whose blood sugar is above target, in the moderate range |
+| 9 | `blood_sugar_severity.uncontrolled_high` | Patients whose blood sugar is above target, in the high range |
+| 10 | `blood_sugar_missed_visits.diabetes_patients_under_care` | Base number for the missed visit rate |
+| 11 | `blood_sugar_missed_visits.missed_visit` | Diabetes patients who had no visit in the last 3 months |
+| 12 | `dm_bp_control.dm_patients_under_care` | Base number for blood pressure control in diabetes patients |
+| 13 | `dm_bp_control.bp_controlled_130_80` | Diabetes patients with blood pressure below 130/80 |
+| 14 | `dm_bp_control.bp_controlled_140_90` | Diabetes patients with blood pressure below 140/90 |
+
+## Screening indicators (v3 only)
+
+These 3 indicators are new in v3 and are not accepted in v1 or v2.
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `screening.screened` | Number of people screened for high blood pressure |
+| 2 | `screening.raised_bp` | Number of screened people found to have raised blood pressure |
+| 3 | `screening.starter_medicine` | Number of people with raised blood pressure who were started on medicine |
+
+Send each of these at one level only, for example only for districts. See [One level per indicator](../format-v3/#one-level-per-indicator).
+
+## Population indicators (v3 only)
+
+These 2 indicators are new in v3 and are not accepted in v1 or v2.
+
+| # | Indicator key | What it means |
+| --- | --- | --- |
+| 1 | `population.eligible_18plus` | Number of adults aged 18 and above living in the area |
+| 2 | `population.htn_prevalence_pct` | Estimated share of adults in the area who have hypertension, as a percentage |
+
+Send each of these at one level only, for example only for districts. See [One level per indicator](../format-v3/#one-level-per-indicator).
+
+**Send the population once a year if you like.** For example, send one row for each place for January. The dashboard uses the latest month on or before the month it shows, so the January numbers stay in use until you send a newer month. Send `population.eligible_18plus` and `population.htn_prevalence_pct` for the same month, because the prevalence is read from the same month as the adults. Population dated after the month on the dashboard is not used. Screening works differently: the dashboard uses the latest month of the current year.
+
+**Write prevalence as a percent, such as `30`.** A fraction such as `0.30` is accepted without a warning and gives an estimate that is 100 times too small.
+
+## Notes
+
+v3 accepts any key listed in `includeIndicators`. A misspelt key is stored but never shown. To limit who may send an indicator, see [Restrict indicators to trusted sources](../../admin/restrict-indicators/).
+
+## Next step
+
+Build your file with the keys you chose: [Summary data file format (v3)](../format-v3/#3-indicatorscsv).

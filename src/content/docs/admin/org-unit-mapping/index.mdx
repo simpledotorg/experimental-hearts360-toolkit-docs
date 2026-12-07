@@ -1,0 +1,208 @@
+---
+title: "Org unit mapping: put each place under the right parent"
+description: Move a district or facility to the right parent, join a place that shows twice or show a clearer name on a HEARTS360 national dashboard, with rules in mapping.yaml.
+sidebar:
+  label: "How mapping works"
+keywords:
+  - "org unit mapping"
+  - "mapping"
+  - "mapping.yaml"
+  - "hierarchy"
+  - "location"
+  - "place"
+  - "duplicate district"
+  - "duplicate place"
+  - "same place twice"
+  - "wrong parent"
+  - "wrong level"
+  - "rename facility"
+  - "region missing"
+  - "sourceOrgUnitId"
+  - "targetOrgUnitHierarchy"
+  - "purge"
+  - "Force import"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "org unit mapping, mapping, mapping.yaml, hierarchy, location, place, duplicate district, duplicate place, same place twice, wrong parent, wrong level, rename facility, region missing, sourceOrgUnitId, targetOrgUnitHierarchy, purge, Force import"
+---
+
+import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Shot from '../../../../components/Shot.astro';
+import Video from '../../../../components/Video.astro';
+import Fig from '../../../../components/Fig.astro';
+
+<figure class="loom-embed">
+  <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+    <iframe
+      src="https://www.loom.com/embed/f740eacc0d8e4082a3ca0c64078397b8"
+      title="Walkthrough of the org unit mapping steps"
+      frameborder="0"
+      allow="fullscreen"
+      allowfullscreen
+      loading="lazy"
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+    ></iframe>
+  </div>
+  <figcaption>A walkthrough of the org unit mapping steps on this page.</figcaption>
+</figure>
+
+[Watch the walkthrough on Loom](https://www.loom.com/share/f740eacc0d8e4082a3ca0c64078397b8)
+
+This page is for the admin of a central node. When a district or facility shows at the wrong level, under the wrong parent or twice on the national dashboard, you fix it with rules in `config/orgunit_mapping/mapping.yaml`. A rule can move a place, add a level that the source does not send, or change the name that is shown. You check the result on **Data source monitoring** and in the location filter. Different sources organise their places differently, which is why these problems happen.
+
+<Fig src="confluence/org-unit-mapping/without-and-with-mapping.png" alt={"Without mapping: Greenfield District and its facilities sit at the top level next to the regions, although they belong under North Region. With mapping.yaml: Greenfield District sits under North Region, and Lakeside District under South Region."} caption={"The location tree without and with mapping.yaml."} />
+
+<Video id="mapping-walkthrough" />
+
+:::note[Before you start]
+At least one source has sent a zip that the central node has imported, so its places show on the dashboard. You can edit files in the project folder on the server and run `docker compose`.
+:::
+
+## How places are arranged
+
+Places form a tree. The top is level 1, for example a region, and the facilities where patients are seen are at the bottom. A national dashboard usually has four levels and can have up to ten. If `mapping.yaml` is missing or empty, every place shows exactly as its source sent it.
+
+<Shot id="location-tree" />
+
+## Fix a place in five steps
+
+<Steps>
+
+1. **Set up the mapping file. You do this once.**
+
+   In the project folder, create the folder `config/orgunit_mapping` and an empty file called `mapping.yaml` inside it. An empty file changes nothing, so this is safe. Then open `docker-compose.yml` and add this volume to the importer:
+
+   ```yaml title="docker-compose.yml"
+   importer:
+     # ... existing settings ...
+     volumes:
+       - ./config/orgunit_mapping:/config/orgunit_mapping:ro
+   ```
+
+   Restart once with `docker compose up -d`. The importer reads `mapping.yaml` every time it runs, so you never need to restart it again for a new rule.
+
+2. **Find the source key and the ID of the place.**
+
+   Download the source's zip from the upload folder and unzip it.
+
+   - Open `metadata.json` and copy the value of `source_key` exactly. It is the first line of your rule. If it is wrong, the rule does nothing and no message tells you why.
+   - Open `orgunit.csv` and find the row of the place you want to change. Copy the number in its `id` column. The same name can appear at two levels, so check the `level` column before you copy.
+
+   <Fig src="confluence/org-unit-mapping/orgunit-csv-id.png" alt={"orgunit.csv open in a spreadsheet. The row for Greenfield District is highlighted, with the note \"Use this ID in your mapping\" pointing at its id, 12."} caption={"Find the id of the place in orgunit.csv."} />
+
+   <Shot id="mapping-find-id" />
+
+3. **Purge that source.**
+
+   On **Data source monitoring**, tick the box next to that source only and press the purge button. This removes its data and the wrongly placed entries with it. If you skip this step, the old place stays in the location list and it looks as if your rule did not work. See [Purge a source](../data-sources/#purge-a-source).
+
+   :::caution
+   If this source shares places with an EHR or leaf node, the purge removes that EHR's patient numbers too, until the EHR imports again. Read the caution in [Purge a source](../data-sources/#purge-a-source) before you purge.
+   :::
+
+   <Shot id="monitoring-overview" />
+
+   <Fig src="confluence/org-unit-mapping/force-import-purge-buttons.png" alt={"The Force import and Purge everything buttons at the top right of Data source monitoring."} caption={"The Force import and Purge everything buttons."} />
+
+4. **Write the rule and save the file.**
+
+   Pick the tab that matches your problem. Replace the source key, the ID and the names with your own. Keep the field names, spaces and indents exactly as shown, and indent with spaces and never with tabs.
+
+   <Tabs>
+     <TabItem label="A place is at the wrong level">
+       Greenfield District belongs inside North Region, but the source sent it at the top. Anyone who filters by North Region does not see its patients.
+
+       <Fig src="confluence/org-unit-mapping/wrong-level.png" alt={"From the EHR, Greenfield District is at level 1 with its health centre and health post below it. After mapping, North Region is level 1 and Greenfield District moves to level 2, with everything below it one level down."} caption={"A rule that moves a district under its region."} />
+
+       ```yaml title="config/orgunit_mapping/mapping.yaml"
+       # Put Greenfield District underneath North Region.
+       greenfield_ehr:
+         mappings:
+           - sourceOrgUnitId: 12
+             targetOrgUnitName: "Greenfield District"
+             targetOrgUnitHierarchy:
+               - "North Region"
+       ```
+
+       Everything underneath Greenfield District moves with it, so you do not write a rule for each facility. If North Region is not on the dashboard yet, it is created for you.
+     </TabItem>
+     <TabItem label="The same place shows twice">
+       Two sources send the same region with different capital letters, so the dashboard treats them as two places and splits the patients between them. Write a rule only for the source that spelled it differently.
+
+       <Fig src="confluence/org-unit-mapping/same-place-twice.png" alt={"From the EHR, the region arrives as NORTH REGION. After mapping, it shows as North Region."} caption={"A rule that fixes how a place name is written."} />
+
+       ```yaml title="config/orgunit_mapping/mapping.yaml"
+       # Send this source's data to the place already called "North Region".
+       ehr_a:
+         mappings:
+           - sourceOrgUnitName: "NORTH REGION"
+             targetOrgUnitName: "North Region"
+       ```
+
+       <Shot id="mapping-duplicate-before-after" />
+     </TabItem>
+     <TabItem label="A name is unclear">
+       A facility is named after its area, so "Riverside" could mean the area or the health centre. This rule changes the name that is shown. The place stays where it is, because the rule has no hierarchy line.
+
+       <Fig src="confluence/org-unit-mapping/unclear-name.png" alt={"From the EHR, a level 3 place is called Riverside. After mapping, the same place is called Riverside Health Centre and stays under Greenfield District."} caption={"A rule that gives a place a clearer name."} />
+
+       ```yaml title="config/orgunit_mapping/mapping.yaml"
+       # Show a clearer name. Nothing moves.
+       greenfield_ehr:
+         mappings:
+           - sourceOrgUnitId: 456
+             targetOrgUnitName: "Riverside Health Centre"
+       ```
+     </TabItem>
+   </Tabs>
+
+   For other cases, such as a missing level or a source that sends only clinics, see [Org unit mapping examples](examples/).
+
+5. **Press Force import, then check the result.**
+
+   Press **Force import** at the top right of Data source monitoring. Then check four things:
+
+   - The place sits under the right parent in the location filter.
+   - The old name or the duplicate is gone from the list.
+   - Patient counts show under the place you fixed.
+   - The **Org unit mapping** column for that source shows that your rules are used.
+
+   Then read the importer log with `docker compose logs importer` and check that it shows no mapping error. A mistake in `mapping.yaml` stops the import for every source, so do this check every time.
+
+</Steps>
+
+If the result looks wrong, put a `#` in front of each line of your rule and import again. The place returns to where the source sent it. If nothing imports, or one source does not import, see [Messages about mapping.yaml](../../fix/admin-errors/#messages-about-mappingyaml).
+
+## What the Org unit mapping column means
+
+The **Org unit mapping** column on Data source monitoring shows one of two labels for each source.
+
+| Label | What it means |
+| --- | --- |
+| Manually mapped | `mapping.yaml` has rules for this source, and they are used. |
+| Default | `mapping.yaml` has no rules for this source, so its places are imported as sent. This is usually fine. |
+
+If `mapping.yaml` has a mistake, every source shows **Default** and the page shows no message. See [Messages about mapping.yaml](../../fix/admin-errors/#messages-about-mappingyaml).
+
+## Rules that keep the file safe
+
+:::caution[Agree these two things with your team]
+**Use one spelling for every place.** Use the official government spelling and keep the agreed list where everyone can see it. "Region A" and "Region a" are two different places, and two spellings bring back the duplicate you just fixed.
+
+**Let one person edit the file at a time.** A broken file stops the import for every source and not only for yours.
+:::
+
+- **Two sources can never put patient numbers on the same place.** They can share a parent, such as a region or a district. A v3 source that sends different indicators, such as screening numbers, may share a place with an EHR.
+- **A rule never renames a place that already exists.** To show a new name, map to the new name. The old name stays in the list until you purge that source.
+
+## Next step
+
+- Find a rule for a different problem in [Org unit mapping examples](examples/).
+- Look up a field or a combination in the [mapping.yaml rule reference](reference/).
+- To decide which source may send which indicators, see [Restrict indicators to trusted sources](../restrict-indicators/).

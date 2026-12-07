@@ -1,0 +1,14 @@
+---
+// A site-wide note that says which release these docs describe.
+// A page can still set its own `banner` in frontmatter; it shows below this one.
+import Default from '@astrojs/starlight/components/Banner.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+---
+
+<div class="sl-banner version-banner" data-pagefind-ignore>
+	These docs are for HEARTS360 Toolkit 0.8.0. <a href={`${base}releases/`}>See all releases</a>
+</div>
+<Default />

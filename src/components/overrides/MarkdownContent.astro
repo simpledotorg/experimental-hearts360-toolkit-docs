@@ -1,0 +1,23 @@
+---
+// Adds the page's `keywords` frontmatter to the search index without showing it.
+// The line is visually hidden and weighted for Pagefind, so a search for a
+// synonym finds the page even when the body text uses another word.
+// (It is not also stored as data-pagefind-meta: the search dialog would then
+// print the whole keyword list under each result.)
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+
+const keywords = (Astro.locals.starlightRoute.entry.data as { keywords?: string[] }).keywords ?? [];
+// Archived guides for older releases rank below the current pages in search.
+const archived = Astro.locals.starlightRoute.id.startsWith('releases/earlier/');
+---
+
+<Default>
+	{archived ? <div data-pagefind-weight="0.4"><slot /></div> : <slot />}
+	{
+		keywords.length > 0 && (
+			<p class="sr-only search-keywords" data-pagefind-weight="2">
+				{keywords.join(', ')}
+			</p>
+		)
+	}
+</Default>

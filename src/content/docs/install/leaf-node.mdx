@@ -1,0 +1,277 @@
+---
+title: "Install a leaf node"
+description: "Install the HEARTS360 Toolkit for one EHR or health programme, on your own computer or on a server."
+sidebar:
+  label: "Install a leaf node (one EHR)"
+keywords:
+  - "install"
+  - "installation"
+  - "setup"
+  - "quickstart"
+  - "docker"
+  - "docker compose"
+  - "one-line installer"
+  - "leaf node"
+  - "server"
+  - "localhost"
+  - "default password"
+  - "admin password"
+  - "reset database"
+  - "logs"
+  - "FTP_PASSIVE_IP"
+  - "HOST_UID"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "install, installation, setup, quickstart, docker, docker compose, one-line installer, leaf node, server, localhost, default password, admin password, reset database, logs, FTP_PASSIVE_IP, HOST_UID"
+---
+
+import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This guide is for a health programme or EHR vendor that installs the HEARTS360 Toolkit for the first time. At the end you have a leaf node: a server that reads your patient list, calculates the HEARTS indicators and shows them on its own dashboard. Uploading patient files comes after the install and has its own page, [Upload patient data to a leaf node](../upload-patient-data/#upload-a-file-by-hand).
+
+<Shot id="leaf-dashboard" />
+
+## Choose your setup
+
+There are three ways to connect to HEARTS360. Pick the one that fits your system.
+
+| You are | What you have | What to do |
+| --- | --- | --- |
+| **A health program or EHR vendor without the HEARTS indicators** | A patient list from your electronic health record (EHR), but no system that calculates BP control, patients under care and the other HEARTS indicators | **Install the toolkit as a leaf node.** It calculates the indicators, shows them on its own dashboard and sends them to the national dashboard. Follow this guide from [Install the Toolkit](#install-the-toolkit). |
+| **An EHR vendor that already calculates the HEARTS indicators** | Monthly counts for each facility, such as patients with controlled BP | **Don't install anything.** Send your counts as a zip file. See [Send aggregate data directly](../../send-data/#which-format-should-my-data-follow). |
+| **A national or state team** | Data coming from several leaf nodes or EHRs | **Install the national dashboard (central node).** See [Set up a central node](../central-node/#before-you-start). |
+
+## Install the Toolkit
+
+:::note[Before you start]
+- You need a computer or server with Docker, Docker Compose and Git. On a new Linux server, the one-line installer in **Quick Server Setup** installs all three for you.
+- To try the Toolkit on your own computer, follow **Quickstart (Local)**. It needs no other settings.
+- To install on a server that other people will use, follow **Quick Server Setup** and then **Setup Instructions**. They cover the extra settings a server needs.
+:::
+
+<Tabs>
+  <TabItem label="Quickstart (Local)">
+    Run these steps in a terminal. The second step matters, because the Toolkit installs the version that is written in the `.env` file, and the repository can still name an older release.
+
+    <Steps>
+
+    1. Get the code and open its folder.
+
+       ```bash
+       git clone https://github.com/simpledotorg/h360tk_demo.git
+       cd h360tk_demo
+       ```
+
+    2. Open the file `.env` in a text editor and set the version line to the release you want.
+
+       ```ini title=".env"
+       HEART360TK_VERSION=0.8.0
+       ```
+
+    3. Start the Toolkit. The first start downloads the images, so it can take a few minutes.
+
+       ```bash
+       docker compose up -d
+       ```
+
+    </Steps>
+
+    Once the system is running, access the dashboard at:
+
+    - **URL:** [http://localhost:3000/](http://localhost:3000/). After you log in, the HEARTS360 home page opens.
+    - **Username:** `admin`
+    - **Password:** the password set in `GF_PASSWORD` in your `.env` file
+
+    To upload a patient file by hand, open the web admin page:
+
+    - **Web Admin URL:** [http://localhost:8090/](http://localhost:8090/)
+    - **Username:** `webuser`
+    - **Password:** `userpass456`
+
+    Or upload files in FileBrowser at [http://localhost:8080/](http://localhost:8080/).
+  </TabItem>
+  <TabItem label="Quick Server Setup">
+    For the server size, firewall, load balancer and DNS, see [Server and network for a leaf node](../../infrastructure/).
+
+    If you are setting up this system on a fresh server, you can use the provided installer script to automatically install all required dependencies.
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/simpledotorg/h360tk_demo/main/deployer.sh | bash
+    ```
+
+    What this does:
+
+    - Installs system dependencies
+    - Installs Docker, Docker Compose & Git
+    - Prepares environment for deployment
+
+    Then follow **Setup Instructions**.
+  </TabItem>
+  <TabItem label="Setup Instructions">
+    <Steps>
+
+    1. Clone the repository.
+
+       ```bash
+       git clone https://github.com/simpledotorg/h360tk_demo.git
+       cd h360tk_demo
+       ```
+
+    2. Set the server settings in `.env`. On a server, set the [HOST_UID and HOST_GID values](#host_uid-and-host_gid-configuration) and [FTP_PASSIVE_IP](#ftp_passive_ip-configuration). If you are using localhost, skip this step.
+
+    3. Before you start the system, open `.env` and check the line `HEART360TK_VERSION`. Set it to the release you want, for example `0.8.0`, as in **Quickstart (Local)**.
+
+    4. Start the system.
+
+       ```bash
+       docker compose up -d
+       ```
+
+    </Steps>
+
+    Once the system is running, access the dashboard at:
+
+    - **URL:** [http://localhost:3000/](http://localhost:3000/). After you log in, the HEARTS360 home page opens.
+    - **Username:** `admin`
+    - **Password:** the password set in `GF_PASSWORD` in your `.env` file
+
+    **Send data to your national dashboard.** Your leaf node sends summary numbers every hour. Before you go live, set `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SOURCE_KEY` in `.env` to the values your national dashboard admin gives you.
+
+    :::caution
+    The `.env` file in the repository already has values in `SFTP_HOST`, `SFTP_USER` and `SFTP_PASSWORD`. A leaf node sends its summary numbers to whatever address is written there, at 5 minutes past every hour. Replace these values with the ones from your national dashboard admin before you upload real patient data. To check what the node sent, open **Leaf Node - Monitoring Dashboard** under **Dashboards › Admin**.
+    :::
+  </TabItem>
+</Tabs>
+
+## Check the version
+
+After the first start, check that the node runs the release you set. Run these two commands on the server:
+
+```bash
+docker ps --format "{{.Names}}  {{.Image}}"
+docker exec h360tk-exporter printenv SOURCE_VERSION
+```
+
+Each `simpledotorg/heart360tk-` image name should end in `:0.8.0`, and the second command should print `0.8.0`. The `sftpgo` and `filebrowser-quantum` containers use other images. If you see an older number, stop the Toolkit with `docker compose down`, correct the version line in `.env` and start it again.
+
+A leaf node on 0.8.0 also sends its summary numbers in the version 3 file format. This matters only if you send data to a national dashboard: that dashboard must be on 0.8.0 as well.
+
+## HOST_UID and HOST_GID configuration
+
+If you are using localhost, skip this section and start the Docker containers.
+
+The `sftpgo` container runs using a specific user and group ID defined by:
+
+```yaml title="docker-compose.yml"
+user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+```
+
+These values must match the user ID and group ID that created the `.upload` directory. If they differ, the container cannot read or write the uploaded files.
+
+**Why this is important**
+
+- The `.upload` directory is mounted from your host into the container
+- If the container runs with a different UID/GID than your host user:
+    - Files may be created with incorrect ownership
+    - You may not be able to read/edit/delete uploaded files from your host
+    - The ingestion script may fail due to permission errors
+
+**How to set it correctly**
+
+In your `.env` file, replace `1000` with your own values:
+
+```bash title=".env"
+HOST_UID=0
+HOST_GID=0
+```
+
+In most cases the root user creates the `.upload` directory, so these values work.
+
+If you still see permission errors on upload, check which user created the `.upload` directory in the project folder.
+
+Run the following commands on your host:
+
+```bash
+id -u  # returns user ID
+id -g  # returns group ID
+```
+
+Then add these values to your `.env` file:
+
+```bash title=".env"
+HOST_UID=1000
+HOST_GID=1000
+```
+
+**When you need to modify this**
+
+- If you see permission errors in `.upload` directory
+- If uploaded files are owned by an unexpected user
+- When running on shared servers or non-standard Linux setups
+
+## FTP_PASSIVE_IP configuration
+
+Use this setting if you are setting this up on a remote server other than localhost. In your .env file, change the FTP\_PASSIVE\_IP to the IP of your host instance. If you are using localhost, keep it unchanged.
+
+```ini title=".env"
+FTP_PASSIVE_IP=host_IP
+```
+
+## Change the default passwords
+
+:::caution
+**The logins above are defaults.** Change them before you go live.
+
+- Set `GF_PASSWORD` in `.env` before the first start. Grafana uses it only when it creates the `admin` user. After that, change the password in Grafana.
+- Change the `webuser` password, and the `admin` passwords of SFTPGo and FileBrowser, in their own admin pages.
+- Leave `POSTGRES_PASSWORD` as it is. The database passwords are set inside the database image, so a new value in `.env` does not change them.
+
+`SFTP_PASSWORD` is not a default. It is the login your national dashboard admin gives you.
+:::
+
+## Reset the database (delete all data)
+
+If you want to completely reset the system and remove all existing data from the database, you can delete the database volume and recreate it.
+
+:::danger[This permanently deletes all data]
+These commands delete everything in the database, including the patient records and any changes made to it. The files in the `.upload` folder stay. This action **cannot be undone**. Make sure to take a backup if you need the data before running these commands.
+:::
+
+Run the following commands from the project root directory:
+
+```bash
+docker compose down
+rm -rf .database
+docker compose up -d
+```
+
+What this does:
+
+- Stops all running containers
+- Deletes the persisted database files (`.database` directory)
+- Recreates a fresh database on next startup
+
+## Logs and troubleshooting
+
+The system generates logs at different levels which can help in debugging issues related to ingestion, uploads, and container behavior.
+
+| Command or file | What it is for |
+| --- | --- |
+| `docker compose logs -f` | View logs for all running services. `-f` follows the logs in real time. |
+| `docker compose logs --tail 100 -f` | The same, starting from the last 100 lines. |
+| `logs/sftpgo-ingest/ingest-hook.log` | Logs for file uploads and ingestion hooks. Use it to debug failed file uploads and to check that the ingestion script ran. |
+
+If the export to the national dashboard fails, the messages and their fixes are under [Leaf node export errors](../../fix/leaf-export-errors/).
+
+## Next step
+
+Upload your first patient file, so the dashboard has numbers to show: [Upload patient data to a leaf node](../upload-patient-data/#upload-a-file-by-hand).
+
+After that, you can give other people a login in [User access and teams](../../admin/user-access/#step-by-step-give-a-new-user-access).

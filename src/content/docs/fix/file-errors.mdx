@@ -1,0 +1,140 @@
+---
+title: Error messages about your file
+description: Every error message a sender can get for a zip sent to a HEARTS360 national dashboard, with what it means and how to fix it.
+sidebar:
+  label: "File errors (for senders)"
+keywords:
+  - "error message"
+  - "zip refused"
+  - "not a valid ZIP"
+  - "metadata.json is missing"
+  - "source_key"
+  - "does not match"
+  - "includeIndicators"
+  - "unknown indicator_key"
+  - "ref_month"
+  - "first day of the month"
+  - "not a whole number"
+  - "utf-8"
+  - "BOM"
+  - "Mapping conflict"
+  - "Duplicate indicator"
+  - "one level only"
+  - "restricted indicator"
+  - "line number"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "error message, zip refused, not a valid ZIP, metadata.json is missing, source_key, does not match, includeIndicators, unknown indicator_key, ref_month, first day of the month, not a whole number, utf-8, BOM, Mapping conflict, Duplicate indicator, one level only, restricted indicator, line number"
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+import Shot from '../../../components/Shot.astro';
+
+This page lists the messages in the **Error** column of Data source monitoring that a sender can fix. Search this page for the first few words of your message (Ctrl+F, or Cmd+F on a Mac). After you fix the file, upload it again under the same name.
+
+When a file has many problems, the message lists at most 10 of them, with up to 5 line numbers for each. Fix everything it lists, send the file again and check whether a new message appears.
+
+<Shot id="error-with-line-numbers" />
+
+## Messages about the zip and metadata.json
+
+These messages mean the central node could not open the zip or could not read `metadata.json`, the small file that says who you are and which format you use. None of your numbers are checked until these pass.
+
+A correct zip has the three files at its top level:
+
+<FileTree>
+- ehr_a.zip
+  - metadata.json
+  - orgunit.csv
+  - indicators.csv
+</FileTree>
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `zip file name '<name>.zip' does not match source_key '<key>'` | The name of the zip is different from the `source_key` in `metadata.json`. The central node uses the name to know whose file it is. | Rename the zip to `<key>.zip`, where `<key>` is the exact `source_key` in `metadata.json`. Upper and lower case must match. |
+| `not a valid ZIP archive` | The file has a `.zip` name, but it is not a zip. This usually happens when another file is renamed to `.zip`. | Select the three files and compress them with a zip tool. Renaming a file does not make a zip. |
+| `metadata.json is missing` | The zip has no `metadata.json` at its top level. Most often the three files were zipped inside a folder. | Zip the three files themselves and not the folder that holds them. |
+| `metadata.json could not be parsed` | `metadata.json` has a typing mistake, such as a missing comma or quote. The message gives the line and column. | Fix the mistake at that line and column. Check the file with a JSON checker before you zip it again. |
+| `metadata.json must be a JSON object` | The file holds a list in square brackets where a block of settings is expected. | Start the file with `{` and end it with `}`, as in the [metadata.json example](../../send-data/format-v3/#1-metadatajson). |
+| `metadata.json is missing source_key` | `metadata.json` has no `source_key`, or it is empty or `null`. | Add `"source_key": "<your key>"` with the name the admin gave you, in quotes. |
+| `metadata.json source_key <value> must be text in quotes` | The `source_key` is written as a number, such as `101`. | Write it in quotes, for example `"101"`, and name the zip `101.zip`. |
+| `metadata.json is missing import_export_version` | `metadata.json` does not say which format version the zip uses, or the version is `null`. | Add `"import_export_version": 3` for a v3 zip, or `2` for a v2 zip. |
+| `metadata.json import_export_version '<value>' is not a whole number` | The version is written as a word, as a decimal such as `2.0`, or as `true`. | Write a plain whole number, `3` or `2`. |
+| `heart360_merged_indicators.csv is a version 2/3 file but metadata.json has import_export_version 1` | The zip holds a v2 indicators file, but `metadata.json` says version 1. | Change `import_export_version` to `2`, or to `3` if the zip holds `indicators.csv`. |
+| `heart360_merged_indicators.csv not found in zip` or `indicators.csv not found in zip` | The zip has no indicators file under the name its version needs. A v2 zip needs `heart360_merged_indicators.csv` and a v3 zip needs `indicators.csv`. | Add the indicators file under the right name, or change `import_export_version` so that it matches the file name. |
+| `orgunit.csv not found in zip` | The zip has no `orgunit.csv` at its top level. | Add `orgunit.csv` at the top of the zip. Check the spelling of the name. |
+| `metadata.json must have includeIndicators, a list of indicator keys` | In a v3 zip, `includeIndicators` is missing, empty, written as one piece of text, or spelled another way, such as `included_indicators`. A blank or numeric entry gives the same message. So does a v2 zip that is labelled version 3. | Add `"includeIndicators": [ ... ]` as a list of quoted keys, with one entry for every key in `indicators.csv`. If the zip is really v2, set `import_export_version` to `2`. |
+| `no CSV files contain any data rows` | Every CSV file in the zip has its header row and nothing under it. | Check that `orgunit.csv` and the indicators file have rows under the header. |
+| `'utf-8' codec can't decode` | A CSV file in the zip was not saved as UTF-8. The byte position in the message is only a hint. | Save every CSV file as UTF-8 without a BOM. Excel's "CSV UTF-8" option adds a BOM, so use plain "CSV" or save the files from a script. |
+| `Unsupported import_export_version: 3` | The central node is older than the sender. A 0.7.0 central node cannot read v3 files. | Ask the admin to [upgrade the central node to 0.8.0](../../releases/0-8-0/upgrade/). If you typed the version by hand, use `2` or `3`. |
+
+## Messages about orgunit.csv
+
+`orgunit.csv` is your list of places, such as regions, districts and facilities. These messages mean a place is missing a value, or a value is not in the form the central node expects.
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `orgunit.csv is missing column(s)` | The header row does not have all four columns. The message names the missing ones. | Change the header to exactly `id,name,level,parent_id`, in lower case. |
+| `orgunit.csv has N org unit(s) with an empty name` | Some places have no name, or a name made only of spaces. A row that is cut short gives this message too. | Write a name for every place on the lines listed. Check that no row has fewer columns than the header. |
+| `orgunit.csv has N problem(s): id 'abc' is not a whole number (line 5)` | The `id`, `level` or `parent_id` of a place is text or empty. | Use whole numbers only. Leave `parent_id` empty only for a level 1 place. |
+| `orgunit.csv parent id 99 for leaf id 4 was not processed before its child` | A place names a `parent_id` that is not an `id` anywhere in the file. | Add the parent place to `orgunit.csv`, or correct the `parent_id` on the line shown. |
+| `Mapping conflict:` | Two places would end up on the same place on the dashboard. | See [Messages about two sources sharing a place](#messages-about-two-sources-sharing-a-place). |
+
+If the file is accepted but a place sits in the wrong spot on the dashboard, the file is not at fault. The admin moves the place with [org unit mapping](../../admin/org-unit-mapping/).
+
+## Messages about your numbers
+
+The indicators file holds your numbers, with one row for each place, month and indicator. It is called `indicators.csv` in a v3 zip and `heart360_merged_indicators.csv` in a v2 zip. The messages are the same in both, apart from the file name at the start.
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `<file> is missing column(s)` | The indicators file does not have all four columns. | Make the header include `ref_month,org_unit_id,indicator_key,value`. The order is free, and extra columns are ignored. |
+| `unknown indicator_key` | The key is not one the central node knows. In a v2 zip this includes a blank key. | Copy the key exactly from the [indicator list](../../send-data/indicators/). Note that `dm_patients_catagory` is spelled that way. |
+| `indicator_key '<key>' is in several datasets` | The key is a bare name, such as `total_number_of_patients`, that two datasets both use. | Write the full key with the dataset in front, for example `patients_category.total_number_of_patients`. |
+| `ref_month '<value>' must be a valid YYYY-MM-DD date` | The month is written in another style, such as `2026-10` or `01/10/2026`, or the date does not exist. | Write every month as `YYYY-MM-01`, for example `2026-10-01`. |
+| `ref_month '<value>' must be the first day of the month` | The date is real, but it is not the 1st. The central node holds one number for each month. | Change the date to the first day of that month, for example `2026-10-01` in place of `2026-10-15`. |
+| `org_unit_id <N> is not in orgunit.csv` | A number is reported for a place that `orgunit.csv` does not list. | Correct the `org_unit_id` on the line shown, or add the place to `orgunit.csv` with the same `id`. |
+| `org_unit_id '<value>' is not a whole number` | The place id has a decimal or letters, such as `4.0` or `PHC-4`. | Use the numeric `id` from `orgunit.csv`, such as `4`. |
+| `value <N> is negative` | A count is below zero. | Correct the value on the line shown to 0 or more. |
+| `value '<value>' is not a whole number` | A hypertension or diabetes key has a decimal, such as `3.5`, or text as its value. | Write a whole number. In a v3 zip, only the new keys, such as `screening.screened`, may have decimals. |
+| `value '<value>' is not a number` | In a v3 zip, a new key has text, `NaN` or `Infinity` as its value. | Write a plain number, such as `120` or `34.1`. |
+| `<indicator_key> for org unit <N> in <month> is repeated` or `... has values 820 and 835` | The same indicator, place and month appear on more than one line. | Keep one row for each indicator, place and month. If the values differ, find out which one is correct and delete the other line. |
+| `indicator_key '<key>' is not listed in metadata.json includeIndicators` | In a v3 zip, `indicators.csv` sends a key that `metadata.json` does not list. The whole zip is refused. | Add the key to `includeIndicators`, or remove its rows from `indicators.csv`. See [Every key must be in includeIndicators](../../send-data/format-v3/#every-key-must-be-in-includeindicators). |
+
+## Messages about one level per indicator
+
+A screening or population indicator must be sent at one level of the hierarchy only, for example at district level for every district. These messages mean the same indicator arrived at two levels. See [One level per indicator](../../send-data/format-v3/#one-level-per-indicator).
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `Indicator <key> is sent at level N ("<name>") and level M ("<name>") in the same hierarchy. Send it at one level only.` | Your file sends the indicator at two levels, for example for districts and also for facilities. | Choose one level. Remove the rows for the other level, and send the indicator at the chosen level for every place and month. |
+| `Indicator <key> already exists at level N` | Another source already sends this indicator at a different level. The message names that source. | Send the indicator at the level the other source uses. Ask the central node admin if you do not know which level that is. |
+
+The message names only one indicator, and fixing it can reveal another one. Check every screening and population indicator in the file before you send it again.
+
+## Warnings about restricted indicators
+
+These messages are warnings and the import did not fail. The central node admin can reserve some indicators, usually screening and population, for named sources. When another source sends one, that indicator is left out and everything else in the zip is imported. The source shows **Received**, and the warning appears on its row.
+
+<Shot id="restricted-warning-row" />
+
+| Message starts with | What it means | What to do |
+| --- | --- | --- |
+| `Source '<key>' contains N restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported:` | The indicators named at the end of the message were left out. Everything else in the zip loaded. | If your source should not send them, remove them from `indicators.csv` and from `includeIndicators`. If it should, ask the admin to add your source key to the [allowed sources](../../admin/restrict-indicators/). |
+| `Source '<key>' contains N restricted indicator(s) it is not allowed to send. They were dropped. The zip has no other indicators, so no indicator data was imported:` | The zip held only restricted indicators, so nothing was imported. | The same as the row above. This is the usual message when a new screening or population source has not been allowed yet. |
+
+## Messages about two sources sharing a place
+
+Two sources cannot send the same number for the same place, and two EHRs cannot send patient numbers for the same place at all. The first source keeps the place, and the second zip is refused. The fix is either a change in the file or a mapping rule, so the sender and the admin often solve these together.
+
+| Message starts with | What it means | What to do | Who fixes it |
+| --- | --- | --- | --- |
+| `Duplicate indicator: "<place>" (central id N) already has <key> from <source>` | In a v3 zip, two sources send the same indicator for the same place. Two sources may share a place only when they send different indicators. | The sender stops sending those indicators for that place. Or the admin adds a [mapping rule](../../admin/org-unit-mapping/) that puts the place on a different org unit. | Admin, with the sender |
+| `Mapping conflict: "<place>" (central id N) is already used by <source>` | Two EHRs send patient numbers for what turns out to be the same place. | The sender gives the place a different name or id in `orgunit.csv`. Or the admin adds a mapping rule that puts it on a different org unit, then presses Force import. | Admin, with the sender |
+| `Mapping conflict: "<place>" (central id N) is already used by org unit "<name>" of this leaf node` | Two places in the same zip have the same name under the same parent, so they end up on one place. | Give one of the two places its own name in `orgunit.csv`. | Sender |

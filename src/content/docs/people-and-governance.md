@@ -15,3 +15,5 @@ Patient data moves from your EHR into the toolkit. The country needs a legal bas
 1. Legal authority to process patient data in the toolkit.
 2. A data sharing agreement between each EHR and the health office.
 3. Anonymisation or pseudonymisation where the law requires it.
+
+**See also:** [User access by location (teams)](../admin/user-access/)

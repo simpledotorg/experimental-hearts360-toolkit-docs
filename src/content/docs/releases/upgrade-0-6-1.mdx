@@ -1,0 +1,332 @@
+---
+title: "Upgrade to 0.6.1 (from 0.6.0)"
+description: "Upgrade a HEARTS360 node from 0.6.0 to 0.6.1."
+sidebar:
+  label: "Upgrade to 0.6.1 (from 0.6.0)"
+keywords:
+  - "upgrade"
+  - "migrate"
+  - "0.6.0 to 0.6.1"
+  - "0.6.1"
+  - "FileBrowser"
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+  - tag: meta
+    attrs:
+      name: keywords
+      content: "upgrade, migrate, 0.6.0 to 0.6.1, 0.6.1, FileBrowser"
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+:::note
+This guide is for an older release. Use it only as a step on the way to 0.8.0. The latest release is [Release 0.8.0](../0-8-0/).
+:::
+
+:::tip
+**Quick summary:** Version 0.6.1 fixes dashboard issues, tightens access control and security, and fixes FileBrowser login and uploads. It makes **no database changes**. This guide applies to both **Leaf Nodes** and **Central Nodes**.
+:::
+
+## Overview
+
+| Area | In 0.6.0 | In 0.6.1 | Applies to |
+|---|---|---|---|
+| Location tree (Tree Panel) | Showed locations the user had no access to | Shows only the locations the user can access | Both |
+| All Locations drill-down | Did not list every top-level location | Lists all top-level locations | Both |
+| Overdue Patient List on Central Node | Displayed the Overdue Patient List tab. | The Overdue Patient List tab is hidden on the Central Node. | Central |
+| Overdue Patient List access | Opened only at levels 3, 4 and 10, with no message for dashboard-only users | Opens at levels 3 to 10, and tells dashboard-only users which team they need | Leaf |
+| Drill-down title on Central Node | Showed `NaN` | Shows the latest reporting month | Central |
+| Uncontrolled Blood Sugar panel | Showed a chart of zeros when there was no data | Shows `No data` | Both |
+| FileBrowser | Login and uploads could fail | Fixed by pinning a working image | Leaf |
+| File processing | One upload could be processed more than once | Each upload is processed once | Leaf |
+| Passwords and database port | Passwords written in `docker-compose.yml`, database port 5432 open | Passwords read from `.env`, database port closed | Both |
+| Team names | Had to include the level, e.g. `heart360tk_district_view_patients_district_a1` | Can leave out the level, e.g. `heart360tk_view_patients_district_a1`. Old team names still work. | Both |
+
+## What's new
+
+The table above lists every change. These four need a little more explanation.
+
+### New team name format
+
+You can now give access to a location without putting its level in the team name. The team gives access to that location and everything under it.
+
+:::note
+**Existing teams keep working.** Team names in the old format, with the level, such as `heart360tk_district_view_patients_district_a1`, still work in 0.6.1. The change is backward compatible: nobody loses access and no team needs to be renamed. Use the new format for new teams.
+:::
+
+| Team name | Gives access to |
+|---|---|
+| `heart360tk_view_patients_<location>` | Dashboards and patient lists for that location and below |
+| `heart360tk_view_aggregated_<location>` | Dashboards only, for that location and below |
+| `heart360tk_view_patients_ALL` or `heart360tk_view_aggregated_ALL` | All locations |
+
+- Write the location name in lowercase, with spaces replaced by `_` (for example, `District A1` becomes `district_a1`).
+- If two locations have the same name, a team without a level gives no access. Use the old format with the level for those.
+
+The location tree shows only the locations a user can access. Searching `Region` as an admin shows both regions:
+
+![Location tree search for Region as an admin, showing Region-A and Region-B](../../../assets/confluence/upgrade-0-6-1/tree-search-admin.png)
+
+The same search by a user in `heart360tk_view_patients_region-a` shows only Region-A. The levels above it are greyed out and cannot be selected:
+
+![The same search as a Region-A user, showing only Region-A with the levels above greyed out](../../../assets/confluence/upgrade-0-6-1/tree-search-region-user.png)
+
+For all the team name rules and step-by-step setup, see the [**HEARTS360 User Access and Team Management**](../../admin/user-access/) guide.
+
+### Overdue Patient List messages
+
+The Overdue Patient List now explains why it cannot be shown:
+
+| Who sees it | Message |
+|---|---|
+| A user with dashboards-only access (a `view_aggregated` team) | `Overdue patient list needs patient-level access... Ask admin to add you to a view_patients team for this location.` |
+| A user with no access to the location | `Access Denied: Ask admin to add to one of these teams: ...` |
+
+Central Node:<br />Hide the Overdue Patient List tab on the Central Node, as patient data is not available on the central node. This prevents the display of an empty list and provides a cleaner user interface.
+
+![Central node dashboard with only the Hypertension and Diabetes tabs](../../../assets/confluence/upgrade-0-6-1/central-tabs.png)
+
+Dashboards-only user:
+
+![Overdue list tab with a message that the list needs patient-level access](../../../assets/confluence/upgrade-0-6-1/overdue-dashboards-only.png)
+
+User with no access (shown at the top of the dashboard):
+
+![Access Denied message for a user with no access team](../../../assets/confluence/upgrade-0-6-1/access-denied.png)
+
+### FileBrowser fix
+
+On 2026-10-09, a new FileBrowser image (`v2.0.0`) broke login with the default admin password and file uploads. This happened on new installs, or after deleting and downloading Docker images again. Version 0.6.1 fixes it by using a fixed, working image: `gtstef/filebrowser:1.5.8-stable-slim`.
+
+![FileBrowser showing twelve uploaded PHC files](../../../assets/confluence/upgrade-0-6-1/filebrowser-files.png)
+
+### Passwords and database port
+
+The Grafana database address and the Grafana admin password are now read from the `.env` file instead of being written in `docker-compose.yml`. The database port (`5432`) is no longer open to the network.
+
+## Before you begin
+
+- [ ] You are running version `0.6.0` (check `HEART360TK_VERSION` in your `.env` file).
+- [ ] You have enough free disk space to download the new Docker images.
+- [ ] You have backed up the database and your two config files (steps below).
+
+Open a terminal in the folder that has your `docker-compose.yml` and `.env` files, then run:
+
+### Back up the database
+
+```bash
+docker exec postgres pg_dump -U heart360tk_root -Fc heart360tk_database > heart360_backup_before_0.6.1_upgrade.dump
+```
+
+This command prints nothing when it works. Check that the file exists and is not empty:
+
+```bash
+ls -lh heart360_backup_before_0.6.1_upgrade.dump
+```
+
+### Back up the config files
+
+```bash
+cp .env .env.0.6.0.bak
+cp docker-compose.yml docker-compose.yml.0.6.0.bak
+```
+
+Keep these backups until you have checked that the upgrade works.
+
+## Upgrade steps
+
+Leaf Nodes and Central Nodes follow the same steps. Step 3e is for Leaf Nodes only, because the Central Node has no FileBrowser.
+
+### Step 1. Open the toolkit folder
+
+Open a terminal and go to the folder that has your `docker-compose.yml` and `.env` files, for example:
+
+```bash
+cd /path/to/h360tk_demo
+```
+
+### Step 2. Stop the toolkit
+
+```bash
+docker compose down
+```
+
+:::caution
+Do not add `-v`. `docker compose down -v` can delete your data.
+:::
+
+### Step 3. Update the config files
+
+**3a. In `.env`, change the version:**
+
+```bash
+HEART360TK_VERSION=0.6.1
+```
+
+**3b. In `docker-compose.yml`, under `grafana > environment`, replace these two lines:**
+
+```bash
+- GF_DATABASE_URL=postgres://grafana:ZDI5MGE3YmYyMTRlNGNmYThkMTYyZjk3@postgres:5432/${POSTGRES_DB}
+- GF_SECURITY_ADMIN_PASSWORD=Admin@Heart360
+```
+
+**with:**
+
+```bash
+- GF_DATABASE_URL=${GF_DATABASE_URL}
+- GF_SECURITY_ADMIN_PASSWORD=${GF_PASSWORD}
+```
+
+**3c. Add the two values to `.env`. Copy them from the lines you just removed, so that any password you changed stays the same:**
+
+```bash
+GF_DATABASE_URL=postgres://grafana:ZDI5MGE3YmYyMTRlNGNmYThkMTYyZjk3@postgres:5432/heart360tk_database
+GF_PASSWORD=Admin@Heart360
+```
+
+**3d. In `docker-compose.yml`, under `postgres`, delete these two lines to close the database port:**
+
+```bash
+ports:
+ - 5432:5432
+```
+
+**3e.** <Badge text="Leaf Node only" variant="note" />**:** in `docker-compose.yml`, under `filebrowser`, change this line:
+
+```bash
+image: gtstef/filebrowser:stable-slim
+```
+
+**to:**
+
+```bash
+image: gtstef/filebrowser:1.5.8-stable-slim
+```
+
+### Step 4. Download the new images
+
+```bash
+docker compose pull
+```
+
+### Step 5. Start the toolkit
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+All services should show as running (or healthy). Then go to section Check the upgrade.
+
+## Check the upgrade
+
+Open Grafana and tick each item. If one fails, see section Troubleshooting.
+
+### Both nodes
+
+- [ ] The Hypertension and Diabetes dashboards open and show the same numbers as before.
+- [ ] Users, teams and permissions are unchanged, and admins still see everything.
+- [ ] Selecting All Locations lists every top-level location in the drill-down.
+- [ ] A non-admin user sees only the locations their team allows.
+- [ ] The Uncontrolled Blood Sugar panel shows `No data` for a location with no data.
+- [ ] `docker compose ps` shows no `5432` port for postgres.
+
+With All Locations selected, the drill-down lists every top-level location (here three, on a Central Node):
+
+![Drill-down table listing three top-level locations](../../../assets/confluence/upgrade-0-6-1/all-locations-drill-down.png)
+
+A location with no diabetes data shows `No data` instead of a chart of zeros:
+
+![Diabetes program management panels showing No data](../../../assets/confluence/upgrade-0-6-1/diabetes-no-data.png)
+
+### Leaf Node only
+
+- [ ] The Overdue Patient List shows patients for a user with patient-level access.
+- [ ] FileBrowser login works, and a test file uploads and is processed once.
+- [ ] The exporter is running (`docker compose ps`).
+
+A user with patient-level access sees the Overdue Patient List for a facility (sample data):
+
+![Overdue Patients table with sample patients](../../../assets/confluence/upgrade-0-6-1/overdue-patient-list.png)
+
+### Central Node only
+
+- [ ] The Overdue Patient List tab removed from central node.
+- [ ] The drill-down title shows the latest reporting month, not `NaN`.
+- [ ] The importer is running (`docker compose ps`).
+
+The drill-down title shows the latest month:
+
+![Drill-down title showing the latest month, October 2026](../../../assets/confluence/upgrade-0-6-1/drill-down-title.png)
+
+To see why something failed, check the logs, for example:
+
+```bash
+docker compose logs --tail=100 grafana
+docker compose logs --tail=100 filebrowser
+```
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Will I lose data, users or permissions? | No. 0.6.1 does not change the database. Back up first anyway. |
+| Containers do not start | Run `docker compose ps` and `docker compose logs --tail=100` to find the error. |
+| Grafana cannot connect to the database, or Compose says a variable is not set | Check that `GF_DATABASE_URL` and `GF_PASSWORD` are in `.env`, in the same folder as `docker-compose.yml` (steps 3b and 3c). |
+| Cannot log in to Grafana as admin | Check that `GF_PASSWORD` in `.env` is the same password you used before. |
+| FileBrowser login or upload fails | Check that the image is `gtstef/filebrowser:1.5.8-stable-slim` (step 3e), then check `docker compose logs filebrowser`. |
+| Dashboards do not show the changes | Run `docker restart grafana` and reload the page. |
+| A user can see a location they should not | Check the user's teams and their names (section 2). Report it if the problem stays. |
+| The upgrade cannot be fixed | Roll back (section 7). |
+
+## Roll back to 0.6.0
+
+0.6.1 does not change the database, so rolling back usually means restoring only your two config files. Restore the database only if your data was damaged.
+
+### Step 1. Stop the toolkit
+
+```bash
+docker compose down
+```
+
+### Step 2. Restore both config files
+
+Restore both files together. The 0.6.1 `docker-compose.yml` does not work with the 0.6.0 `.env`.
+
+```bash
+cp .env.0.6.0.bak .env
+cp docker-compose.yml.0.6.0.bak docker-compose.yml
+```
+
+### Step 3. Start the toolkit
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+### Step 4 (only if data was damaged). Restore the database
+
+This replaces everything in the database with the backup. Make sure you are using the right backup file.
+
+```bash
+docker compose stop grafana
+docker exec -i postgres pg_restore -U heart360tk_root -d heart360tk_database --clean --if-exists --no-owner < heart360_backup_before_0.6.1_upgrade.dump
+docker compose up -d
+```
+
+If the restore shows errors, check them before you use the toolkit, and look at the logs with `docker logs --tail=100 postgres`.
+
+### Step 5. Check the rollback
+
+- [ ] `HEART360TK_VERSION` in `.env` is `0.6.0`.
+- [ ] Dashboards open and show your data.
+- [ ] Users, teams and permissions are back.
+- [ ] Leaf Node: FileBrowser login and uploads work.
+
+## Next step
+
+When the upgrade to 0.6.1 is done and checked, continue with [Upgrade to 0.7.0](../upgrade-0-7-0/#before-you-begin).
