@@ -29,6 +29,7 @@ head:
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Fig from '../../../components/Fig.astro';
 
 This page is for developers and admins who run a HEARTS360 Toolkit node. It tells you which guides to follow to reach the latest release, and it lists what changed in each release.
 
@@ -77,7 +78,7 @@ Open a release to read what changed in it.
 
 - **Send summary data (v2 format):** Your EHR can now send monthly patient counts for each facility straight to the national dashboard, without installing the Toolkit. You upload one zip with three files. The national dashboard adds up the numbers for every level above. See the [summary data file format (v2)](../send-data/format-v2/).
 
-  ![How v2 data gets from an EHR to the dashboard: the EHR counts patients, makes three files, zips them, uploads the zip to the SFTP folder, and the dashboard imports it and adds up the totals.](../../../assets/confluence/releases/v2-data-flow.png)
+  <Fig src="confluence/releases/v2-data-flow.png" alt={"How v2 data gets from an EHR to the dashboard: the EHR counts patients, makes three files, zips them, uploads the zip to the SFTP folder, and the dashboard imports it and adds up the totals."} caption={"How a v2 file travels from an EHR to the dashboard."} />
 
 **For the national dashboard (central node)**
 
@@ -85,7 +86,7 @@ Open a release to read what changed in it.
 - **Safer imports:** One broken zip no longer stops the import for every EHR. Before, a zip that couldn't be read, or a `source_key` written as a number, stopped the whole run.
 - **Clearer errors in Data source monitoring:** New checks catch common mistakes and say how to fix them, for example a zip name that doesn't match its `source_key`. For v2 files, every problem is listed with its line number. When a zip fails, **Data available?** now shows **No data** instead of **Available**.
 
-  ![Data source monitoring with two sources Received and one Failed. The error column gives the problem and its line number, and Data available? shows No data for the failed source.](../../../assets/confluence/releases/monitoring-failed-v2.png)
+  <Fig src="confluence/releases/monitoring-failed-v2.png" alt={"Data source monitoring with two sources Received and one Failed. The error column gives the problem and its line number, and Data available? shows No data for the failed source."} caption={"A failed source on Data source monitoring, with the reason in the Error column."} />
 
 **For leaf nodes**
 

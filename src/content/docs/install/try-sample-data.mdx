@@ -172,10 +172,11 @@ The patient numbers from the two leaf node files depend on the month in which yo
   | --- | --- | --- |
   | Screening | Adults eligible for screening | 210,000 |
   | Treatment | Estimated people with hypertension | 63,000 |
+  | Treatment | Cumulative registered patients | the leaf nodes' count for the month |
+  | Treatment | Patients under care | the leaf nodes' count for the month |
   | Treatment | Patients with BP controlled | the leaf nodes' count for the month |
 
 - **Adults screened** and **BP ≥ 140/90** say "No data", because the screening file has not been sent yet.
-- **Cumulative registered patients** and **Patients under care** show no count from the two sample leaf node files. These sample zips hold 22 keys, because they were made before the leaf node export added the two keys for these bars. A 0.8.0 leaf node sends 24 keys and fills both bars. See [Data for the cascade graphs](../../dashboards/cascades/#treatment-cascade-bars).
 
 <Shot id="location-tree" />
 

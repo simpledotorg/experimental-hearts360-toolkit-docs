@@ -38,7 +38,7 @@ This guide is for a national or state team that installs a central node for the 
 ## Before you start
 
 - Open **Terminal** on Mac or **PowerShell** on Windows.
-- Make sure **Docker Desktop** is running.
+- Make sure Docker is running: **Docker Desktop** on Windows or macOS, or the Docker service on a Linux server.
 - Make sure Git is installed, because the first step downloads the code with it.
 - Decide where people will reach the server. You will open port `3000` for the dashboards and port `2222` for file uploads in the last step.
 - Agree who does what between the EHR team and the central admin. See [National dashboard: who does what](../../national-dashboard/#who-does-what).
@@ -47,7 +47,7 @@ This guide is for a national or state team that installs a central node for the 
 
 <Steps>
 
-1. **Get the Central Node code.** Download the code and open its folder. The folder holds the settings file `.env`, the file `docker-compose.yml` that starts the services, and a folder for uploads.
+1. **Get the central node code.** Download the code and open its folder. The folder holds the settings file `.env`, the file `docker-compose.yml` that starts the services, and a folder for uploads.
 
    ```bash
    git clone https://github.com/simpledotorg/h360tk_central_dashboard.git
@@ -129,7 +129,7 @@ Leave `POSTGRES_PASSWORD` as it is in the repository. The database user `heart36
    docker ps
    ```
 
-   Wait until `postgres` shows `healthy`. The first start takes about 80 seconds. A new Central Node starts with a 0.8.0 database. You do not need to run the migration.
+   Wait until `postgres` shows `healthy`. The first start takes about 80 seconds. A new central node starts with a 0.8.0 database. You do not need to run the migration.
 
    Then check that the importer is on:
 
@@ -152,7 +152,7 @@ Leave `POSTGRES_PASSWORD` as it is in the repository. The database user `heart36
    - Confirm that the **Hypertension and Diabetes Program** dashboard opens and that the **Change location** tree appears at the top.
    - Open **Dashboards › Admin**.
    - Confirm that **Data source monitoring** and **Leaf Node - Monitoring Dashboard** are available.
-   - Open **Data source monitoring**. This is the monitoring view for a Central Node.
+   - Open **Data source monitoring**. This is the monitoring view for a central node.
 
    You should see an empty table. A source gets its row after the central node reads its first zip, so an empty page at this point is correct.
 

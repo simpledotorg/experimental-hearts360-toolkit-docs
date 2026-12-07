@@ -28,6 +28,7 @@ head:
 ---
 
 import { FileTree } from '@astrojs/starlight/components';
+import Fig from '../../../components/Fig.astro';
 
 This page describes version 2 of the summary data file. It is for senders who already send v2 files. New senders use the [summary data file format (v3)](../format-v3/).
 
@@ -43,7 +44,7 @@ New to sending data? See [Which format should my data follow?](../#which-format-
 
 ## How it works
 
-![How v2 data gets from your EHR to the dashboard in five steps: your EHR counts patients, you make the three files, zip them, upload the zip to the SFTP folder, and HEARTS360 imports it and adds up the totals.](../../../assets/confluence/format-v2/flow.png)
+<Fig src="confluence/format-v2/flow.png" alt={"How v2 data gets from your EHR to the dashboard in five steps: your EHR counts patients, you make the three files, zip them, upload the zip to the SFTP folder, and HEARTS360 imports it and adds up the totals."} caption={"How a v2 file travels from your EHR to the dashboard."} />
 
 1. Write `metadata.json`: who you are and which format you use.
 2. Write `orgunit.csv`: your list of places, such as region, district, primary health center (PHC) and sub health center (SHC).
@@ -59,7 +60,7 @@ Why the zip must hold every month, and what happens to earlier numbers if a new 
 
 Put the three files at the top of the zip. Don't put them inside a folder.
 
-![Correct: the three files sit at the top of the zip. Wrong: the files are inside a folder in the zip, and the zip is rejected with "metadata.json is missing".](../../../assets/confluence/format-v2/zip-files.png)
+<Fig src="confluence/format-v2/zip-files.png" alt={"Correct: the three files sit at the top of the zip. Wrong: the files are inside a folder in the zip, and the zip is rejected with \"metadata.json is missing\"."} caption={"The three files must sit at the top of the zip."} />
 
 <FileTree>
 - your_source_key.zip
@@ -80,7 +81,7 @@ Put the three files at the top of the zip. Don't put them inside a folder.
 
 This file says who sent the zip and which format it uses. Two fields are required.
 
-![An example metadata.json with notes on each field: import_export_version is always 2, source_key is your EHR's name in quotes, generated_at_epoch is recommended, and the other fields are for your records.](../../../assets/confluence/format-v2/metadata.png)
+<Fig src="confluence/format-v2/metadata.png" alt={"An example metadata.json with notes on each field: import_export_version is always 2, source_key is your EHR's name in quotes, generated_at_epoch is recommended, and the other fields are for your records."} caption={"An example metadata.json for v2."} />
 
 
 | Field | Required | Type | What to put |
@@ -109,7 +110,7 @@ HEARTS360 reads only `import_export_version`, `source_key` and `generated_at_epo
 
 This file lists every place in your system, from the top level down to the lowest level. One row per place. The header must be exactly `id,name,level,parent_id`.
 
-![A place tree from North Region down to two SHCs, next to the same places as rows in orgunit.csv. Each parent_id is the id of the place one level up.](../../../assets/confluence/format-v2/orgunit-tree.png)
+<Fig src="confluence/format-v2/orgunit-tree.png" alt={"A place tree from North Region down to two SHCs, next to the same places as rows in orgunit.csv. Each parent_id is the id of the place one level up."} caption={"How the place tree becomes rows in orgunit.csv."} />
 
 | Column | Required | Type | What to put |
 | --- | --- | --- | --- |
@@ -159,7 +160,7 @@ HEARTS360 adds up the numbers for each PHC, district and region itself. So the P
 
 Don't send rows for districts or regions at all, unless patients are registered there.
 
-![Correct: send 10 for PHC Riverside and 25 for each SHC, and HEARTS360 shows 60 for the PHC and the district. Wrong: send 60 as the PHC total, and the PHC and district show 110 because the SHC patients are counted twice.](../../../assets/confluence/format-v2/no-totals.png)
+<Fig src="confluence/format-v2/no-totals.png" alt={"Correct: send 10 for PHC Riverside and 25 for each SHC, and HEARTS360 shows 60 for the PHC and the district. Wrong: send 60 as the PHC total, and the PHC and district show 110 because the SHC patients are counted twice."} caption={"Send each count at its own place only, so that no patient is counted twice."} />
 
 **Columns.** The file has these four columns. Extra columns are ignored.
 
@@ -178,6 +179,7 @@ Don't send rows for districts or regions at all, unless patients are registered 
 - Write `0` when the count is zero. Rows with an empty `org_unit_id` or `value` are skipped without a warning.
 - Send `patients_registered.nb_new_patients` and `dm_patients_under_care.nb_new_dm_patients` for every place and every month, even when the count is 0. The registration charts (H5, D5) show a month only when this row exists.
 - Send all 22 keys. Each one feeds a dashboard chart. If a key is missing, that chart is empty.
+- A 0.8.0 central node also reads the 2 [Treatment cascade keys](../indicators/#treatment-cascade-keys-2). v2 accepts them. Without them, the **Cumulative registered patients** and **Patients under care** bars stay empty for your places.
 
 For a blank `value` compared with `0`, see [Do I send 0 or leave the value blank?](../common-questions/#do-i-send-0-or-leave-the-value-blank)
 
@@ -192,11 +194,11 @@ ref_month,org_unit_id,indicator_key,value
 2026-10-01,202,patients_category.nb_patients_controlled,9
 ```
 
-![Five rows of heart360_merged_indicators.csv with notes on each column: ref_month is the first day of the month, org_unit_id is the id from orgunit.csv, indicator_key is one of the 22 keys, and value is a whole number, with 0 written and never left blank.](../../../assets/confluence/format-v2/indicator-rows.png)
+<Fig src="confluence/format-v2/indicator-rows.png" alt={"Five rows of heart360_merged_indicators.csv with notes on each column: ref_month is the first day of the month, org_unit_id is the id from orgunit.csv, indicator_key is one of the 22 keys, and value is a whole number, with 0 written and never left blank."} caption={"Example rows of heart360_merged_indicators.csv."} />
 
 ## The 22 indicator keys
 
-These are the only keys the Hypertension and Diabetes dashboard uses: 8 for hypertension and 14 for diabetes. Each key has the form `<dataset>.<indicator>`. Copy the keys exactly as written, including the spelling `dm_patients_catagory`. The "Shown in" column points to the numbered charts in [Where each key shows on the dashboard](#where-each-key-shows-on-the-dashboard).
+These keys feed the charts of the Hypertension and Diabetes dashboard: 8 for hypertension and 14 for diabetes. The 2 Treatment cascade keys are listed on [Indicator keys and definitions](../indicators/#treatment-cascade-keys-2). Each key has the form `<dataset>.<indicator>`. Copy the keys exactly as written, including the spelling `dm_patients_catagory`. The "Shown in" column points to the numbered charts in [Where each key shows on the dashboard](#where-each-key-shows-on-the-dashboard).
 
 ### How to count
 
@@ -250,7 +252,7 @@ Patients with a diabetes diagnosis. Blood sugar is controlled when the last read
 
 The labels below match the "Shown in" column of the key tables.
 
-![The Hypertension tab with each chart labelled H1 to H7.](../../../assets/confluence/format-v2/htn-labeled.png)
+<Fig src="confluence/format-v2/htn-labeled.png" alt={"The Hypertension tab with each chart labelled H1 to H7."} caption={"The Hypertension tab, with each chart numbered H1 to H7."} />
 
 | Label | Chart |
 | --- | --- |
@@ -262,7 +264,7 @@ The labels below match the "Shown in" column of the key tables.
 | H6 | % 12 month lost to follow-up |
 | H7 | Details table for the places one level down |
 
-![The Diabetes tab with each chart labelled with its D number from the table below.](../../../assets/confluence/format-v2/dm-labeled.png)
+<Fig src="confluence/format-v2/dm-labeled.png" alt={"The Diabetes tab with each chart labelled with its D number from the table below."} caption={"The Diabetes tab, with each chart numbered D1 to D7."} />
 
 | Label | Chart |
 | --- | --- |
@@ -295,7 +297,7 @@ The labels below match the "Shown in" column of the key tables.
 1. **Wait for the next import.** See [How long until my data shows on the dashboard?](../common-questions/#how-long-until-my-data-shows-on-the-dashboard)
 2. **Check the result in the sandbox.** Log in to the sandbox national dashboard and open **Dashboards › Admin › Data source monitoring**. Find your `source_key`. **Received** means your data loaded: open the Hypertension and Diabetes dashboard and check that the numbers match your EHR. **Failed** means the Error column says what to fix.
 
-   ![Data source monitoring with three sources: two show Received and one shows Failed, with the reason in the Error column.](../../../assets/confluence/format-v2/monitoring.png)
+   <Fig src="confluence/format-v2/monitoring.png" alt={"Data source monitoring with three sources: two show Received and one shows Failed, with the reason in the Error column."} caption={"Data source monitoring after an import."} />
 3. **When the sandbox looks right**, tell the national dashboard admin. They'll switch you to the live national dashboard.
 
 ## If your import fails

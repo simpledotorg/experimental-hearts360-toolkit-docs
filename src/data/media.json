@@ -39,7 +39,7 @@
     "kind": "screenshot",
     "ext": "png",
     "caption": "A leaf node dashboard after the first upload.",
-    "alt": "The Hypertension tab of a leaf node dashboard, starting with Program management indicators."
+    "alt": "The Hypertension tab of a leaf node dashboard, with Change location, the Hypertension, Diabetes and Overdue list tabs, and the Program management indicators, starting with Hypertension treatment outcomes."
   },
   "monitoring-overview": {
     "kind": "screenshot",
@@ -92,14 +92,14 @@
   "monitoring-broken-yaml": {
     "kind": "screenshot",
     "ext": "png",
-    "caption": "After a mistake in mapping.yaml.",
-    "alt": "Data source monitoring after a broken mapping.yaml, with a note on each source in the Org unit mapping column."
+    "caption": "After a mistake in mapping.yaml, every source says Default and the page shows no message.",
+    "alt": "Data source monitoring after a broken mapping.yaml. Every source keeps its earlier status, the Org unit mapping column says Default for each source, and there is no error message."
   },
   "leaf-export-status": {
     "kind": "screenshot",
     "ext": "png",
-    "caption": "Where a leaf node shows a failed export.",
-    "alt": "The Leaf Node Monitoring Dashboard with a failed export in the Last export status card."
+    "caption": "An example of a failed export: the first export worked, then the SFTP password was changed and the next one failed. The failure reason is one of the messages in the tables below.",
+    "alt": "The Leaf Node Monitoring Dashboard. Last export status says Failed. The Recent export attempts table has two rows: a Success, then a Failed attempt with the failure reason SFTP login rejected, check credentials."
   },
   "location-tree": {
     "kind": "screenshot",
@@ -206,25 +206,25 @@
   "refresh-initial-state": {
     "kind": "screenshot",
     "ext": "png",
-    "caption": "Before the first refresh: Overall Status is Idle.",
-    "alt": "The top of the Data Refresh Dashboard with four cards: Overall Status Idle, Last Refreshed Loading, Last Refresh Duration 0 s and Success Rate 0%, and a blue Refresh Dashboard button below them."
+    "caption": "Before the first refresh, Overall Status is Idle.",
+    "alt": "The Data Refresh Dashboard before the first refresh. The four cards read Overall Status Idle (Waiting for first run), Last Refreshed Loading, Last Refresh Duration 0 s and Success Rate 0%. Below them are a blue Refresh Dashboard button and the empty Refresh Time and Refresh Age charts."
   },
   "refresh-queued": {
     "kind": "screenshot",
     "ext": "png",
-    "caption": "After you click Refresh Dashboard, the status is Queued and the button is greyed out.",
-    "alt": "The Data Refresh Dashboard with Overall Status Queued and an orange button that says Refresh in queue."
+    "caption": "After you click Refresh Dashboard, the status is Queued and the button says Refresh in queue.",
+    "alt": "The Data Refresh Dashboard with Overall Status Queued (Refresh queued, waiting to start) and an orange button that says Refresh in queue."
   },
   "refresh-success": {
     "kind": "screenshot",
     "ext": "png",
-    "caption": "A finished refresh: Overall Status is All Good.",
-    "alt": "The Data Refresh Dashboard with Overall Status All Good, the date and time of the last refresh, a duration of 0.2 s and a success rate of 100%, above the Refresh Time and Refresh Age charts."
+    "caption": "A finished refresh: Overall Status is All Good, with the time of the refresh and how long it took.",
+    "alt": "The top of the Data Refresh Dashboard after a refresh. Overall Status says All Good, Last Refreshed shows the date and time, and Last Refresh Duration is 0.7 s."
   },
   "refresh-access-denied": {
     "kind": "screenshot",
     "ext": "png",
     "caption": "What a user who is not an admin sees.",
-    "alt": "The Data Refresh Dashboard with a red banner that says Access Denied: You must be a admin to view this page, and nothing else below the heading."
+    "alt": "The Data Refresh Dashboard for a user who is not an admin. A red banner says Access Denied: You must be a admin to view this page. There are no cards and no Refresh Dashboard button, and the Refresh Time and Refresh Age charts are empty."
   }
 }

@@ -22,27 +22,28 @@ head:
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import Fig from '../../../components/Fig.astro';
 
 :::note
 This guide is for an older release. Use it only as a step on the way to 0.8.0. The latest release is [Release 0.8.0](../0-8-0/).
 :::
 
-**Quick summary:** Version 0.7.0 lets the national dashboard (Central Node) accept monthly patient counts sent straight from an EHR, in the new v2 zip format. It also makes imports safer and error messages clearer. **There's no database change and no migration script.** You only change the version number. This guide applies to both **Leaf Nodes** and **Central Nodes**.
+**Quick summary:** Version 0.7.0 lets the national dashboard (central node) accept monthly patient counts sent straight from an EHR, in the new v2 zip format. It also makes imports safer and error messages clearer. **There's no database change and no migration script.** You only change the version number. This guide applies to both **leaf nodes** and **central nodes**.
 
 ## Overview
 
 | Area | In 0.6.1 | In 0.7.0 | Applies to |
 | --- | --- | --- | --- |
-| Data the national dashboard accepts | Zips from HEARTS360 Toolkit Leaf Nodes (v1 format) | v1 zips, and v2 zips sent straight from an EHR | Central |
+| Data the national dashboard accepts | Zips from HEARTS360 Toolkit leaf nodes (v1 format) | v1 zips, and v2 zips sent straight from an EHR | Central |
 | One broken zip | Could stop the import for every EHR | Fails on its own. Other zips still import. | Central |
 | Error messages | Basic checks only | New checks with clear fixes, such as "name the file ehr-daffodil.zip". v2 errors list every problem with its line number. | Central |
 | **Data available?** column after a failed zip | Could still say **Available** | Says **No data** | Central |
 | **New rule:** zip name must match `source_key` | Not checked | A zip named differently fails | Central |
-| Leaf Node dashboards, uploads and exports | No change | No change | Leaf |
+| Leaf node dashboards, uploads and exports | No change | No change | Leaf |
 | Database | No change | No change | Both |
 | `.env` and `docker-compose.yml` | No change | Only `HEART360TK_VERSION` changes | Both |
 
-**Leaf Nodes see no change in 0.7.0.** We recommend you upgrade anyway, so your Leaf Node and the national dashboard run the same version.
+**Leaf nodes see no change in 0.7.0.** We recommend you upgrade anyway, so your leaf node and the national dashboard run the same version.
 
 To learn about the v2 format, see [Summary data file format (v2)](../../send-data/format-v2/#how-it-works).
 
@@ -76,7 +77,7 @@ cp .env .env.0.6.1.bak
 
 ## Upgrade steps
 
-Leaf Nodes and Central Nodes follow the same steps.
+Leaf nodes and central nodes follow the same steps.
 
 <Steps>
 
@@ -128,17 +129,17 @@ Leaf Nodes and Central Nodes follow the same steps.
 * [ ] The Hypertension and Diabetes dashboard opens and shows the same number you wrote down in step 1.
 * [ ] Users, teams and permissions are unchanged.
 
-### Leaf Node only
+### Leaf node only
 
 * [ ] The Overdue Patient List shows patients for a user with patient-level access.
 * [ ] FileBrowser login works, and a test file uploads and is processed once.
 
-### Central Node only
+### Central node only
 
 * [ ] The Overdue list tab is hidden.
 * [ ] Open **Dashboards › Admin › Data source monitoring** and click **Force import**. Each source shows **Received**, or **Failed** with a reason in the Error column.
 
-![Data source monitoring after a Force import: two sources show Received and one shows Failed, with the reason in the Error column.](../../../assets/confluence/upgrade-0-7-0/data-source-monitoring.png)
+<Fig src="confluence/upgrade-0-7-0/data-source-monitoring.png" alt={"Data source monitoring after a Force import: two sources show Received and one shows Failed, with the reason in the Error column."} caption={"Data source monitoring after a Force import."} />
 
 ## Troubleshooting
 
@@ -147,7 +148,7 @@ Leaf Nodes and Central Nodes follow the same steps.
 | Will I lose data, users or permissions? | No. 0.7.0 doesn't change the database. Back up first anyway. |
 | Containers don't start | Run `docker compose ps` and `docker compose logs --tail=100` to find the error. |
 | `docker compose pull` says the image isn't found | Check the version line in `.env` is exactly `HEART360TK_VERSION=0.7.0`, with no spaces. |
-| A source that worked in 0.6.1 now shows **Failed** with `does not match source_key` | 0.7.0 checks that the zip name matches `source_key`. Rename the zip as the message says. Leaf Nodes already name their zips this way, so this only affects zips made or renamed by hand. |
+| A source that worked in 0.6.1 now shows **Failed** with `does not match source_key` | 0.7.0 checks that the zip name matches `source_key`. Rename the zip as the message says. Leaf nodes already name their zips this way, so this only affects zips made or renamed by hand. |
 | Dashboards don't open | Run `docker restart grafana` and reload the page. |
 | The upgrade can't be fixed | Roll back (next section). |
 
@@ -187,7 +188,7 @@ docker compose up -d
 
 * [ ] `HEART360TK_VERSION` in `.env` is `0.6.1`.
 * [ ] Dashboards open and show your data.
-* [ ] Central Node: v2 zips now fail. That's expected on 0.6.1.
+* [ ] Central node: v2 zips now fail. That's expected on 0.6.1.
 
 ## Next step
 

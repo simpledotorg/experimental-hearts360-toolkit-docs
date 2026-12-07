@@ -46,3 +46,17 @@
 .sl-markdown-content .shot-pair > figure.shot {
 	margin-top: 0;
 }
+
+/* Home page hero. The cascade image is wide, so it sits under the text at the
+   full width of the content column instead of in Starlight's narrow side slot. */
+.hero {
+	grid-template-columns: 100%;
+	padding-block: 1.5rem 1rem;
+}
+.hero > img {
+	order: 2;
+	width: 100%;
+	max-width: 100%;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.5rem;
+}

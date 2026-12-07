@@ -16,8 +16,8 @@ keywords:
   - "readme"
   - "quotes"
   - "leading plus"
-  - "Missing central mapping"
-  - "Unmapped by design"
+  - "Default"
+  - "no mapping rule"
   - "is this an error"
 head:
   - tag: meta
@@ -27,7 +27,7 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: ".tmp, temporary file, capital letters, .ZIP, BOM, extra column, uploaded twice, same file again, empty folder, readme, quotes, leading plus, Missing central mapping, Unmapped by design, is this an error"
+      content: ".tmp, temporary file, capital letters, .ZIP, BOM, extra column, uploaded twice, same file again, empty folder, readme, quotes, leading plus, Default, no mapping rule, is this an error"
 ---
 
 Some situations look like a problem, but the central node handles them as normal. You do not need to fix anything unless the last column says so.
@@ -75,5 +75,5 @@ Some situations look like a problem, but the central node handles them as normal
 | --- | --- | --- |
 | A source that is allowed to send a restricted indicator, or an indicator that nobody has reserved | It is imported with no message. | No. |
 | In a v3 zip, two sources send different indicators for the same place | Sharing a place is allowed when the indicators differ. | No. |
-| `mapping.yaml` has rules, but none for this source | The places load as sent, and the note on the source is **Missing central mapping**. | Only if you expected a rule for this source. Check the source key in `mapping.yaml`. |
-| There is no `mapping.yaml`, or it is empty | Everything loads as sent, and the note on the source is **Unmapped by design**. | No. |
+| `mapping.yaml` has rules, but none for this source | The places load as sent, and the Org unit mapping column says **Default** for this source. | Only if you expected a rule for this source. Check the source key in `mapping.yaml`. |
+| There is no `mapping.yaml`, or it is empty | Everything loads as sent, and the Org unit mapping column says **Default** for every source. | No. |

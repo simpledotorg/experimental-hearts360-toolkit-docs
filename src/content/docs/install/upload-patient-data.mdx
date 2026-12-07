@@ -161,7 +161,7 @@ So **no manual trigger is required**: uploading the file is enough.
 
 ### Important Notes
 
-- Ensure `FTP_PASSIVE_IP` is correctly set in your `.env`:
+- Check that `FTP_PASSIVE_IP` is set correctly in your `.env`:
     - `127.0.0.1` → for local usage
     - Your Host IP → for network access
 - Passive ports `50000–50100` must be open if accessing from outside
@@ -203,7 +203,7 @@ This setup generates a file with your own logic, uploads it to the FTP server an
    FILE_NAME="file_$(date +%F).xlsx"
    FILE_PATH="$BASE_DIR/$FILE_NAME"
 
-   # Ensure output directory exists
+   # Create the output folder if it does not exist
    mkdir -p "$BASE_DIR"
 
    # -------------------------------

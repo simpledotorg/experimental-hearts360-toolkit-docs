@@ -29,6 +29,7 @@ head:
 ---
 
 import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Fig from '../../../../components/Fig.astro';
 
 This guide walks you through upgrading the HEARTS360 Toolkit from v0.7.0 to v0.8.0.
 
@@ -40,7 +41,7 @@ To read what changes in this release before you start, see [Release 0.8.0](../#n
 
 - You are on v0.7.0 and all services are running.
 - You can open a terminal (Mac or Linux) or PowerShell (Windows).
-- Docker Desktop is running.
+- Docker is running: Docker Desktop on Windows or macOS, or the Docker service on a Linux server.
 
 You back up the database in Step 2 and your settings in Step 3. If the upgrade fails, you can use it to [roll back to 0.7.0](../roll-back/).
 
@@ -49,8 +50,6 @@ You back up the database in Step 2 and your settings in Step 3. If the upgrade f
 
 **On a central node, check your sources before you stop the containers.** Before the first import after the upgrade, check that every source's latest zip is on the upload server and that no source is paused. Open **Dashboards › Admin › Data source monitoring** to check. The first import after the upgrade loads every source again. See [Pause a source](../../../admin/data-sources/#pause-a-source).
 :::
-
-{/* TODO(verify): confirm on the final build whether this pre-import check is still needed (site-plan verify_on_final_build, item paused-source). */}
 
 If your node is on a version older than 0.7.0, this guide is not your first step. See [Find your upgrade path](../../#find-your-upgrade-path).
 
@@ -124,7 +123,7 @@ Follow Steps 1 to 9 on every node, leaf or central. After Step 9, a leaf node go
 
    Wait until postgres, grafana, importer, and exporter all show Up before continuing.
 
-   ![docker ps output: the grafana, importer, exporter and postgres containers all show Up, and each HEARTS360 image name ends in 0.8.0.](../../../../assets/confluence/upgrade-0-8-0/docker-ps.png)
+   <Fig src="confluence/upgrade-0-8-0/docker-ps.png" alt={"docker ps output: the grafana, importer, exporter and postgres containers all show Up, and each HEARTS360 image name ends in 0.8.0."} caption={"Every HEARTS360 container is Up and runs 0.8.0."} />
 
    A central node that was installed from the published images has no exporter container, so you will not see one there. You should see `0.8.0` at the end of each HEARTS360 image name in the IMAGE column.
 
@@ -208,7 +207,7 @@ Do these two steps on a central node only. A leaf node skips them.
 
     **Rules**
 
-    - The names under `allowed_sources` must match the `SOURCE_KEY` values set in the sending leaf nodes' `.env` files.
+    - The names under `allowed_sources` must match the `source_key` in each sending source's `metadata.json`, spelled the same way. For a leaf node, this is the `SOURCE_KEY` in its `.env` file.
     - If a source sends an indicator it is not allowed to send, those indicators are left out and a warning names them on the Data source monitoring page. The rest of the file is still imported.
     - Do not change anything else in `mapping.yaml`.
 
@@ -249,7 +248,7 @@ Log in to Grafana at `http://<your-host>:3000/`.
   <TabItem label="On a leaf node">
     - Check the new zip file on the SFTP upload path the exporter uses.
     - The zip contains `indicators.csv`, not the old `heart360_merged_indicators.csv`.
-    - Open **Dashboards › Admin › Leaf Node — Monitoring Dashboard** and wait for the next export. A new row appears in Recent export attempts, and the cards show Last export status, Last export attempt, and Last successful export.
+    - Open **Dashboards › Admin › Leaf Node - Monitoring Dashboard** and wait for the next export. A new row appears in Recent export attempts, and the cards show Last export status, Last export attempt, and Last successful export.
     - The Hypertension tab has no Overview indicators row. Screening cascade, Treatment cascade, and Patients protected from heart attacks and strokes are all hidden on a leaf node. The tab starts straight at Program management indicators.
 
     If the export shows as failed, see [Leaf node export errors](../../../fix/leaf-export-errors/).

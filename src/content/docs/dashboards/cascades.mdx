@@ -56,8 +56,8 @@ The **Given starter medicine** bar shows only when the screening file has a valu
 | Bar | Indicator key | Sent by | Format |
 | --- | --- | --- | --- |
 | Estimated people with hypertension | [`population.eligible_18plus`](../../send-data/indicators/#population-indicators-v3-only) and [`population.htn_prevalence_pct`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
-| Cumulative registered patients | [`patients_registered.cumulative_number_of_patients`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v2 or v3 |
-| Patients under care | [`patients_category.nb_patients_under_care`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v2 or v3 |
+| Cumulative registered patients | [`patients_registered.cumulative_number_of_patients`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v1, v2 or v3 |
+| Patients under care | [`patients_category.nb_patients_under_care`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v1, v2 or v3 |
 | Patients with BP controlled | [`patients_category.nb_patients_controlled`](../../send-data/indicators/#hypertension-indicators-8) | Leaf nodes and EHRs | v1, v2 or v3 |
 
 **The estimate is calculated, not sent.** For each place, the central node multiplies the eligible population by the prevalence and divides by 100: `population.eligible_18plus × population.htn_prevalence_pct ÷ 100`. It uses the two values for the same month. For example, 10,000 adults with a prevalence of `30` give an estimate of 3,000.

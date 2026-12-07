@@ -94,9 +94,12 @@ Do these steps on each node you roll back.
 
 ## What the roll back does and does not undo
 
-The restore puts your numbers back as they were when you took the backup. The table and the column that 0.8.0 added stay in the database. Version 0.7.0 does not use them, so they do no harm and you do not need to remove them.
+The restore puts your numbers back as they were when you took the backup. It replaces every table that is in the backup and leaves other tables alone. The 0.8.0 migration made two changes to the database:
 
-Why restore the database as well as the code? v0.8.0 adds a table and a column. Reverting the code alone leaves them behind. They would not cause a problem, but restoring the backup returns the database to its original state.
+- It added the column `loaded_signature` to `heart360tk_reporting.import_source_control`. That table is in the backup, so the restore replaces it and the column is gone.
+- It added the table `heart360tk_reporting.indicator_metrics`, which holds the numbers from version 3 files. That table is not in the backup, so it stays. Version 0.7.0 does not read it, so you do not need to remove it. The next upgrade to 0.8.0 keeps it as it is.
+
+Restore the database as well as the code. If you put back only the 0.7.0 code, the 0.8.0 column and table stay, and the numbers imported after the upgrade stay with them.
 
 If you added a `restricted_indicator_groups` block to `mapping.yaml` in Step 10 of the upgrade, putting back your saved settings does not remove it. Version 0.7.0 was not written to read this block. Before you start everything in step 5 on this page, put a `#` in front of each line of the block. You can remove the `#` signs again at the next upgrade.
 

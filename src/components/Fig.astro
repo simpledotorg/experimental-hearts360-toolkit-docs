@@ -1,0 +1,24 @@
+---
+// An image from src/assets (for example the Confluence images) with alt text and a caption.
+// src is the path under src/assets, such as "confluence/format-v2/flow.png".
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	src: string;
+	alt: string;
+	caption: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/**/*.{png,jpg,jpeg,webp,gif,svg}', {
+	eager: true,
+});
+const image = files[`../assets/${src}`]?.default;
+if (!image) throw new Error(`Fig: no image at src/assets/${src}`);
+---
+
+<figure class="shot">
+	<Image src={image} alt={alt} />
+	<figcaption>{caption}</figcaption>
+</figure>

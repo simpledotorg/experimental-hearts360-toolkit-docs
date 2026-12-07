@@ -81,14 +81,12 @@ The source shows Received and no message, but some or all of its numbers do not 
 
 | What happened | Why the numbers are missing | What to do |
 | --- | --- | --- |
-| A v3 zip whose `metadata.json` still says `"import_export_version": 1` | The zip is read as version 1, so `indicators.csv` is ignored. The places load, but the numbers do not. | Set `import_export_version` to `3` and send the zip again. |
+| A v3 zip whose `metadata.json` still says `"import_export_version": 1` | The zip is read as version 1, so `indicators.csv` is ignored. The places load, but the numbers do not. If another source already sends the same places, the zip fails instead, with a `Mapping conflict` message that does not mention the version. | Set `import_export_version` to `3` and send the zip again. |
 | A key in `includeIndicators` that is a misspelling of a standard key | The central node stores it as a new indicator that no graph reads. | Copy each key from the [indicator list](../../send-data/indicators/) and send the zip again. If the wrong key was already imported, ask the admin to purge the source. |
 | The source shows Received with a warning about restricted indicators | The named indicators were left out on purpose. Everything else loaded. | See [Warnings about restricted indicators](../file-errors/#warnings-about-restricted-indicators). |
 | A key is listed in `includeIndicators`, but `indicators.csv` has no rows for it | The source's earlier numbers for that key are removed, and nothing replaces them. | Send the rows for that key, or take the key off the list. |
 | Totals for a district or a region are sent for a standard key, on top of the facilities | The dashboard adds up the levels itself, so the same patients are counted twice. | Send each standard key at facility level only. See [Count each patient once](../../send-data/format-v2/#count-each-patient-once-where-they-are-registered). |
 | The new zip holds only the latest month | Each zip replaces everything the source sent before, so the earlier months are gone. | Send all months in every zip. See [Do I send all months every time?](../../send-data/common-questions/#do-i-send-all-months-every-time) |
-
-{/* TODO(verify): rows 1 and 2 describe the tested build. Confirm on the final build whether these two mistakes are now refused with a message (site-plan verify_on_final_build). */}
 
 ## My check says the outcome counts are more than the eligible patients
 

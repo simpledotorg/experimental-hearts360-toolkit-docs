@@ -44,7 +44,7 @@ You have your source key and the upload details for the central node. If you do 
 
 ## What's new in v3
 
-v3 extends v2. The file layout is almost the same. The one big change is that **indicator keys are no longer fixed in the protocol**. v2 rejected anything outside its 22 fixed indicator keys, so every new indicator needed a new protocol version. In v3 the sender declares its own indicator keys in `metadata.json`, and the central node accepts them.
+v3 extends v2. The file layout is almost the same. The one big change is that **indicator keys are no longer fixed in the protocol**. v2 accepts only keys that name a column of the older reporting tables, so every new kind of indicator needed a new protocol version. In v3 the sender declares its own indicator keys in `metadata.json`, and the central node accepts them.
 
 <details>
 <summary>Compare v2 and v3, for senders who know v2</summary>
@@ -53,7 +53,7 @@ v3 extends v2. The file layout is almost the same. The one big change is that **
 | --- | --- | --- |
 | `import_export_version` | `2` | `3` |
 | Indicators file | `heart360_merged_indicators.csv` | `indicators.csv`. The format inside is unchanged. |
-| Indicator keys | The 22 fixed keys only | Any key listed in `includeIndicators`, including the screening and population keys |
+| Indicator keys | Only keys that name a column of the older reporting tables, such as the 22 core indicators and the 2 Treatment cascade keys | Any key listed in `includeIndicators`, including the screening and population keys |
 | `includeIndicators` in `metadata.json` | Not used | Required. It lists every indicator key in `indicators.csv`. A key in `indicators.csv` that is not in the list refuses the whole zip. See [Every key must be in includeIndicators](#every-key-must-be-in-includeindicators). |
 
 </details>
@@ -188,16 +188,16 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
 
 <Tabs>
   <TabItem label="EHR or leaf node">
-    A Toolkit leaf node sends every indicator it tracks. A 0.8.0 leaf node lists 24 keys in `includeIndicators`: the 22 core indicators and the two [Treatment cascade keys](../indicators/#treatment-cascade-keys-2). This sample zip lists 22, because it was made before those two keys were added.
+    A Toolkit leaf node sends every indicator it tracks. A 0.8.0 leaf node lists 24 keys in `includeIndicators`: the 22 core indicators and the two [Treatment cascade keys](../indicators/#treatment-cascade-keys-2).
 
     ```json title="leaf_node_1.zip › metadata.json"
     {
       "import_export_version": 3,
       "source_key": "leaf_node_1",
       "source_h360tk_version": "dev-0.8.0",
-      "generated_at": "2026-12-07 05:37:15 UTC",
-      "generated_at_epoch": 1796621835,
-      "generation_duration_seconds": 0.11,
+      "generated_at": "2026-12-07 19:02:05 UTC",
+      "generated_at_epoch": 1796670125,
+      "generation_duration_seconds": 0.1,
       "facility_count": 2,
       "patient_count": 37,
       "includeIndicators": [
@@ -220,7 +220,9 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
         "patients_category.nb_patients_newly_registered",
         "patients_category.nb_patients_no_visit",
         "patients_category.nb_patients_uncontrolled",
+        "patients_category.nb_patients_under_care",
         "patients_category.total_number_of_patients",
+        "patients_registered.cumulative_number_of_patients",
         "patients_registered.nb_new_patients",
         "patients_under_care.nb_patients_under_care"
       ]
@@ -238,6 +240,7 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
     ```csv title="leaf_node_1.zip › indicators.csv (first rows)"
     ref_month,org_unit_id,indicator_key,value
     2026-12-01,123,patients_category.total_number_of_patients,10
+    2026-12-01,123,patients_category.nb_patients_under_care,9
     2026-12-01,123,patients_category.nb_patients_newly_registered,3
     2026-12-01,123,patients_category.nb_patients_lost_to_follow_up,1
     2026-12-01,123,patients_category.nb_patients_no_visit,2
@@ -319,7 +322,7 @@ Start from a template, or check a sample zip on a test central node before you b
 | [metadata.json](../../downloads/metadata.json) | A v3 `metadata.json` to copy. Change `source_key` and the list in `includeIndicators`. |
 | [orgunit.csv](../../downloads/orgunit.csv) | A list of two provinces and six districts, with the header row. |
 | [indicators.csv](../../downloads/indicators.csv) | Screening numbers for two months, with the header row. |
-| [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 22 core indicators. They were made before the leaf node export added the two Treatment cascade keys. |
+| [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 24 keys a 0.8.0 leaf node sends. |
 | [screening_indicators.zip](../../downloads/screening_indicators.zip) | A screening source zip. |
 | [eligible_population_and_prevelance.zip](../../downloads/eligible_population_and_prevelance.zip) | A population source zip. |
 

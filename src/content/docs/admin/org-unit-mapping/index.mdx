@@ -35,6 +35,7 @@ head:
 import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import Shot from '../../../../components/Shot.astro';
 import Video from '../../../../components/Video.astro';
+import Fig from '../../../../components/Fig.astro';
 
 <figure class="loom-embed">
   <div style="position: relative; padding-bottom: 56.25%; height: 0;">
@@ -55,7 +56,7 @@ import Video from '../../../../components/Video.astro';
 
 This page is for the admin of a central node. When a district or facility shows at the wrong level, under the wrong parent or twice on the national dashboard, you fix it with rules in `config/orgunit_mapping/mapping.yaml`. A rule can move a place, add a level that the source does not send, or change the name that is shown. You check the result on **Data source monitoring** and in the location filter. Different sources organise their places differently, which is why these problems happen.
 
-![Without mapping: Greenfield District and its facilities sit at the top level next to the regions, although they belong under North Region. With mapping.yaml: Greenfield District sits under North Region, and Lakeside District under South Region.](../../../../assets/confluence/org-unit-mapping/without-and-with-mapping.png)
+<Fig src="confluence/org-unit-mapping/without-and-with-mapping.png" alt={"Without mapping: Greenfield District and its facilities sit at the top level next to the regions, although they belong under North Region. With mapping.yaml: Greenfield District sits under North Region, and Lakeside District under South Region."} caption={"The location tree without and with mapping.yaml."} />
 
 <Video id="mapping-walkthrough" />
 
@@ -93,7 +94,7 @@ Places form a tree. The top is level 1, for example a region, and the facilities
    - Open `metadata.json` and copy the value of `source_key` exactly. It is the first line of your rule. If it is wrong, the rule does nothing and no message tells you why.
    - Open `orgunit.csv` and find the row of the place you want to change. Copy the number in its `id` column. The same name can appear at two levels, so check the `level` column before you copy.
 
-   ![orgunit.csv open in a spreadsheet. The row for Greenfield District is highlighted, with the note "Use this ID in your mapping" pointing at its id, 12.](../../../../assets/confluence/org-unit-mapping/orgunit-csv-id.png)
+   <Fig src="confluence/org-unit-mapping/orgunit-csv-id.png" alt={"orgunit.csv open in a spreadsheet. The row for Greenfield District is highlighted, with the note \"Use this ID in your mapping\" pointing at its id, 12."} caption={"Find the id of the place in orgunit.csv."} />
 
    <Shot id="mapping-find-id" />
 
@@ -101,9 +102,9 @@ Places form a tree. The top is level 1, for example a region, and the facilities
 
    On **Data source monitoring**, tick the box next to that source only and press the purge button. This removes its data and the wrongly placed entries with it. If you skip this step, the old place stays in the location list and it looks as if your rule did not work. See [Purge a source](../data-sources/#purge-a-source).
 
-   ![Data source monitoring: one row for each source, with a tick box, the Data flow switch and the Org unit mapping column.](../../../../assets/confluence/org-unit-mapping/monitoring-mapping-column.png)
+   <Shot id="monitoring-overview" />
 
-   ![The Force import and Purge everything buttons at the top right of Data source monitoring.](../../../../assets/confluence/org-unit-mapping/force-import-purge-buttons.png)
+   <Fig src="confluence/org-unit-mapping/force-import-purge-buttons.png" alt={"The Force import and Purge everything buttons at the top right of Data source monitoring."} caption={"The Force import and Purge everything buttons."} />
 
 4. **Write the rule and save the file.**
 
@@ -113,7 +114,7 @@ Places form a tree. The top is level 1, for example a region, and the facilities
      <TabItem label="A place is at the wrong level">
        Greenfield District belongs inside North Region, but the source sent it at the top. Anyone who filters by North Region does not see its patients.
 
-       ![From the EHR, Greenfield District is at level 1 with its health centre and health post below it. After mapping, North Region is level 1 and Greenfield District moves to level 2, with everything below it one level down.](../../../../assets/confluence/org-unit-mapping/wrong-level.png)
+       <Fig src="confluence/org-unit-mapping/wrong-level.png" alt={"From the EHR, Greenfield District is at level 1 with its health centre and health post below it. After mapping, North Region is level 1 and Greenfield District moves to level 2, with everything below it one level down."} caption={"A rule that moves a district under its region."} />
 
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Put Greenfield District underneath North Region.
@@ -130,7 +131,7 @@ Places form a tree. The top is level 1, for example a region, and the facilities
      <TabItem label="The same place shows twice">
        Two sources send the same region with different capital letters, so the dashboard treats them as two places and splits the patients between them. Write a rule only for the source that spelled it differently.
 
-       ![From the EHR, the region arrives as NORTH REGION. After mapping, it shows as North Region.](../../../../assets/confluence/org-unit-mapping/same-place-twice.png)
+       <Fig src="confluence/org-unit-mapping/same-place-twice.png" alt={"From the EHR, the region arrives as NORTH REGION. After mapping, it shows as North Region."} caption={"A rule that fixes how a place name is written."} />
 
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Send this source's data to the place already called "North Region".
@@ -145,7 +146,7 @@ Places form a tree. The top is level 1, for example a region, and the facilities
      <TabItem label="A name is unclear">
        A facility is named after its area, so "Riverside" could mean the area or the health centre. This rule changes the name that is shown. The place stays where it is, because the rule has no hierarchy line.
 
-       ![From the EHR, a level 3 place is called Riverside. After mapping, the same place is called Riverside Health Centre and stays under Greenfield District.](../../../../assets/confluence/org-unit-mapping/unclear-name.png)
+       <Fig src="confluence/org-unit-mapping/unclear-name.png" alt={"From the EHR, a level 3 place is called Riverside. After mapping, the same place is called Riverside Health Centre and stays under Greenfield District."} caption={"A rule that gives a place a clearer name."} />
 
        ```yaml title="config/orgunit_mapping/mapping.yaml"
        # Show a clearer name. Nothing moves.
@@ -176,17 +177,14 @@ If the result looks wrong, put a `#` in front of each line of your rule and impo
 
 ## What the Org unit mapping column means
 
-The **Org unit mapping** column on Data source monitoring shows one note for each source.
+The **Org unit mapping** column on Data source monitoring shows one of two labels for each source.
 
-| Note | What it means |
+| Label | What it means |
 | --- | --- |
-| Mapped | Your rules for this source are used. |
-| Missing central mapping | The file has rules for other sources and none for this one. It is imported as sent, which is usually fine. |
-| Unmapped by design | There is no mapping file, or it is empty. |
-| Invalid mapping rule | The file has a mistake, and nothing is imported for any source. See [Messages about mapping.yaml](../../fix/admin-errors/#messages-about-mappingyaml). |
-| Not imported yet | This source failed, usually because of a mapping conflict. The Error column says why. |
+| Manually mapped | `mapping.yaml` has rules for this source, and they are used. |
+| Default | `mapping.yaml` has no rules for this source, so its places are imported as sent. This is usually fine. |
 
-{/* TODO(verify): the test node screenshot shows "Default" in this column, and the old page also used "Manually mapped". Confirm the exact labels on the final build and correct this table (backlog: mapping-column-labels, P1). */}
+If `mapping.yaml` has a mistake, every source shows **Default** and the page shows no message. See [Messages about mapping.yaml](../../fix/admin-errors/#messages-about-mappingyaml).
 
 ## Rules that keep the file safe
 

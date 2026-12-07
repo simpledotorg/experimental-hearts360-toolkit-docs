@@ -5,7 +5,7 @@ sidebar:
   label: "Importer errors (for admins)"
 keywords:
   - "mapping.yaml error"
-  - "Invalid mapping rule"
+  - "mapping.yaml mistake"
   - "not valid YAML"
   - "importer log"
   - "docker compose logs importer"
@@ -15,7 +15,7 @@ keywords:
   - "SFTP error"
   - "Missing required environment variables"
   - "database error"
-  - "Not imported yet"
+  - "Mapping conflict"
   - "nothing imports"
 head:
   - tag: meta
@@ -25,7 +25,7 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: "mapping.yaml error, Invalid mapping rule, not valid YAML, importer log, docker compose logs importer, indicator_metrics does not exist, Importer is disabled, IMPORT_CRON, SFTP error, Missing required environment variables, database error, Not imported yet, nothing imports"
+      content: "mapping.yaml error, mapping.yaml mistake, not valid YAML, importer log, docker compose logs importer, indicator_metrics does not exist, Importer is disabled, IMPORT_CRON, SFTP error, Missing required environment variables, database error, Mapping conflict, nothing imports"
 ---
 
 import Shot from '../../../components/Shot.astro';
@@ -50,8 +50,8 @@ A mistake in `mapping.yaml` stops the import for every source. Data source monit
 
 | What you see | Likely cause | What to check |
 | --- | --- | --- |
-| Nothing imports for any source, and every source says **Invalid mapping rule** | The file has a mistake. Nothing was changed. | A tab in place of spaces, a missing colon, a rule with both or neither of `sourceOrgUnitId` and `sourceOrgUnitName`, a rule with no target, an ID with letters, or parents written on one line. |
-| One source says **Not imported yet**, and the others import | A mapping conflict. One of its places points to a place that another source already uses, or a rule pushes a place above level 1. | Give the place a different name or ID. See [Two facilities point to the same place](../../admin/org-unit-mapping/examples/#two-facilities-point-to-the-same-place-not-allowed). |
+| Nothing new imports for any source, every source says **Default** under Org unit mapping, and the page shows no message | The file has a mistake. Nothing was changed. The importer log names the line. | A tab in place of spaces, a missing colon, a rule with both or neither of `sourceOrgUnitId` and `sourceOrgUnitName`, a rule with no target, an ID with letters, or parents written on one line. |
+| One source shows **Failed** with a `Mapping conflict` message in the Error column, and the others import | A mapping conflict. One of its places points to a place that another source already uses, or a rule pushes a place above level 1. | Give the place a different name or ID. See [Two facilities point to the same place](../../admin/org-unit-mapping/examples/#two-facilities-point-to-the-same-place-not-allowed). |
 | Your rule changed nothing, and there is no message | The rule did not match any place. | The source key, the ID and the spelling of the name. |
 
 **Messages in the importer log.** Each one starts with the path of the file, then `mapping.yaml:`. In the table, `<key>` stands for the source key and `N` for the number of the rule.

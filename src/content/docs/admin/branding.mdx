@@ -32,6 +32,7 @@ head:
 import { FileTree, Steps } from '@astrojs/starlight/components';
 import Shot from '../../../components/Shot.astro';
 import Video from '../../../components/Video.astro';
+import Fig from '../../../components/Fig.astro';
 
 This page is for the developer or admin who runs a leaf node or a central node and wants the dashboard to show their own logo, browser tab icon and login title. Branding works the same way on both node types. You add up to three files to one folder and restart one container. **No code changes, no rebuild.** At the end, the login page and the browser tab show your branding.
 
@@ -47,7 +48,7 @@ If it reports anything below 0.8.0, upgrade first by following [Upgrade to 0.8.0
 
 <Video id="branding-walkthrough" />
 
-![Two login pages side by side. Left: the default HEARTS360 logo and title, with an empty branding folder. Right: a custom logo and the title "Example Health Authority", with logo.svg and text.env in place.](../../../assets/confluence/branding/login-default-and-custom.png)
+<Fig src="confluence/branding/login-default-and-custom.png" alt={"Two login pages side by side. Left: the default HEARTS360 logo and title, with an empty branding folder. Right: a custom logo and the title \"Example Health Authority\", with logo.svg and text.env in place."} caption={"The default login page and a branded one."} />
 
 ## What you can change
 
@@ -143,7 +144,7 @@ A restart is not enough here. Docker only applies a new volume when the containe
    | Name it exactly `favicon.png` | Lower case, no spaces. |
    | **32 × 32** works best | It is only ever shown at tab size. Fine detail and small text disappear. |
 
-   ![The default tab icon and a custom tab icon, each at actual size (32 × 32) and enlarged.](../../../assets/confluence/branding/tab-icon-default-and-custom.png)
+   <Fig src="confluence/branding/tab-icon-default-and-custom.png" alt={"The default tab icon and a custom tab icon, each at actual size (32 × 32) and enlarged."} caption={"The default tab icon and a custom one."} />
 
 4. **Set your title.** Create `branding/text.env` with one line in it:
 
@@ -197,7 +198,7 @@ A restart is not enough here. Docker only applies a new volume when the containe
 
 7. **Check the result.** Open the login page. You should see your logo and your title. After you sign in, your logo is also in the top-left corner.
 
-   ![The login page with a custom logo and title. Labels show that the logo comes from branding/logo.svg and the title from branding/text.env.](../../../assets/confluence/branding/login-check-result.png)
+   <Fig src="confluence/branding/login-check-result.png" alt={"The login page with a custom logo and title. Labels show that the logo comes from branding/logo.svg and the title from branding/text.env."} caption={"Where the logo and the title on the login page come from."} />
 
    <Shot id="branding-top-left" />
 

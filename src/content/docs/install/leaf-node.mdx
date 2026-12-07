@@ -44,9 +44,9 @@ There are three ways to connect to HEARTS360. Pick the one that fits your system
 
 | You are | What you have | What to do |
 | --- | --- | --- |
-| **A health program or EHR vendor without the HEARTS indicators** | A patient list from your electronic health record (EHR), but no system that calculates BP control, patients under care and the other HEARTS indicators | **Install the toolkit as a Leaf Node.** It calculates the indicators, shows them on its own dashboard and sends them to the national dashboard. Follow this guide from [Install the Toolkit](#install-the-toolkit). |
+| **A health program or EHR vendor without the HEARTS indicators** | A patient list from your electronic health record (EHR), but no system that calculates BP control, patients under care and the other HEARTS indicators | **Install the toolkit as a leaf node.** It calculates the indicators, shows them on its own dashboard and sends them to the national dashboard. Follow this guide from [Install the Toolkit](#install-the-toolkit). |
 | **An EHR vendor that already calculates the HEARTS indicators** | Monthly counts for each facility, such as patients with controlled BP | **Don't install anything.** Send your counts as a zip file. See [Send aggregate data directly](../../send-data/#which-format-should-my-data-follow). |
-| **A national or state team** | Data coming from several Leaf Nodes or EHRs | **Install the national dashboard (Central Node).** See [Set up a central node](../central-node/#before-you-start). |
+| **A national or state team** | Data coming from several leaf nodes or EHRs | **Install the national dashboard (central node).** See [Set up a central node](../central-node/#before-you-start). |
 
 ## Install the Toolkit
 
@@ -142,7 +142,7 @@ There are three ways to connect to HEARTS360. Pick the one that fits your system
     - **Username:** `admin`
     - **Password:** the password set in `GF_PASSWORD` in your `.env` file
 
-    **Send data to your national dashboard.** Your Leaf Node sends summary numbers every hour. Before you go live, set `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SOURCE_KEY` in `.env` to the values your national dashboard admin gives you.
+    **Send data to your national dashboard.** Your leaf node sends summary numbers every hour. Before you go live, set `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SOURCE_KEY` in `.env` to the values your national dashboard admin gives you.
 
     :::caution
     The `.env` file in the repository already has values in `SFTP_HOST`, `SFTP_USER` and `SFTP_PASSWORD`. A leaf node sends its summary numbers to whatever address is written there, at 5 minutes past every hour. Replace these values with the ones from your national dashboard admin before you upload real patient data. To check what the node sent, open the **Leaf Node Monitoring Dashboard** under **Dashboards › Admin**.
