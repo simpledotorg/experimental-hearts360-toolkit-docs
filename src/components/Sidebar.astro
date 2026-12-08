@@ -79,11 +79,11 @@ function iconFor(label: string): StarlightIcon {
 	/* The switcher markup is rendered by child components, so these rules are global. */
 	.tabbed-sidebar {
 		--tab-switcher-border-width: 1px;
-		--tab-switcher-padding: 0.25rem;
+		--tab-switcher-padding: 0.3rem;
 		--tab-item-border-radius: 0.5rem;
 		--tab-switcher-border-radius: 0.75rem;
 
-		--tab-switcher-border-color: var(--sl-color-gray-5);
+		--tab-switcher-border-color: var(--sl-color-gray-6);
 		--tab-switcher-background-color: var(--sl-color-black);
 		--tab-switcher-text-color: var(--sl-color-gray-2);
 		--tab-switcher-text-color--active: var(--sl-color-white);
@@ -96,10 +96,11 @@ function iconFor(label: string): StarlightIcon {
 	[data-theme='light'] .tabbed-sidebar {
 		--tab-switcher-background-color: var(--sl-color-gray-7, var(--sl-color-gray-6));
 		--tab-switcher-text-color: var(--sl-color-gray-2);
-		--tab-switcher-text-color--active: var(--sl-color-black);
+		/* Starlight swaps these names: “black” is white here, and “white” is the dark text. */
+		--tab-switcher-text-color--active: var(--sl-color-white);
 		--tab-switcher-icon-color: var(--sl-color-gray-3);
-		--tab-item-background-color--hover: var(--sl-color-white);
-		--tab-item-background-color--active: var(--sl-color-white);
+		--tab-item-background-color--hover: var(--sl-color-gray-6);
+		--tab-item-background-color--active: var(--sl-color-black);
 	}
 
 	.tabbed-sidebar.tab-list {
@@ -123,7 +124,7 @@ function iconFor(label: string): StarlightIcon {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.4rem 0.55rem;
+		padding: 0.55rem 0.55rem;
 		background-clip: padding-box;
 		font-size: var(--sl-text-sm);
 		font-weight: 600;
