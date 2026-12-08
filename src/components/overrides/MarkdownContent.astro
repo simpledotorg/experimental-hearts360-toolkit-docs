@@ -6,12 +6,17 @@
 // print the whole keyword list under each result.)
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 
+import InstallChecklist from '../InstallChecklist.astro';
+
 const keywords = (Astro.locals.starlightRoute.entry.data as { keywords?: string[] }).keywords ?? [];
 // Archived guides for older releases rank below the current pages in search.
 const archived = Astro.locals.starlightRoute.id.startsWith('releases/earlier/');
+// Narrow screens hide the right-column checklist, so install pages show a one-line progress bar instead.
+const isInstallGuide = Astro.locals.starlightRoute.id.startsWith('installation-guide/');
 ---
 
 <Default>
+	{isInstallGuide && <InstallChecklist variant="bar" />}
 	{archived ? <div data-pagefind-weight="0.4"><slot /></div> : <slot />}
 	{
 		keywords.length > 0 && (

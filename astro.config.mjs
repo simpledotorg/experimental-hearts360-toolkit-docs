@@ -115,7 +115,7 @@ export default defineConfig({
 				{
 					label: 'Install with your AI agent',
 					items: [
-						{ label: 'Before you start', slug: 'installation-guide/pre-installation-setup' },
+						{ label: 'Before you install', slug: 'installation-guide/pre-installation-setup' },
 						{ label: 'Install the toolkit', slug: 'installation-guide/start-the-toolkit' },
 						{ label: 'Load the sample file', slug: 'installation-guide/load-the-sample' },
 						{ label: 'Map your database tables', slug: 'installation-guide/make-a-file' },
@@ -143,9 +143,9 @@ export default defineConfig({
 								{ label: 'Glossary', slug: 'glossary' },
 							],
 						},
-						// Jamie's pages: what to check before you install, and how to contribute.
+						// Jamie's pages: what to check and arrange before you install.
 						{
-							label: 'About',
+							label: 'Requirements',
 							collapsed: true,
 							items: [
 								{ label: 'Requirements overview', slug: 'overview' },
@@ -154,7 +154,6 @@ export default defineConfig({
 								{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
 								{ label: 'People and data governance', slug: 'people-and-governance' },
 								{ label: 'National dashboard: who does what', slug: 'national-dashboard' },
-								{ label: 'Contributing', slug: 'contributing' },
 							],
 						},
 						{
@@ -247,6 +246,8 @@ export default defineConfig({
 								},
 							],
 						},
+						// How to suggest changes to these docs. Not a requirement, so it stands alone at the end.
+						{ label: 'Contributing', slug: 'contributing' },
 					],
 				},
 			],
