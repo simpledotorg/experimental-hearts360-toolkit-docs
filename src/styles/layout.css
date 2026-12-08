@@ -46,6 +46,11 @@
 		--sl-content-pad-x: 2.5rem;
 	}
 
+	/* The site title borrows the content padding as its gap, which opens a wide space beside the logo. */
+	.site-title {
+		gap: 0.5rem;
+	}
+
 	/* Space above the first sidebar item and above the page title. */
 	.sidebar-content {
 		padding-top: 2.5rem;
