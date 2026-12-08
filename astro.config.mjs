@@ -8,13 +8,19 @@ import starlightLinksValidator from 'starlight-links-validator';
 // The deploy workflow sets SITE and BASE from the repository it runs in, so
 // nothing here needs editing if the repo is renamed or moved to another owner.
 // Locally both are unset and the site is served from the root.
-// The same build works at https://hearts360.org/toolkit with
-// SITE=https://hearts360.org BASE=/toolkit.
+// The same build works at https://hearts360.org/toolkit/docs with
+// SITE=https://hearts360.org BASE=/toolkit/docs.
 const site = process.env.SITE;
 const base = process.env.BASE ?? '/';
 
+// DEPLOY_TARGET=production is set only by the "Deploy to hearts360.org" workflow
+// (.github/workflows/deploy-hearts360.yml). It lets search engines index the site.
+// Every other build (the github.io preview, local builds) keeps
+// <meta name="robots" content="noindex, nofollow"> on every page.
+const production = process.env.DEPLOY_TARGET === 'production';
+
 // Social share preview (WhatsApp, Slack, LinkedIn). The image URL is built from
-// SITE and BASE, so it is right on the github.io preview and under /toolkit.
+// SITE and BASE, so it is right on the github.io preview and under /toolkit/docs.
 // Without SITE (a local build) the path stays relative to the site root.
 const baseWithSlash = base.endsWith('/') ? base : `${base}/`;
 const ogImage = `${site ? site.replace(/\/$/, '') : ''}${baseWithSlash}og-image.png`;
@@ -75,6 +81,9 @@ export default defineConfig({
 			},
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css', './src/styles/layout.css'],
+			// Many pages also set noindex in their own frontmatter. In a production build
+			// this middleware removes every robots tag, so no page is left out of search.
+			routeMiddleware: production ? ['./src/route-middleware/production-indexing.ts'] : [],
 			components: {
 				Banner: './src/components/overrides/Banner.astro',
 				Hero: './src/components/overrides/Hero.astro',
@@ -85,8 +94,8 @@ export default defineConfig({
 				TableOfContents: './src/components/TableOfContents.astro',
 			},
 			head: [
-				// This is a preview. Keep it out of search engines until it is published.
-				{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } },
+				// A preview build stays out of search engines. A production build has no robots tag.
+				...(production ? [] : [{ tag: /** @type {const} */ ('meta'), attrs: { name: 'robots', content: 'noindex, nofollow' } }]),
 				{ tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
 				{ tag: 'meta', attrs: { property: 'og:title', content: ogTitle } },
 				{ tag: 'meta', attrs: { property: 'og:description', content: ogDescription } },

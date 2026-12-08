@@ -32,8 +32,8 @@ Run these from the root of the project.
 The deploy workflow sets `SITE` and `BASE` from the repository it runs in. Pages link to each other with relative links, so the same build also works under another base path, for example:
 
 ```sh
-SITE=https://hearts360.org BASE=/toolkit npm run build
-BASE=/toolkit npm run check-links
+SITE=https://hearts360.org BASE=/toolkit/docs npm run build
+BASE=/toolkit/docs npm run check-links
 ```
 
 ## Screenshots and videos
@@ -67,4 +67,43 @@ You can also write the values in `searchAnalytics` in `astro.config.mjs`. In Pla
 
 ## Indexing
 
-The site is a preview. Every page has `<meta name="robots" content="noindex, nofollow">`, set in `head` in `astro.config.mjs`. Remove that entry, and the same entry in each page's frontmatter, when the site goes live.
+The github.io site is a preview. Every page of a normal build has `<meta name="robots" content="noindex, nofollow">`, set in `head` in `astro.config.mjs` (many pages also set it in their frontmatter).
+
+A build with `DEPLOY_TARGET=production` has no robots tag on any page, so search engines can index it. In that build `src/route-middleware/production-indexing.ts` also removes the tags that pages set in their frontmatter. Only the "Deploy to hearts360.org" workflow sets `DEPLOY_TARGET=production`.
+
+## Publish to hearts360.org
+
+The workflow "Deploy to hearts360.org" (`.github/workflows/deploy-hearts360.yml`) publishes the docs at https://hearts360.org/toolkit/docs/. hearts360.org is served by GitHub Pages from [simpledotorg/hearts360](https://github.com/simpledotorg/hearts360), branch `master`. The workflow builds the site with `SITE=https://hearts360.org`, `BASE=/toolkit/docs` and `DEPLOY_TARGET=production`, then replaces the folder `toolkit/docs/` in that repo with one commit. It does not change any other file there. It runs only when you start it. A push to `main` still updates the github.io preview only.
+
+Before the first publish, simpledotorg/hearts360 needs a `.nojekyll` file at its root, or the Pages build drops the `_astro/` folder. The workflow stops with an error if the file is not there.
+
+### Set up once
+
+1. Make an SSH key pair. Do not set a passphrase:
+
+   ```sh
+   ssh-keygen -t ed25519 -C "docs deploy" -N "" -f hearts360_deploy_key
+   ```
+
+2. In simpledotorg/hearts360, go to **Settings > Deploy keys > Add deploy key**. Paste the contents of `hearts360_deploy_key.pub`, tick **Allow write access** and save.
+3. In this repo, go to **Settings > Secrets and variables > Actions > New repository secret**. Name it `HEARTS360_DEPLOY_KEY` and paste the contents of `hearts360_deploy_key` (the private key).
+4. Delete both key files from your computer.
+
+### Publish
+
+1. In this repo, open the **Actions** tab, choose **Deploy to hearts360.org** and click **Run workflow** on `main`.
+2. Wait for the run to finish. It pushes a commit named "Publish toolkit docs from …" to simpledotorg/hearts360. GitHub Pages then takes a minute or two to update.
+3. Check https://hearts360.org/toolkit/docs/. Open a few pages, try search, and check that https://hearts360.org/toolkit/ goes to the docs.
+
+Run the workflow again each time you want hearts360.org to show the latest `main`.
+
+### Roll back
+
+In simpledotorg/hearts360, revert the "Publish toolkit docs from …" commit, for example:
+
+```sh
+git revert <commit>
+git push origin master
+```
+
+Reverting the first publish removes the docs from hearts360.org. Reverting a later one brings back the previous version.

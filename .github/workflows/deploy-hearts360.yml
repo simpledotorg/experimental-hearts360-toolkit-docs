@@ -1,0 +1,89 @@
+name: Deploy to hearts360.org
+
+# Publishes the docs at https://hearts360.org/toolkit/docs/.
+# hearts360.org is served by GitHub Pages from simpledotorg/hearts360 (branch master).
+# This workflow builds the site and replaces the folder toolkit/docs/ in that repo.
+# Every other file in simpledotorg/hearts360 is left as it is.
+#
+# It runs only when someone starts it from the Actions tab.
+# It needs the secret HEARTS360_DEPLOY_KEY: the private half of an SSH deploy key
+# with write access on simpledotorg/hearts360. See "Publish to hearts360.org" in README.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time. Let a running publish finish rather than cancelling it.
+concurrency:
+  group: deploy-hearts360
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://hearts360.org
+      BASE: /toolkit/docs
+      DEPLOY_TARGET: production
+    steps:
+      - name: Check out the docs
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - name: Check links and anchors under /toolkit/docs/
+        run: npm run check-links
+
+      - name: Check out simpledotorg/hearts360
+        uses: actions/checkout@v4
+        with:
+          repository: simpledotorg/hearts360
+          ref: master
+          path: hearts360
+          ssh-key: ${{ secrets.HEARTS360_DEPLOY_KEY }}
+
+      # Without .nojekyll at the root, the Pages build runs Jekyll, which drops
+      # folders that start with an underscore, such as the docs' _astro/ folder.
+      - name: Check that hearts360 skips Jekyll
+        working-directory: hearts360
+        run: |
+          if [ ! -f .nojekyll ]; then
+            echo "::error::simpledotorg/hearts360 has no .nojekyll at its root, so the docs would lose their styles and scripts. Merge the redirect PR in simpledotorg/hearts360 first."
+            exit 1
+          fi
+
+      - name: Replace toolkit/docs/ with the new build
+        run: |
+          rm -rf hearts360/toolkit/docs
+          mkdir -p hearts360/toolkit/docs
+          cp -R dist/. hearts360/toolkit/docs/
+
+      - name: Commit and push
+        working-directory: hearts360
+        run: |
+          git add -A toolkit/docs
+          if git diff --cached --quiet; then
+            echo "The docs on hearts360.org are already up to date. Nothing to publish."
+            exit 0
+          fi
+          # Stop if anything outside toolkit/docs/ is staged.
+          outside=$(git diff --cached --name-only | grep -v '^toolkit/docs/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::Refusing to publish: files outside toolkit/docs/ changed:"
+            echo "$outside"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet \
+            -m "Publish toolkit docs from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}" \
+            -m "Replaces toolkit/docs/ with a production build of ${GITHUB_REPOSITORY} at ${GITHUB_SHA}." \
+            -m "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          git push origin HEAD:master
