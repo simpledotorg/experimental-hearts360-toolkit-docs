@@ -39,6 +39,14 @@
 	}
 }
 
+/* The header mark and the "HEARTS360 Toolkit" title beside it. */
+.site-title {
+	font-size: calc(var(--sl-text-h4) - 4px);
+}
+.site-title img {
+	height: calc((var(--sl-nav-height) - 2 * var(--sl-nav-pad-y)) * 0.85);
+}
+
 /* More breathing room around the sidebar and the page content. */
 @media (min-width: 50rem) {
 	:root {

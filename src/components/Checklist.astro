@@ -6,6 +6,12 @@
 // Usage in an .mdx page:
 //   import Checklist from '../../../components/Checklist.astro';
 //   <Checklist id="setup" items={['First task', 'Second task']} />
+//
+// A linked list shares the sidebar checklist from this page's frontmatter.
+// Put the whole list in `checklist:` and drop one or more of those items
+// here, anywhere in the page. The step is done only when every frontmatter
+// item is ticked. If the words differ, pass `index` (the first item's place
+// in that list, starting at 0).
 
 interface Props {
 	/** Unique name for this list on the page. Used in the storage key. */
@@ -13,24 +19,42 @@ interface Props {
 	/** The tasks to show, in order. */
 	items: string[];
 	/**
-	 * When set, these tasks are the same ones as this page's sidebar checklist.
-	 * Keep `items` in the same order as the page's `checklist` frontmatter.
+	 * When set, these tasks are items from this page's sidebar checklist.
+	 * Matching words are found in the frontmatter list. Otherwise pass `index`.
 	 */
 	linked?: boolean;
+	/** Sidebar position of the first item here, when the wording does not match. */
+	index?: number;
+	title?: string;
 }
 
-const { id, items, linked = false } = Astro.props;
+const { id, items, linked = false, index, title } = Astro.props;
 const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
+const sidebarItems = linked
+	? ((Astro.locals.starlightRoute?.entry?.data as { checklist?: string[] } | undefined)?.checklist ?? [])
+	: [];
+
+function slotFor(item: string, position: number) {
+	if (!linked) return position;
+	if (index !== undefined) return index + position;
+	const found = sidebarItems.indexOf(item);
+	return found === -1 ? position : found;
+}
 ---
 
-<div class="checklist not-content" data-checklist={id} data-install-id={installId}>
-	<h2>Checklist</h2>
+<div
+	class="checklist not-content"
+	data-checklist={id}
+	data-install-id={installId}
+	data-install-count={linked ? sidebarItems.length : undefined}
+>
+	<h2>{title ?? items.length > 0 ? 'Task' : 'Checklist'}</h2>
 	<ul>
 		{
 			items.map((item, i) => (
 				<li>
 					<label>
-						<input type="checkbox" data-index={i} />
+						<input type="checkbox" data-index={slotFor(item, i)} />
 						<span>{item}</span>
 					</label>
 				</li>
@@ -92,11 +116,14 @@ const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
 				}
 				// Re-read so a tick here cannot wipe progress stored by the sidebar.
 				const current = read(key);
-				const allDone = boxes.every((box) => box.checked);
-				current[installId] = allDone;
 				boxes.forEach((box) => {
 					current[itemPath(box.dataset.index!)] = box.checked;
 				});
+				// The step is done only when every sidebar item is ticked, including
+				// ones shown in a different list further down the page.
+				const total = Number(list.dataset.installCount ?? boxes.length);
+				current[installId] =
+					total > 0 && Array.from({ length: total }, (_, i) => current[`${installId}#${i}`]).every(Boolean);
 				saved = current;
 				write(key, saved);
 				document.dispatchEvent(new CustomEvent('h360-install-sync', { detail: saved }));
@@ -152,13 +179,13 @@ const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
 <style>
 	.checklist {
 		margin-top: 1rem;
-		border: 1px solid var(--sl-color-gray-5);
+		border: 5px solid var(--sl-color-gray-5);
 		/* border-radius: 0.5rem; */
 		padding: 1.25rem 2rem;
 		color: var(--sl-color-white);
 	}
 	.checklist[data-complete] {
-		border-color: var(--sl-color-green);
+		border-color: var(--sl-color-green-low);
 		background-color: var(--sl-color-green-low);
 	}
 	ul {
@@ -175,7 +202,7 @@ const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
 		gap: 0.75rem;
 		padding: 0.6rem 0;
 		cursor: pointer;
-		color: var(--sl-color-green-high);
+		color: var(--sl-color-low);
 	}
 	input {
 		flex-shrink: 0;
@@ -186,8 +213,8 @@ const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
 		cursor: pointer;
 	}
 	input:checked + span {
-		color: var(--sl-color-gray-3);
-		text-decoration: line-through;
+		color: var(--sl-color-green-high);
+		/* text-decoration: line-through; */
 	}
 	.checklist-footer {
 		display: flex;

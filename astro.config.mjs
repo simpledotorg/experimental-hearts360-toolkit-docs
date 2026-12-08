@@ -123,13 +123,13 @@ export default defineConfig({
 				{
 					label: 'Install with your AI agent',
 					items: [
-						{ label: 'Before you install', slug: 'installation-guide/pre-installation-setup' },
-						{ label: 'Install the toolkit', slug: 'installation-guide/start-the-toolkit' },
-						{ label: 'Load the sample file', slug: 'installation-guide/load-the-sample' },
-						{ label: 'Map your database tables', slug: 'installation-guide/make-a-file' },
-						{ label: 'Load your own file', slug: 'installation-guide/load-your-file' },
-						{ label: 'Connect to the national dashboard', slug: 'installation-guide/send-to-national' },
-						{ label: 'Send new data every day', slug: 'installation-guide/send-every-day' },
+						{ label: '1. Before you install', slug: 'installation-guide/pre-installation-setup' },
+						{ label: '2. Install the toolkit', slug: 'installation-guide/start-the-toolkit' },
+						{ label: '3. Load the sample file', slug: 'installation-guide/load-the-sample' },
+						{ label: '4. Map your database tables', slug: 'installation-guide/make-a-file' },
+						{ label: '5. Load your own file', slug: 'installation-guide/load-your-file' },
+						{ label: '6. Connect to the national dashboard', slug: 'installation-guide/send-to-national' },
+						{ label: '7. Send new data every day', slug: 'installation-guide/send-every-day' },
 						{
 							label: 'References',
 							items: [
@@ -202,7 +202,7 @@ export default defineConfig({
 						{
 							label: 'Troubleshooting',
 							items: [
-								{ label: 'Failed import: start here', slug: 'fix' },
+								{ label: 'Failed imports', slug: 'fix' },
 								{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
 								{ label: 'Importer errors (for admins)', slug: 'fix/admin-errors' },
 								{ label: 'Missing numbers or "No data"', slug: 'fix/missing-numbers' },

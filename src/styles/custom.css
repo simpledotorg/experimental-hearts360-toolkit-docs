@@ -126,3 +126,7 @@ main:has(.home-hero) .sl-markdown-content > p {
 	--sl-color-accent: #3171e3;
 	--sl-color-accent-high: #1b4fa8;
 }
+
+.top-level[data-astro-cid-rmhv4bp6] > li[data-astro-cid-rmhv4bp6] + li[data-astro-cid-rmhv4bp6] {
+	margin-top: 1rem;
+}

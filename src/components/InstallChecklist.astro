@@ -34,6 +34,7 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 			order: entry.data.sidebar.order ?? Number.MAX_SAFE_INTEGER,
 			current: entry.id === currentId,
 			items: entry.data.checklist ?? [],
+			title: entry.data.title,
 		};
 	})
 	.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -98,7 +99,7 @@ const next = pages[currentIndex + 1];
 										</span>
 									</button>
 									<a href={page.href} aria-current={page.current ? 'page' : undefined}>
-										{page.label}
+										{page.title}
 									</a>
 								</div>
 								{page.current && page.items.length > 0 && (
@@ -309,11 +310,11 @@ const next = pages[currentIndex + 1];
 
 <style>
 	.install-checklist {
-		margin-bottom: 1.5rem;
+		margin-bottom: 2rem;
 	}
 
 	.install-checklist h2 {
-		margin-bottom: 0.25rem;
+		margin-bottom: 0.4em;
 	}
 
 	/* Steps done, shown after the heading: "Checklist · 1 of 7". */
@@ -321,14 +322,15 @@ const next = pages[currentIndex + 1];
 		margin-inline-start: 0.3em;
 		color: var(--sl-color-gray-3);
 		font-weight: 400;
+		font-size: 0.8em;
 	}
 
 	.install-checklist ol {
 		margin: 0;
-		padding: 0.75em 1em;
+		padding: 0.5em 0.65em;
 		list-style: none;
-		background-color: var(--sl-color-gray-6);
-		box-shadow: 0 0 0 1px var(--sl-color-gray-5);
+		background-color: var(--sl-color-gray-7);
+		box-shadow: 0 0 0 1px var(--sl-color-gray-6);
 		border-radius: 0.25rem;
 	}
 
@@ -342,18 +344,25 @@ const next = pages[currentIndex + 1];
 	.install-checklist ol ol li {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.35rem;
+		gap: 0.1rem;
 	}
 
+	.install-checklist .row {
+		gap: 0.25rem;
+	}
 	.install-checklist ol ol {
 		margin: 0;
-		padding: 0 0 0 1.75rem;
+		padding: 0 0 0 0.85rem;
 		background: none;
 		box-shadow: none;
 	}
 
 	.install-checklist li + li {
 		margin-top: 0.1rem;
+	}
+
+	.install-checklist li li {
+		margin-top: -0.1rem;
 	}
 
 	/* Labels sit on a 28px line, the same height as the tick buttons. */
