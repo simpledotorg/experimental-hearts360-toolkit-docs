@@ -120,7 +120,6 @@ export default defineConfig({
 			],
 			sidebar: [
 				// Each top-level group is a tab in the sidebar switcher (see src/components/Sidebar.astro).
-				// Keep exactly two. Groups one level down are collapsed by default.
 				{
 					label: 'Install with your AI agent',
 					items: [
@@ -133,7 +132,6 @@ export default defineConfig({
 						{ label: 'Send new data every day', slug: 'installation-guide/send-every-day' },
 						{
 							label: 'References',
-							collapsed: true,
 							items: [
 								{ label: 'Troubleshooting', slug: 'installation-guide/when-something-breaks' },
 								{ label: 'Column list', slug: 'installation-guide/column-list' },
@@ -145,17 +143,15 @@ export default defineConfig({
 					label: 'Documentation',
 					items: [
 						{
-							label: 'Start here',
-							collapsed: true,
+							label: 'Getting started',
+
 							items: [
 								{ label: 'Home', slug: 'index' },
 								{ label: 'Glossary', slug: 'glossary' },
 							],
 						},
-						// Jamie's pages: what to check and arrange before you install.
 						{
 							label: 'Requirements',
-							collapsed: true,
 							items: [
 								{ label: 'Requirements overview', slug: 'overview' },
 								{ label: 'Server and network (leaf node)', slug: 'infrastructure' },
@@ -167,7 +163,6 @@ export default defineConfig({
 						},
 						{
 							label: 'Install',
-							collapsed: true,
 							items: [
 								{ label: 'Install a leaf node (one EHR)', slug: 'install/leaf-node' },
 								{ label: 'Upload patient data (leaf node)', slug: 'install/upload-patient-data' },
@@ -178,7 +173,6 @@ export default defineConfig({
 						},
 						{
 							label: 'Configure a central node',
-							collapsed: true,
 							items: [
 								{ label: 'Add and manage data sources', slug: 'admin/data-sources' },
 								{ label: 'Restrict indicators by source', slug: 'admin/restrict-indicators' },
@@ -197,7 +191,6 @@ export default defineConfig({
 						},
 						{
 							label: 'Send aggregate data directly',
-							collapsed: true,
 							items: [
 								{ label: 'Start here: choose a format', slug: 'send-data' },
 								{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },
@@ -207,8 +200,7 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'Fix a problem',
-							collapsed: true,
+							label: 'Troubleshooting',
 							items: [
 								{ label: 'Failed import: start here', slug: 'fix' },
 								{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
@@ -219,12 +211,10 @@ export default defineConfig({
 						},
 						{
 							label: 'Releases',
-							collapsed: true,
 							items: [
 								{ label: 'Releases and upgrades', slug: 'releases' },
 								{
 									label: 'Release 0.8.0',
-									collapsed: false,
 									items: [
 										{ label: 'What is new in 0.8.0', slug: 'releases/0-8-0' },
 										{ label: 'Upgrade to 0.8.0 (from 0.7.0)', slug: 'releases/0-8-0/upgrade' },
@@ -233,7 +223,6 @@ export default defineConfig({
 								},
 								{
 									label: 'Earlier upgrades',
-									collapsed: true,
 									items: [
 										{ label: 'Upgrade to 0.7.0 (from 0.6.1)', slug: 'releases/upgrade-0-7-0' },
 										{ label: 'Upgrade to 0.6.1 (from 0.6.0)', slug: 'releases/upgrade-0-6-1' },
@@ -242,7 +231,6 @@ export default defineConfig({
 								// Archived guides from Confluence, kept as written for nodes on older versions.
 								{
 									label: 'Earlier releases',
-									collapsed: true,
 									items: [
 										{ label: 'Upgrade to 0.6.0 (from 0.5.1)', slug: 'releases/earlier/upgrade-0-6-0' },
 										{ label: 'Upgrade a leaf node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/leaf-node' },
