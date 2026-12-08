@@ -137,7 +137,7 @@ East Region is created once, and both clinics share it.
 A population or screening file often uses official codes and capital letters, such as "CITY OF NORTHTOWN", while the EHRs send "Northtown". Without a rule, the dashboard shows two places and the cascade for Northtown has no population. Map the ministry file's place to the name the EHRs use.
 
 ```yaml
-eligible_population_and_prevelance:
+eligible_population_and_prevalence:
   mappings:
     - sourceOrgUnitId: 101          # "CITY OF NORTHTOWN" in the ministry file
       targetOrgUnitName: "Northtown"

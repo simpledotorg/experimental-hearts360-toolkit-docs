@@ -12,7 +12,7 @@ keywords:
   - "diabetes indicators"
   - "screening.screened"
   - "screening.raised_bp"
-  - "population.eligible_18plus"
+  - "population.eligible_for_screening"
   - "htn_prevalence_pct"
   - "eligible population"
   - "prevalence"
@@ -26,7 +26,7 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: "indicator, indicator list, indicator key, definitions, hypertension indicators, diabetes indicators, screening.screened, screening.raised_bp, population.eligible_18plus, htn_prevalence_pct, eligible population, prevalence, BP controlled, patients under care"
+      content: "indicator, indicator list, indicator key, definitions, hypertension indicators, diabetes indicators, screening.screened, screening.raised_bp, population.eligible_for_screening, htn_prevalence_pct, eligible population, prevalence, BP controlled, patients under care"
 ---
 
 This page is for senders who choose which numbers to send, and for admins who check why an indicator did not import. It lists every indicator key the central node accepts, grouped by data format.
@@ -113,12 +113,12 @@ These 2 indicators are new in v3 and are not accepted in v1 or v2.
 
 | # | Indicator key | What it means |
 | --- | --- | --- |
-| 1 | `population.eligible_18plus` | Number of adults aged 18 and above living in the area |
+| 1 | `population.eligible_for_screening` | Number of adults living in the area who are eligible for screening |
 | 2 | `population.htn_prevalence_pct` | Estimated share of adults in the area who have hypertension, as a percentage |
 
 Send each of these at one level only, for example only for districts. See [One level per indicator](../format-v3/#one-level-per-indicator).
 
-**Send the population once a year if you like.** For example, send one row for each place for January. The dashboard uses the latest month on or before the month it shows, so the January numbers stay in use until you send a newer month. Send `population.eligible_18plus` and `population.htn_prevalence_pct` for the same month, because the prevalence is read from the same month as the adults. Population dated after the month on the dashboard is not used. Screening works differently: the dashboard uses the latest month of the current year.
+**Send the population once a year if you like.** For example, send one row for each place for January. The dashboard uses the latest month on or before the month it shows, so the January numbers stay in use until you send a newer month. Send `population.eligible_for_screening` and `population.htn_prevalence_pct` for the same month, because the prevalence is read from the same month as the adults. Population dated after the month on the dashboard is not used. Screening works differently: the dashboard uses the latest month of the current year.
 
 **Write prevalence as a percent, such as `30`.** A fraction such as `0.30` is accepted without a warning and gives an estimate that is 100 times too small.
 

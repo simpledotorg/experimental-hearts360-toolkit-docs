@@ -55,16 +55,16 @@ def t_b4(p):
 
 def t_b5(p):
     fresh(); d = REPRO / "B5 - purging population removes patients"
-    put(d / "ehr_old_a3.zip", d / "eligible_population_and_prevelance.zip")
+    put(d / "ehr_old_a3.zip", d / "eligible_population_and_prevalence.zip")
     b, page = session(p)
     imp(page); R["b5_start"] = {"patients": patients(), "sources": st(), "log": last_runs(3)}
-    sql("select heart360tk_reporting.delete_leaf_node_data(ARRAY['eligible_population_and_prevelance'], TRUE, FALSE)")
+    sql("select heart360tk_reporting.delete_leaf_node_data(ARRAY['eligible_population_and_prevalence'], TRUE, FALSE)")
     R["b5_after_purge"] = {"patients": patients(), "sources": st()}
     b.close()
 
 def t_b6(p):
     fresh(); d = REPRO / "B6 - listed place blocks the EHR"
-    put(d / "ehr_old_a3.zip", d / "eligible_population_and_prevelance.zip")
+    put(d / "ehr_old_a3.zip", d / "eligible_population_and_prevalence.zip")
     b, page = session(p)
     imp(page); R["b6"] = {"patients": patients(), "sources": st(), "log": last_runs(3)}
     b.close()
@@ -123,7 +123,7 @@ def t_v4(p):
     """What happens to earlier numbers when a new zip fails: (a) an EHR zip fails, (b) a v3 zip fails while another v3 source exists."""
     d3 = REPRO / "B3 - one refused file wipes data"; d5 = REPRO / "B5 - purging population removes patients"
     fresh()
-    put(d3 / "1 - copy first/ehr_old_a3.zip", d5 / "eligible_population_and_prevelance.zip")
+    put(d3 / "1 - copy first/ehr_old_a3.zip", d5 / "eligible_population_and_prevalence.zip")
     b, page = session(p)
     imp(page); R["v4a_start"] = {"patients": patients(), "pop_rows": metric_count("population.%"), "sources": st()}
     edit_zip(d3 / "1 - copy first/ehr_old_a3.zip", UPLOAD / "ehr_old_a3.zip", lambda n, x: None if n == "orgunit.csv" else x)
@@ -131,7 +131,7 @@ def t_v4(p):
     imp(page, nochange=25); R["v4a_ehr_fails_second_run"] = {"patients": patients(), "sources": st()}
     b.close()
     fresh()
-    put(d3 / "1 - copy first/ehr_old_a3.zip", d5 / "eligible_population_and_prevelance.zip", d3 / "1 - copy first/screening_indicators.zip")
+    put(d3 / "1 - copy first/ehr_old_a3.zip", d5 / "eligible_population_and_prevalence.zip", d3 / "1 - copy first/screening_indicators.zip")
     b, page = session(p)
     imp(page)
     # first screening file is itself refused in this repro (keys not listed); use the later, accepted copy of the same source

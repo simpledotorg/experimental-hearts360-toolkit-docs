@@ -36,7 +36,7 @@ def put(*paths):
 
 
 def put_happy():
-    put(HAPPY / "Step 1 - population file/eligible_population_and_prevelance.zip",
+    put(HAPPY / "Step 1 - population file/eligible_population_and_prevalence.zip",
         HAPPY / "Step 2 - leaf node files/leaf_node_1.zip", HAPPY / "Step 2 - leaf node files/leaf_node_2.zip",
         HAPPY / "Step 3 - screening file/screening_indicators.zip")
 

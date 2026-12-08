@@ -289,13 +289,13 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
   <TabItem label="Population source">
     A population source sends the two `population.*` keys, at district level. Prevalence is written as a percent.
 
-    ```json title="eligible_population_and_prevelance.zip › metadata.json"
+    ```json title="eligible_population_and_prevalence.zip › metadata.json"
     {
       "import_export_version": 3,
-      "source_key": "eligible_population_and_prevelance",
+      "source_key": "eligible_population_and_prevalence",
       "source_h360tk_version": "external",
       "includeIndicators": [
-        "population.eligible_18plus",
+        "population.eligible_for_screening",
         "population.htn_prevalence_pct"
       ]
     }
@@ -303,11 +303,11 @@ These examples come from a test set with three kinds of source: a Toolkit leaf n
 
     The `orgunit.csv` is the same as the screening source's.
 
-    ```csv title="eligible_population_and_prevelance.zip › indicators.csv (first rows)"
+    ```csv title="eligible_population_and_prevalence.zip › indicators.csv (first rows)"
     ref_month,org_unit_id,indicator_key,value
-    2026-01-01,101,population.eligible_18plus,10000
+    2026-01-01,101,population.eligible_for_screening,10000
     2026-01-01,101,population.htn_prevalence_pct,30
-    2026-02-01,101,population.eligible_18plus,10000
+    2026-02-01,101,population.eligible_for_screening,10000
     2026-02-01,101,population.htn_prevalence_pct,30
     ```
   </TabItem>
@@ -324,7 +324,7 @@ Start from a template, or check a sample zip on a test central node before you b
 | [indicators.csv](../../downloads/indicators.csv) | Screening numbers for two months, with the header row. |
 | [leaf_node_1.zip](../../downloads/leaf_node_1.zip), [leaf_node_2.zip](../../downloads/leaf_node_2.zip) | Two leaf node zips with the 24 keys a 0.8.0 leaf node sends. |
 | [screening_indicators.zip](../../downloads/screening_indicators.zip) | A screening source zip. |
-| [eligible_population_and_prevelance.zip](../../downloads/eligible_population_and_prevelance.zip) | A population source zip. |
+| [eligible_population_and_prevalence.zip](../../downloads/eligible_population_and_prevalence.zip) | A population source zip. |
 
 Rename each zip to your own `<source_key>.zip`, and change `source_key` in its `metadata.json` to match, before you send it.
 

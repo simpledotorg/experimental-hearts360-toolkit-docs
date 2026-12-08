@@ -57,7 +57,7 @@ The central node runs 0.8.0, and you know the source key of each source that sho
 
      population:
        indicators:
-         - population.eligible_18plus
+         - population.eligible_for_screening
          - population.htn_prevalence_pct
        allowed_sources:
          - EHR_B_population
@@ -90,7 +90,7 @@ The source still shows **Received**, so the sender may not notice by themselves.
 <Shot id="restricted-warning-row" />
 
 ```text
-Source 'x' contains 2 restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported: population.eligible_18plus, population.htn_prevalence_pct
+Source 'x' contains 2 restricted indicator(s) it is not allowed to send. They were dropped and the other indicators were imported: population.eligible_for_screening, population.htn_prevalence_pct
 ```
 
 The same thing happens when the indicator is listed in `includeIndicators` and has no rows in `indicators.csv`. If the zip holds no other indicators, nothing is imported and the warning says so.

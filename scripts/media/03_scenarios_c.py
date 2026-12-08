@@ -21,7 +21,7 @@ with sync_playwright() as p:
     # Batch 3: broken mapping.yaml
     load_batch(B3)
     for f in UPLOAD.glob("*.zip"):
-        if f.name != "eligible_population_and_prevelance.zip":
+        if f.name != "eligible_population_and_prevalence.zip":
             pass  # keep the other zips from batch 2: only the population zip and mapping.yaml change
     shutil.copy(B2 / "ehr_d.zip", UPLOAD / "ehr_d.zip")
     b.close()

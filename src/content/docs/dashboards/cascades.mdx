@@ -10,7 +10,7 @@ keywords:
   - "overview indicators"
   - "indicator key"
   - "eligible population"
-  - "population.eligible_18plus"
+  - "population.eligible_for_screening"
   - "population.htn_prevalence_pct"
   - "screening.screened"
   - "screening.raised_bp"
@@ -26,7 +26,7 @@ head:
   - tag: meta
     attrs:
       name: keywords
-      content: "cascade, screening cascade, treatment cascade, overview indicators, indicator key, eligible population, population.eligible_18plus, population.htn_prevalence_pct, screening.screened, screening.raised_bp, screening.starter_medicine, estimated people with hypertension, prevalence, No data"
+      content: "cascade, screening cascade, treatment cascade, overview indicators, indicator key, eligible population, population.eligible_for_screening, population.htn_prevalence_pct, screening.screened, screening.raised_bp, screening.starter_medicine, estimated people with hypertension, prevalence, No data"
 ---
 
 import Shot from '../../../components/Shot.astro';
@@ -43,7 +43,7 @@ Each bar shows the total for the place you picked and every place below it. The 
 
 | Bar | Indicator key | Sent by | Format |
 | --- | --- | --- | --- |
-| Adults eligible for screening | [`population.eligible_18plus`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
+| Adults eligible for screening | [`population.eligible_for_screening`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
 | Adults screened | [`screening.screened`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
 | BP ≥ 140/90 | [`screening.raised_bp`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
 | Given starter medicine | [`screening.starter_medicine`](../../send-data/indicators/#screening-indicators-v3-only) | A screening source | v3 only |
@@ -55,12 +55,12 @@ The **Given starter medicine** bar shows only when the screening file has a valu
 
 | Bar | Indicator key | Sent by | Format |
 | --- | --- | --- | --- |
-| Estimated people with hypertension | [`population.eligible_18plus`](../../send-data/indicators/#population-indicators-v3-only) and [`population.htn_prevalence_pct`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
+| Estimated people with hypertension | [`population.eligible_for_screening`](../../send-data/indicators/#population-indicators-v3-only) and [`population.htn_prevalence_pct`](../../send-data/indicators/#population-indicators-v3-only) | A population source | v3 only |
 | Cumulative registered patients | [`patients_registered.cumulative_number_of_patients`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v1, v2 or v3 |
 | Patients under care | [`patients_category.nb_patients_under_care`](../../send-data/indicators/#treatment-cascade-keys-2) | Leaf nodes on 0.8.0, and EHRs that send this key | v1, v2 or v3 |
 | Patients with BP controlled | [`patients_category.nb_patients_controlled`](../../send-data/indicators/#hypertension-indicators-8) | Leaf nodes and EHRs | v1, v2 or v3 |
 
-**The estimate is calculated, not sent.** For each place, the central node multiplies the eligible population by the prevalence and divides by 100: `population.eligible_18plus × population.htn_prevalence_pct ÷ 100`. It uses the two values for the same month. For example, 10,000 adults with a prevalence of `30` give an estimate of 3,000.
+**The estimate is calculated, not sent.** For each place, the central node multiplies the eligible population by the prevalence and divides by 100: `population.eligible_for_screening × population.htn_prevalence_pct ÷ 100`. It uses the two values for the same month. For example, 10,000 adults with a prevalence of `30` give an estimate of 3,000.
 
 **A 0.8.0 leaf node fills all four bars.** Its export has 24 keys: the 22 core indicators on the [Indicator list](../../send-data/indicators/) and the two [Treatment cascade keys](../../send-data/indicators/#treatment-cascade-keys-2), `patients_registered.cumulative_number_of_patients` and `patients_category.nb_patients_under_care`. An EHR that sends aggregate data directly must add these two keys to its file, or the **Cumulative registered patients** and **Patients under care** bars stay empty for its places.
 
@@ -80,7 +80,7 @@ On a central node, the row shows when you look at All locations and at the first
 
 | Graph | Needs | Sent by |
 | --- | --- | --- |
-| Screening cascade | Screening numbers (`screening.*`) and the eligible population (`population.eligible_18plus`) | A screening source and a population source, in the v3 format |
+| Screening cascade | Screening numbers (`screening.*`) and the eligible population (`population.eligible_for_screening`) | A screening source and a population source, in the v3 format |
 | Treatment cascade, first bar | The eligible population and the hypertension prevalence (`population.htn_prevalence_pct`) | A population source, in the v3 format |
 | Treatment cascade, other bars | The patient keys in the Treatment cascade table above | EHRs and leaf nodes |
 

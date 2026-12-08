@@ -7,10 +7,10 @@ import csv, io, json, sys, zipfile
 from pathlib import Path
 
 TEMPLATE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-POP, SCR, COMBO = 'eligible_population_and_prevelance', 'screening_indicators', 'population_and_screening'
+POP, SCR, COMBO = 'eligible_population_and_prevalence', 'screening_indicators', 'population_and_screening'
 MONTHS = [f'2026-{m:02d}-01' for m in range(1, 12)]
 SEP = '2026-09-01'  # the dashboard's latest month with the template EHR data
-POP_KEYS = ['population.eligible_18plus', 'population.htn_prevalence_pct']
+POP_KEYS = ['population.eligible_for_screening', 'population.htn_prevalence_pct']
 SCR_KEYS = ['screening.screened', 'screening.raised_bp', 'screening.starter_medicine']
 
 R = {  # scenario -> (code, region name)
@@ -69,7 +69,7 @@ def units_for(cities, region_values=()):
 def population_zip(path, cities, adults=None, prevalence=None):
     adults, prevalence = adults or {}, prevalence or {}
     values = [(m, cid, k, v) for _, cid, _ in cities for m in MONTHS for k, v in
-              (('population.eligible_18plus', adults.get(cid, 10000)),
+              (('population.eligible_for_screening', adults.get(cid, 10000)),
                ('population.htn_prevalence_pct', prevalence.get(cid, 30)))]
     v3_zip(path, POP, POP_KEYS, units_for(cities), values)
 
@@ -151,7 +151,7 @@ v3_zip(B1 / 'screening_s07b.zip', 'screening_s07b', SCR_KEYS[:2],
        [(R[17][0], R[17][1], 1, None)], [(m, 1700, k, v) for m, k, v in two(2000, 400)])
 
 # ---------- One file for population and screening (S14) ----------
-values = [(m, 1401, k, v) for m in MONTHS for k, v in (('population.eligible_18plus', 10000),
+values = [(m, 1401, k, v) for m in MONTHS for k, v in (('population.eligible_for_screening', 10000),
                                                        ('population.htn_prevalence_pct', 30))]
 values += [(SEP, 1401, k, v) for _, k, v in two()]
 v3_zip(B1 / f'{COMBO}.zip', COMBO, POP_KEYS + SCR_KEYS[:2],
@@ -185,7 +185,7 @@ restricted_indicator_groups:
 
   population:
     indicators:
-      - population.eligible_18plus
+      - population.eligible_for_screening
       - population.htn_prevalence_pct
     allowed_sources:
       - {POP}

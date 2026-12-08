@@ -132,18 +132,16 @@ Follow Steps 1 to 9 on every node, leaf or central. After Step 9, a leaf node go
    The migration adds the table and the column that 0.8.0 needs, with their indexes, and updates the function that purges a source. It does not change any existing data. Run this command on Mac or Linux:
 
    ```bash
-   docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql'
+   docker exec postgres psql -U heart360tk_root -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql
    ```
 
    <details>
    <summary>On Windows (PowerShell)</summary>
 
-   Run the migration from inside the container. Type these lines one at a time.
+   The same command works in PowerShell. Run it as one line.
 
    ```powershell
-   docker exec -it postgres sh
-   psql -U "$POSTGRES_USER" -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql
-   exit
+   docker exec postgres psql -U heart360tk_root -d heart360tk_database -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/migrations/0.7.0_to_0.8.0.sql
    ```
 
    </details>
@@ -202,7 +200,7 @@ Do these two steps on a central node only. A leaf node skips them.
           - your_screening_source # the source_key of your screening source
       population:
         indicators:
-          - population.eligible_18plus
+          - population.eligible_for_screening
           - population.htn_prevalence_pct
         allowed_sources:
           - your_population_source # the source_key of your population source
