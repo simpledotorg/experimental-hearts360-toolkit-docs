@@ -5,6 +5,14 @@ import sys, pathlib, subprocess
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from lib import *
 KITB = HERE / "branding-kit"
+TITLE = "Example Health Dashboard"   # from branding-kit/text.env
+TRIM = []; ONLY_VIDEO = "video" in sys.argv   # `04_branding.py video` re-records only the walkthrough
+
+def trim_start(mp4_path, secs):
+    tmp = mp4_path + ".tmp.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{secs:.2f}", "-i", mp4_path, "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-crf", "30", "-preset", "slow", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, mp4_path)
 
 def clear_branding():
     BRANDING.mkdir(exist_ok=True)
@@ -12,7 +20,7 @@ def clear_branding():
 
 def restart_grafana():
     subprocess.run(["docker", "restart", "h080-central-grafana"], capture_output=True)
-    for _ in range(60):
+    for _ in range(45):   # up to 90 s
         try:
             if "ok" in subprocess.run(["curl", "-s", BASE + "/api/health"], capture_output=True, text=True).stdout: break
         except Exception: pass
@@ -32,19 +40,30 @@ def terminal(page, lines):
 def main():
     clear_branding(); restart_grafana()
     with sync_playwright() as p:
-        login_shot(p, "branding-login-before")
+        if not ONLY_VIDEO: login_shot(p, "branding-login-before")
         # video
         def fn(pg):
-            pg.goto(BASE + "/login"); pg.wait_for_selector('input[name="user"]')
+            t0 = time.time()
+            cdp = pg.context.new_cdp_session(pg); cdp.send("Network.enable"); cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+            pg.goto(BASE + "/login"); pg.wait_for_selector('input[name="user"]'); pg.wait_for_timeout(1500)
+            TRIM.append(time.time() - t0)   # video frames before this are the blank page; cut them afterwards
             caption(pg, "Default login page", 3000)
             terminal(pg, ["$ ls branding/", "$ cp logo.svg favicon.png text.env branding/"]); caption(pg, "1  Copy logo.svg, favicon.png and text.env into branding/", 2500)
             for f in KITB.glob("*"): shutil.copy(f, BRANDING / f.name)
-            terminal(pg, ["$ ls branding/", "favicon.png  logo.svg  text.env", "$ docker restart h080-central-grafana"]); caption(pg, "2  Restart the dashboard", 500)
+            terminal(pg, ["$ ls branding/", "favicon.png  logo.svg  text.env", "$ docker compose restart grafana"]); caption(pg, "2  Restart the dashboard", 500)
             restart_grafana()
-            terminal(pg, ["$ ls branding/", "favicon.png  logo.svg  text.env", "$ docker restart h080-central-grafana", "h080-central-grafana"]); caption(pg, "2  Restart the dashboard", 1500)
-            pg.goto(BASE + "/login"); pg.wait_for_selector('input[name="user"]'); pg.reload(); pg.wait_for_timeout(1500)
-            caption(pg, "3  Refresh the browser: the new logo and title", 4000)
+            terminal(pg, ["$ ls branding/", "favicon.png  logo.svg  text.env", "$ docker compose restart grafana", " ✔ Container grafana  Started"]); caption(pg, "2  Restart the dashboard", 1500)
+            cdp.send("Network.clearBrowserCache")   # hard reload: the browser would otherwise keep the old title
+            for _ in range(10):   # reload until the branded login page is there (up to ~30 s)
+                try:
+                    pg.goto(BASE + "/login"); pg.wait_for_selector('input[name="user"]', timeout=3000); pg.reload(); pg.wait_for_timeout(1500)
+                    if TITLE in pg.inner_text("body"): break
+                except Exception: pass
+                pg.wait_for_timeout(1000)
+            caption(pg, "3  Refresh the browser: the new logo and title", 3000)
         print(record(p, "branding-walkthrough", fn, signed_in=False))
+        trim_start(out("branding-walkthrough", "mp4"), TRIM[-1])
+        if ONLY_VIDEO: return clear_branding(), restart_grafana()
         login_shot(p, "branding-login-after")
         # top-left corner after sign-in
         b, ctx = browser(p, size=(1440, 900)); page = ctx.new_page(); login(page)
