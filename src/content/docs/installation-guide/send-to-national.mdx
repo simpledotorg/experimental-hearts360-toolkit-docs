@@ -1,29 +1,35 @@
 ---
-title: Step 5. Send your file to the national dashboard
-description: Send your file so your data shows on the national dashboard.
+title: Connect to the national dashboard
+description: Fill in the four settings that let your toolkit send its summary numbers to the national dashboard.
 sidebar:
   order: 6
 checklist:
-  - File sent with your private login
-  - Data shows on the national dashboard
-  - WhatsApp group told
+  - Four settings filled in
+  - Toolkit restarted
+  - Export shows as successful
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 import Worked from '../../../components/Worked.astro';
 
-**Goal:** your data shows on the national dashboard. This is the goal for the day.
+**Goal:** your toolkit sends its summary numbers to the national dashboard. No patient records leave your server.
 
 ## You do
 
-Use the private login we sent you. Never share it or save it in your code.
+Ask your national dashboard admin for four values: `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SOURCE_KEY`. Type them into `h360tk_demo/.env` yourself.
 
-<Aside type="note" title="Still to confirm">
-	The exact steps to send the file, and the server address, are not written here yet. The way a vendor checks their own data on the national dashboard is not written here yet either.
+<Aside type="danger" title="Keep these values private">
+	Never paste them into an AI tool.
 </Aside>
 
+## AI prompt
+
+```text wrap
+In h360tk_demo/.env, find the lines SFTP_HOST, SFTP_USER, SFTP_PASSWORD and SOURCE_KEY. Tell me their line numbers. Don't print their values. I will type the new values myself. When I say "done", run: docker compose up -d. Then tell me in plain words whether every container started.
+```
+
 <Worked>
-	Your data shows on the national dashboard.
+	5 minutes after the next hour, the **Last export status** card on **Dashboards › Admin › Leaf Node - Monitoring Dashboard** shows a successful export.
 </Worked>
 
-Done? Tell us in the WhatsApp group so we can show your data in the demos.
+To learn what these settings do, see [Install a leaf node](../../install/leaf-node/). If the export fails, see [Leaf node export errors](../../fix/leaf-export-errors/).

@@ -104,7 +104,7 @@ You need this section only if your file does not match the sample file, for exam
 | The `COL_` variables, for example `COL_FIRST_NAME = 'First Name'` | The column names of the sample file | If your file uses a different column name, change the value, for example `COL_FIRST_NAME = 'Full Name'`, or `COL_INDIVIDUAL_ID = 'System ID'` if your patient ID is in a column called "System ID". |
 | `CSV_DATE_FORMATS` | A list of common date formats | If your data contains date formats not included in this list, add them. |
 | `SP_REGION_VALUE` | `"Demo Region"` | If your dataset does not include a region field, this value is used. Change it to your own region name. |
-| `HIERARCHY_LEVELS` | Region → District → Facility → Sub-Facility | If your data has fewer levels, remove the lines you do not need. See the example below. |
+| `HIERARCHY_LEVELS` | Region → District → Facility → Sub-Facility | If your data has fewer levels, remove the lines you do not need. If it has more, add a line for each extra level. See the example below. |
 | `DEFAULT_SUGAR_TYPE` | `"RBS"` | A blood sugar record needs a type. The script reads it from the column in `COL_BS_TYPE` and uses this value when it is missing. Change it if your system uses a different default. |
 
 :::caution

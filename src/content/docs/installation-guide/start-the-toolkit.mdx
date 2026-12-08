@@ -21,24 +21,28 @@ Installing and running the toolkit on your laptop.
 		Help me set up the HEARTS360 toolkit on this laptop.
 		1. Check that Docker and git are installed. If one is missing, tell me how to install it for my computer, then stop.
 		2. Download https://github.com/simpledotorg/h360tk_demo into this folder.
-		3. Start it with: docker compose up -d
-		4. Check that http://localhost:3000 opens.
+		3. In h360tk_demo/.env, set HEART360TK_VERSION=0.8.0.
+		4. Start it with: docker compose up -d
+		5. Check that http://localhost:3000 opens.
+		6. Run: docker ps --format "{{.Names}}  {{.Image}}" and tell me whether each simpledotorg/heart360tk- image ends in :0.8.0.
 		Tell me in plain words what worked and what failed.
 		```
 	</TabItem>
 	<TabItem label="Free account">
 		```text wrap
-		I'm setting up the HEARTS360 toolkit on my [Windows / Mac / Linux] laptop. It runs in Docker. The code is at https://github.com/simpledotorg/h360tk_demo. Give me the exact commands to check that Docker and git are installed, download the code and start it with docker compose. One command per line, with one line saying what each does.
+		I'm setting up the HEARTS360 toolkit on my [Windows / Mac / Linux] laptop. It runs in Docker. The code is at https://github.com/simpledotorg/h360tk_demo. Give me the exact commands to check that Docker and git are installed, download the code, set HEART360TK_VERSION=0.8.0 in the .env file and start it with docker compose. One command per line, with one line saying what each does.
 		```
 	</TabItem>
 </Tabs>
+
+For server settings and the version check, see [Install a leaf node](../../install/leaf-node/#check-the-version).
 
 ## You do
 <Aside type="caution" title="Docker not installed">
 	If the AI says Docker is missing it needs to be installed on your computer. <br/>Follow the Docker Desktop installation guide for [MacOs](https://docs.docker.com/desktop/setup/install/mac-install/) - [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) - [Linux](https://docs.docker.com/desktop/setup/install/linux/)
 </Aside>
 
-Open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in with admin / Admin@Heart360.
+Open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in as `admin` with the password in `GF_PASSWORD` in `.env`.
 
 <Worked>
 	You see the HEARTS360 dashboard. It's empty. That's normal.
@@ -47,7 +51,7 @@ Open it once, then ask the AI to go on. Then open [http://localhost:3000](http:/
 ## Troubleshooting
 
 <Aside type="danger" title="Error: Port is already allocated">
-	This means another copy of the toolkit is already running. Ask us before you stop anything.
+	Another copy of the toolkit is already running on this computer. Ask the AI which containers use ports 3000 and 8090 before you stop anything.
 </Aside>
 
 <Aside type="danger" title="Page fails to load">

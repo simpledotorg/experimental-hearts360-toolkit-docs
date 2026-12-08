@@ -1,6 +1,6 @@
 ---
-title: Pre-installation setup
-description: What to have ready before a sample of your patient data can show on the national dashboard.
+title: Install with your AI agent
+description: What to have ready before you install a HEARTS360 leaf node with the help of an AI agent.
 sidebar:
   order: 1
 checklist:
@@ -11,26 +11,28 @@ checklist:
 
 import { Aside } from '@astrojs/starlight/components';
 
-**Goal:** a sample of your patient data shows on the national dashboard.
+This track installs a HEARTS360 leaf node with the help of an AI agent, such as Claude Code. Each step gives you a prompt to paste, what you do yourself and how to know it worked. To type the commands yourself, use [Install a leaf node](../../install/leaf-node/).
+
+**Goal:** your own patients show on your dashboard, and its summary numbers reach the national dashboard.
 
 Follow Steps 1 to 5 in order. Each step tells you what to ask the AI, what you do yourself, and how to know it worked. Don't go to the next step until the green box is true.
 
 <Aside type="tip" title="Need help?">
-	Join a Zoom support room, or ask in the WhatsApp group. Not set up yet? Do the before-the-day checklist first.
+	Ask your HEARTS360 contact. For error messages, see [Fix a problem](../../fix/).
 </Aside>
 
 ## Keep this open
 
 | What | Where | Login |
 | --- | --- | --- |
-| Dashboard | [http://localhost:3000](http://localhost:3000) | admin / Admin@Heart360 |
+| Dashboard | [http://localhost:3000](http://localhost:3000) | `admin` / the password in `GF_PASSWORD` in `.env` |
 | Upload page | [http://localhost:8090](http://localhost:8090) | webuser / userpass456 |
 | Data refresh dashboard | [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh) | Same as dashboard |
 | Toolkit code and README | [github.com/simpledotorg/h360tk_demo](https://github.com/simpledotorg/h360tk_demo) | None |
 
 <Aside type="note" title="What is localhost?">
 	"localhost" means your own laptop. These pages will only load once Step 1 is completed. 
-	<br/>_*If a login doesn't work, ask in the WhatsApp group.*_
+	<br/>_*If a login doesn't work, see [Change the default passwords](../../install/leaf-node/#change-the-default-passwords).*_
 </Aside>
 
 ## Rules when working with AI

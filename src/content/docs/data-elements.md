@@ -27,6 +27,18 @@ The EHR creates the patient file shown above ([view sample file](https://github.
 | Facility | Level 3 geography, e.g. a primary care centre. Free text. | Optional but recommended. Will fall back to the default otherwise. |
 | Sub Facility | Level 4 geography. e.g. a health and wellness clinic. Free text. | Optional. Leave blank if not used. |
 
+### Geography levels
+
+Your file can have as many geography levels as your EHR has, fewer or more than four. The table above shows the four default levels. Add one column to the file for each extra level, and add one line for that column to `HIERARCHY_LEVELS` in the upload script. Level 1 is the widest area, and the highest number is the place where patients are seen. Levels 1 to 5 have fixed names: Region, District, Facility, Sub-Facility and Village.
+
+For example, a file with a Village column needs this fifth line:
+
+```python
+{'level': 5, 'column': ['Village'], 'display_name': 'Village', 'var_name': 'village', 'default': None},
+```
+
+See [Data Ingestion Script](../install/upload-patient-data/#data-ingestion-script) for the full setting.
+
 ### Visit records (one row per visit)
 
 | Data Points | How to collect | Notes |
