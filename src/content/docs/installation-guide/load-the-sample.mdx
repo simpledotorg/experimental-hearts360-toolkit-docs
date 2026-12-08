@@ -1,0 +1,49 @@
+---
+title: Load sample data
+description: Prove the toolkit works with the sample file before you use your own data.
+sidebar:
+  order: 3
+checklist:
+  - Sample file uploaded
+  - Refresh started
+  - Hypertension charts show numbers
+---
+
+import { Aside, Icon, Steps } from '@astrojs/starlight/components';
+import Checklist from '../../../components/Checklist.astro';
+import Worked from '../../../components/Worked.astro';
+
+Get demo patient data to show on your toolkit dashboard. Ensure the toolkit works before adding your own data. No AI needed.
+
+## You do
+
+1. Open the [upload page ](http://localhost:8090) `http://localhost:8090`, and log in.
+  <br/>User: `webuser`, password: `userpass456`.
+2. Upload one file from the <Icon name="seti:folder" label="folder" class="inline-icon" /> [h360tk_demo/test_data](https://github.com/simpledotorg/h360tk_demo/tree/main/test_data) folder, such as <Icon name="seti:xls" label="folder" class="inline-icon" /> [PHC-A_CURRENT.xlsx](https://github.com/simpledotorg/h360tk_demo/blob/main/test_data/PHC-A_CURRENT.xlsx).
+3. Wait 1 minute.
+4. Open the [data refresh dashboard](http://localhost:3000/d/heart360-data-refresh) `localhost:3000/d/heart360-data-refresh`
+5. Click the 'Refresh dashboard' button to start a manual refresh. The dashboard updates once an hour on its own.
+6. Refresh the dashboard page.
+
+<Worked>
+	The hypertension charts show lines and numbers.
+</Worked>
+
+<Checklist
+	id="load-sample"
+	linked
+	items={['Sample file uploaded', 'Refresh started', 'Hypertension charts show numbers']}
+/>
+
+## Troubleshooting
+
+<Aside type="danger" title="New data not showing">
+	Wait 2 more minutes and refresh the page again.
+</Aside>
+
+<Aside type="tip" title="Ask for help">
+  Still empty? Ask in WhatsApp. **Don't go to Step 3 until the sample works**.
+</Aside>
+
+##### Stop here if it's not working
+If you are unable to get step 2 working, do not continue to step 3 as this can result in bad data being added to the program. Ask for help.

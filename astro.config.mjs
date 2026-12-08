@@ -74,11 +74,15 @@ export default defineConfig({
 				baseUrl: 'https://github.com/simpledotorg/experimental-hearts360-toolkit-docs/edit/main/',
 			},
 			lastUpdated: true,
-			customCss: ['./src/styles/custom.css'],
+			customCss: ['./src/styles/custom.css', './src/styles/layout.css'],
 			components: {
 				Banner: './src/components/overrides/Banner.astro',
 				Hero: './src/components/overrides/Hero.astro',
 				MarkdownContent: './src/components/overrides/MarkdownContent.astro',
+				// Top-level sidebar groups are shown as the switcher at the top of the sidebar.
+				Sidebar: './src/components/Sidebar.astro',
+				// Installation guide pages show a progress checklist above "On this page".
+				TableOfContents: './src/components/TableOfContents.astro',
 			},
 			head: [
 				// This is a preview. Keep it out of search engines until it is published.
@@ -107,136 +111,160 @@ export default defineConfig({
 			],
 			sidebar: [
 				{
-					label: 'Start here',
+					label: 'Installation guide',
 					items: [
-						{ label: 'Home', slug: 'index' },
-						{ label: 'Glossary', slug: 'glossary' },
-					],
-				},
-				// Jamie's pages: what to check before you install. Their text is kept as written.
-				{
-					label: 'Before you install',
-					items: [
-						{ label: 'Requirements overview', slug: 'overview' },
-						{ label: 'Server and network (leaf node)', slug: 'infrastructure' },
-						{ label: 'Patient file: required fields', slug: 'data-elements' },
-						{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
-						{ label: 'People and data governance', slug: 'people-and-governance' },
-						{ label: 'National dashboard: who does what', slug: 'national-dashboard' },
-					],
-				},
-				{
-					label: 'Install',
-					items: [
-						{ label: 'Install a leaf node (one EHR)', slug: 'install/leaf-node' },
-						{ label: 'Upload patient data (leaf node)', slug: 'install/upload-patient-data' },
-						{ label: 'Refresh dashboard data (leaf node)', slug: 'install/refresh-data' },
-						{ label: 'Install a central node (national)', slug: 'install/central-node' },
-						{ label: 'Test a central node with sample data', slug: 'install/try-sample-data' },
-					],
-				},
-				{
-					label: 'Configure a central node',
-					items: [
-						{ label: 'Add and manage data sources', slug: 'admin/data-sources' },
-						{ label: 'Restrict indicators by source', slug: 'admin/restrict-indicators' },
-						{ label: 'Data for the cascade graphs', slug: 'dashboards/cascades' },
+						{ label: 'Pre-installation setup', slug: 'installation-guide/pre-installation-setup' },
+						{ label: 'Install the toolkit', slug: 'installation-guide/start-the-toolkit' },
+						{ label: 'Load sample data file', slug: 'installation-guide/load-the-sample' },
+						{ label: 'Map your database tables', slug: 'installation-guide/make-a-file' },
+						{ label: 'Load your data into the toolkit', slug: 'installation-guide/load-your-file' },
+						{ label: 'Send your file to the national dashboard', slug: 'installation-guide/send-to-national' },
+						{ label: 'Send new data every day', slug: 'installation-guide/send-every-day' },
 						{
-							label: 'Org unit mapping (places)',
+							label: 'References',
 							items: [
-								{ label: 'How mapping works', slug: 'admin/org-unit-mapping' },
-								{ label: 'Example rules to copy', slug: 'admin/org-unit-mapping/examples' },
-								{ label: 'mapping.yaml rule reference', slug: 'admin/org-unit-mapping/reference' },
-							],
-						},
-						{ label: 'User access by location (teams)', slug: 'admin/user-access' },
-						{ label: 'Branding: logo, icon and title', slug: 'admin/branding' },
-					],
-				},
-				{
-					label: 'Send aggregate data directly',
-					items: [
-						{ label: 'Start here: choose a format', slug: 'send-data' },
-						{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },
-						{ label: 'Summary file: older format (v2)', slug: 'send-data/format-v2' },
-						{ label: 'Indicator keys and definitions', slug: 'send-data/indicators' },
-						{ label: 'Common questions about sending', slug: 'send-data/common-questions' },
-					],
-				},
-				{
-					label: 'Fix a problem',
-					items: [
-						{ label: 'Failed import: start here', slug: 'fix' },
-						{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
-						{ label: 'Importer errors (for admins)', slug: 'fix/admin-errors' },
-						{ label: 'Missing numbers or "No data"', slug: 'fix/missing-numbers' },
-						{ label: 'Leaf node export errors', slug: 'fix/leaf-export-errors' },
-					],
-				},
-				{
-					label: 'Releases',
-					items: [
-						{ label: 'Releases and upgrades', slug: 'releases' },
-						{
-							label: 'Release 0.8.0',
-							collapsed: false,
-							items: [
-								{ label: 'What is new in 0.8.0', slug: 'releases/0-8-0' },
-								{ label: 'Upgrade to 0.8.0 (from 0.7.0)', slug: 'releases/0-8-0/upgrade' },
-								{ label: 'Roll back to 0.7.0', slug: 'releases/0-8-0/roll-back' },
-							],
-						},
-						{
-							label: 'Earlier upgrades',
-							collapsed: true,
-							items: [
-								{ label: 'Upgrade to 0.7.0 (from 0.6.1)', slug: 'releases/upgrade-0-7-0' },
-								{ label: 'Upgrade to 0.6.1 (from 0.6.0)', slug: 'releases/upgrade-0-6-1' },
-							],
-						},
-						// Archived guides from Confluence, kept as written for nodes on older versions.
-						{
-							label: 'Earlier releases',
-							collapsed: true,
-							items: [
-								{ label: 'Upgrade to 0.6.0 (from 0.5.1)', slug: 'releases/earlier/upgrade-0-6-0' },
-								{ label: 'Upgrade a leaf node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/leaf-node' },
-								{ label: 'Upgrade a central node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/central-node' },
-								{ label: 'Features in 0.6.0', slug: 'releases/earlier/features-0-6-0' },
-								{ label: 'Upgrade to 0.5.1 (from 0.5.0)', slug: 'releases/earlier/upgrade-0-5-1' },
-								{ label: 'Upgrade to 0.5.0 (from 0.4.0)', slug: 'releases/earlier/upgrade-0-5-0' },
-								{ label: 'Upgrade to 0.4.0 (from 0.3.9)', slug: 'releases/earlier/upgrade-0-4-0' },
+								{ label: 'Troubleshooting', slug: 'installation-guide/when-something-breaks' },
+								{ label: 'Column list', slug: 'installation-guide/column-list' },
 							],
 						},
 					],
 				},
-				{ label: 'Contributing', slug: 'contributing' },
-				// Starlight starter pages. Kept at the bottom, unchanged, as Tony asked.
 				{
-					label: 'Guides',
+					label: 'Documentation',
 					items: [
 						{
-							label: 'Toolkit requirements',
+							label: 'Start here',
 							items: [
-								{ label: 'Overview', slug: 'overview' },
+								{ label: 'Home', slug: 'index' },
+								{ label: 'Glossary', slug: 'glossary' },
+							],
+						},
+						// Jamie's pages: what to check before you install. Their text is kept as written.
+						{
+							label: 'Before you install',
+							items: [
+								{ label: 'Requirements overview', slug: 'overview' },
+								{ label: 'Server and network (leaf node)', slug: 'infrastructure' },
+								{ label: 'Patient file: required fields', slug: 'data-elements' },
 								{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
-								{ label: 'Data elements needed', slug: 'data-elements' },
-								{ label: 'Infrastructure', slug: 'infrastructure' },
-								{ label: 'Human resources and governance', slug: 'people-and-governance' },
-								{ label: 'National dashboard', slug: 'national-dashboard' },
-								{ label: 'Contributing', slug: 'contributing' },
+								{ label: 'People and data governance', slug: 'people-and-governance' },
+								{ label: 'National dashboard: who does what', slug: 'national-dashboard' },
 							],
 						},
+						{
+							label: 'Install',
+							items: [
+								{ label: 'Install a leaf node (one EHR)', slug: 'install/leaf-node' },
+								{ label: 'Upload patient data (leaf node)', slug: 'install/upload-patient-data' },
+								{ label: 'Refresh dashboard data (leaf node)', slug: 'install/refresh-data' },
+								{ label: 'Install a central node (national)', slug: 'install/central-node' },
+								{ label: 'Test a central node with sample data', slug: 'install/try-sample-data' },
+							],
+						},
+						{
+							label: 'Configure a central node',
+							items: [
+								{ label: 'Add and manage data sources', slug: 'admin/data-sources' },
+								{ label: 'Restrict indicators by source', slug: 'admin/restrict-indicators' },
+								{ label: 'Data for the cascade graphs', slug: 'dashboards/cascades' },
+								{
+									label: 'Org unit mapping (places)',
+									items: [
+										{ label: 'How mapping works', slug: 'admin/org-unit-mapping' },
+										{ label: 'Example rules to copy', slug: 'admin/org-unit-mapping/examples' },
+										{ label: 'mapping.yaml rule reference', slug: 'admin/org-unit-mapping/reference' },
+									],
+								},
+								{ label: 'User access by location (teams)', slug: 'admin/user-access' },
+								{ label: 'Branding: logo, icon and title', slug: 'admin/branding' },
+							],
+						},
+						{
+							label: 'Send aggregate data directly',
+							items: [
+								{ label: 'Start here: choose a format', slug: 'send-data' },
+								{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },
+								{ label: 'Summary file: older format (v2)', slug: 'send-data/format-v2' },
+								{ label: 'Indicator keys and definitions', slug: 'send-data/indicators' },
+								{ label: 'Common questions about sending', slug: 'send-data/common-questions' },
+							],
+						},
+						{
+							label: 'Fix a problem',
+							items: [
+								{ label: 'Failed import: start here', slug: 'fix' },
+								{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
+								{ label: 'Importer errors (for admins)', slug: 'fix/admin-errors' },
+								{ label: 'Missing numbers or "No data"', slug: 'fix/missing-numbers' },
+								{ label: 'Leaf node export errors', slug: 'fix/leaf-export-errors' },
+							],
+						},
+						{
+							label: 'Releases',
+							items: [
+								{ label: 'Releases and upgrades', slug: 'releases' },
+								{
+									label: 'Release 0.8.0',
+									collapsed: false,
+									items: [
+										{ label: 'What is new in 0.8.0', slug: 'releases/0-8-0' },
+										{ label: 'Upgrade to 0.8.0 (from 0.7.0)', slug: 'releases/0-8-0/upgrade' },
+										{ label: 'Roll back to 0.7.0', slug: 'releases/0-8-0/roll-back' },
+									],
+								},
+								{
+									label: 'Earlier upgrades',
+									collapsed: true,
+									items: [
+										{ label: 'Upgrade to 0.7.0 (from 0.6.1)', slug: 'releases/upgrade-0-7-0' },
+										{ label: 'Upgrade to 0.6.1 (from 0.6.0)', slug: 'releases/upgrade-0-6-1' },
+									],
+								},
+								// Archived guides from Confluence, kept as written for nodes on older versions.
+								{
+									label: 'Earlier releases',
+									collapsed: true,
+									items: [
+										{ label: 'Upgrade to 0.6.0 (from 0.5.1)', slug: 'releases/earlier/upgrade-0-6-0' },
+										{ label: 'Upgrade a leaf node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/leaf-node' },
+										{ label: 'Upgrade a central node to 0.6.0', slug: 'releases/earlier/upgrade-0-6-0/central-node' },
+										{ label: 'Features in 0.6.0', slug: 'releases/earlier/features-0-6-0' },
+										{ label: 'Upgrade to 0.5.1 (from 0.5.0)', slug: 'releases/earlier/upgrade-0-5-1' },
+										{ label: 'Upgrade to 0.5.0 (from 0.4.0)', slug: 'releases/earlier/upgrade-0-5-0' },
+										{ label: 'Upgrade to 0.4.0 (from 0.3.9)', slug: 'releases/earlier/upgrade-0-4-0' },
+									],
+								},
+							],
+						},
+						{ label: 'Contributing', slug: 'contributing' },
+						// Starlight starter pages. Kept at the bottom, unchanged, as Tony asked.
 						{
 							label: 'Guides',
 							items: [
-								{ label: 'Example Guide', slug: 'guides/example' },
-								{ label: 'Example Checklist', slug: 'guides/checklist-example' },
+								{
+									label: 'Toolkit requirements',
+									items: [
+										{ label: 'Overview', slug: 'overview' },
+										{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
+										{ label: 'Data elements needed', slug: 'data-elements' },
+										{ label: 'Infrastructure', slug: 'infrastructure' },
+										{ label: 'Human resources and governance', slug: 'people-and-governance' },
+										{ label: 'National dashboard', slug: 'national-dashboard' },
+										{ label: 'Contributing', slug: 'contributing' },
+									],
+								},
+								{
+									label: 'Guides',
+									items: [
+										{ label: 'Example Guide', slug: 'guides/example' },
+										{ label: 'Example Checklist', slug: 'guides/checklist-example' },
+									],
+								},
+								{
+									label: 'Reference',
+									items: [{ autogenerate: { directory: 'reference' } }],
+								},
 							],
-						},
-						{
-							label: 'Reference',
-							items: [{ autogenerate: { directory: 'reference' } }],
 						},
 					],
 				},

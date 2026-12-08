@@ -1,0 +1,36 @@
+---
+title: Troubleshooting
+description: A prompt for errors, known problems, and questions to ask a person rather than the AI.
+sidebar:
+  order: 8
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Copy this. Paste only the last 20 lines of the error, and remove any patient data first.
+
+```text wrap
+I was doing Step [number]: [what you were doing]. I expected [what should have happened]. Instead I got this error:
+[paste the last 20 lines]
+What is the most likely cause, and what is the smallest fix? Explain in plain words. Don't rewrite everything.
+```
+
+## Known problems
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The dashboard is empty after an upload | It only updates once an hour | Start a refresh in the data refresh dashboard |
+| "name already in use" or "port is already allocated" | Another copy of the toolkit is running | Ask us before you stop anything |
+| Patients missing from the hypertension or diabetes charts | The diagnosis code isn't exactly I10 or E11 (for example E11.9) | Change the query so codes starting with I10 become I10, and the same for E11 |
+| Rows skipped | Visit Time is empty or in an unknown format | Use YYYY-MM-DD or DD/MM/YYYY |
+| Nothing loads | A column name doesn't match | Copy the names exactly from the [column list](./column-list/) |
+| Claude says you reached your limit | Your Claude Pro use for the past 5 hours is used up | Wait for the time Claude shows, then start a new session |
+
+## Ask us, not the AI
+
+<Aside type="tip" title="Ask in the WhatsApp group">
+	- Your login for the national dashboard
+	- Which location codes to use for your Puskesmas
+	- Which patient fields are safe to send
+	- Dashboard numbers that look very different from your EHR
+</Aside>

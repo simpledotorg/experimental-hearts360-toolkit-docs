@@ -12,12 +12,19 @@ interface Props {
 	id: string;
 	/** The tasks to show, in order. */
 	items: string[];
+	/**
+	 * When set, these tasks are the same ones as this page's sidebar checklist.
+	 * Keep `items` in the same order as the page's `checklist` frontmatter.
+	 */
+	linked?: boolean;
 }
 
-const { id, items } = Astro.props;
+const { id, items, linked = false } = Astro.props;
+const installId = linked ? Astro.locals.starlightRoute?.id : undefined;
 ---
 
-<div class="checklist not-content" data-checklist={id}>
+<div class="checklist not-content" data-checklist={id} data-install-id={installId}>
+	<h2>Checklist</h2>
 	<ul>
 		{
 			items.map((item, i) => (
@@ -30,13 +37,15 @@ const { id, items } = Astro.props;
 			))
 		}
 	</ul>
-	<div class="checklist-footer">
+	<!-- <div class="checklist-footer">
 		<span class="checklist-progress" aria-live="polite">0 of {items.length} done</span>
 		<button type="button" class="checklist-reset">Reset</button>
-	</div>
+	</div> -->
 </div>
 
 <script>
+	const installKey = 'h360-install-progress';
+
 	function read(key: string): Record<string, boolean> {
 		try {
 			return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {};
@@ -54,51 +63,103 @@ const { id, items } = Astro.props;
 		}
 	}
 
-	document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((list) => {
-		const key = `checklist:${location.pathname}:${list.dataset.checklist}`;
-		const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
-		const progress = list.querySelector<HTMLElement>('.checklist-progress');
-		const reset = list.querySelector<HTMLButtonElement>('.checklist-reset');
-		const saved = read(key);
+	function boot() {
+		document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((list) => {
+			if (list.dataset.ready === 'true') return;
+			list.dataset.ready = 'true';
+			const installId = list.dataset.installId;
+			const key = installId ? installKey : `checklist:${location.pathname}:${list.dataset.checklist}`;
+			const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+			const progress = list.querySelector<HTMLElement>('.checklist-progress');
+			const reset = list.querySelector<HTMLButtonElement>('.checklist-reset');
+			let saved = read(key);
 
-		const update = () => {
+			const itemPath = (index: string) => (installId ? `${installId}#${index}` : index);
+
+			const checkedFor = (index: string) =>
+				Boolean(installId && saved[installId]) || Boolean(saved[itemPath(index)]);
+
+			const update = () => {
+				const done = boxes.filter((box) => box.checked).length;
+				if (progress) progress.textContent = `${done} of ${boxes.length} done`;
+				list.toggleAttribute('data-complete', done === boxes.length && boxes.length > 0);
+			};
+
+			const publish = () => {
+				if (!installId) {
+					write(key, saved);
+					return;
+				}
+				// Re-read so a tick here cannot wipe progress stored by the sidebar.
+				const current = read(key);
+				const allDone = boxes.every((box) => box.checked);
+				current[installId] = allDone;
+				boxes.forEach((box) => {
+					current[itemPath(box.dataset.index!)] = box.checked;
+				});
+				saved = current;
+				write(key, saved);
+				document.dispatchEvent(new CustomEvent('h360-install-sync', { detail: saved }));
+			};
+
+			boxes.forEach((box) => {
+				const index = box.dataset.index!;
+				box.checked = checkedFor(index);
+				box.addEventListener('change', () => {
+					publish();
+					update();
+				});
+			});
+
+			reset?.addEventListener('click', () => {
+				boxes.forEach((box) => {
+					box.checked = false;
+					const path = itemPath(box.dataset.index!);
+					if (installId) saved[path] = false;
+					else delete saved[path];
+				});
+				if (installId) saved[installId] = false;
+				publish();
+				update();
+			});
+
+			update();
+		});
+	}
+
+	document.addEventListener('h360-install-sync', (event) => {
+		const next = (event as CustomEvent<Record<string, boolean>>).detail;
+		if (!next) return;
+		document.querySelectorAll<HTMLElement>('[data-checklist][data-install-id]').forEach((list) => {
+			const installId = list.dataset.installId;
+			if (!installId) return;
+			const boxes = [...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+			const parentDone = Boolean(next[installId]);
+			boxes.forEach((box) => {
+				box.checked = parentDone || Boolean(next[`${installId}#${box.dataset.index}`]);
+			});
+			const progress = list.querySelector<HTMLElement>('.checklist-progress');
 			const done = boxes.filter((box) => box.checked).length;
 			if (progress) progress.textContent = `${done} of ${boxes.length} done`;
 			list.toggleAttribute('data-complete', done === boxes.length && boxes.length > 0);
-		};
-
-		boxes.forEach((box) => {
-			const index = box.dataset.index!;
-			box.checked = Boolean(saved[index]);
-			box.addEventListener('change', () => {
-				saved[index] = box.checked;
-				write(key, saved);
-				update();
-			});
 		});
-
-		reset?.addEventListener('click', () => {
-			boxes.forEach((box) => {
-				box.checked = false;
-				delete saved[box.dataset.index!];
-			});
-			write(key, saved);
-			update();
-		});
-
-		update();
 	});
+
+	boot();
+	document.addEventListener('astro:page-load', boot);
 </script>
 
 <style>
 	.checklist {
 		margin-top: 1rem;
 		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.5rem;
-		padding: 0.5rem 1rem;
+		/* border-radius: 0.5rem; */
+		padding: 1.25rem 2rem;
+		color: var(--sl-color-white);
 	}
 	.checklist[data-complete] {
-		border-color: var(--sl-color-accent);
+		border-color: var(--sl-color-green);
+		background-color: var(--sl-color-green-low);
 	}
 	ul {
 		list-style: none;
@@ -114,6 +175,7 @@ const { id, items } = Astro.props;
 		gap: 0.75rem;
 		padding: 0.6rem 0;
 		cursor: pointer;
+		color: var(--sl-color-green-high);
 	}
 	input {
 		flex-shrink: 0;

@@ -1,0 +1,96 @@
+---
+title: Map your database tables
+description: Export 50 of your patients as a CSV in the shape the toolkit reads.
+sidebar:
+  order: 4
+checklist:
+  - Table and column names saved
+  - Query read and run on a copy
+  - CSV checked against the column list
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+import Prompt from '../../../components/Prompt.astro';
+import Worked from '../../../components/Worked.astro';
+
+Make a CSV file from your own database (a spreadsheet saved as plain text, which Excel can open) with 50 of your patients, in the shape the toolkit reads.
+
+Your file must follow these rules. The README doesn't spell out all of them.
+
+- Patient ID is the patient's NIK.
+- Diagnosis 1 is exactly `I10` for hypertension. Diagnosis 2 is exactly `E11` for diabetes. A code like `E11.9` is not counted.
+- Visit Time is `YYYY-MM-DD` or `DD/MM/YYYY`.
+- Column names match the [column list](./column-list/) exactly, including capitals and spaces.
+- Leave out names, phone numbers and addresses.
+
+Example of a finished file (made-up patients, some columns only):
+
+| Patient ID | Visit Time | Systolic | Diastolic | Diagnosis 1 | Diagnosis 2 | District | Facility |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3402000000000001 | 2026-11-03 | 150 | 95 | I10 | | Bantul | Puskesmas Kretek |
+| 3402000000000001 | 2026-12-01 | 138 | 86 | I10 | | Bantul | Puskesmas Kretek |
+| 3402000000000002 | 2026-11-05 | 128 | 80 | I10 | E11 | Bantul | Puskesmas Sanden |
+
+One row per visit. The same patient keeps the same Patient ID (rows 1 and 2).
+
+<Aside type="tip">
+	If Excel shows a NIK as `3.402E+15`, format that column as Text before you save.
+</Aside>
+
+## 3a. Get your table and column names
+
+Run this in your database tool. It lists names only, no patient data. It works in MySQL, PostgreSQL and SQL Server. Save the result as `our_tables.txt`. You can do this before the day.
+
+```sql
+SELECT table_name, column_name, data_type
+FROM information_schema.columns
+WHERE table_name IN ([your patient, visit, vital signs and diagnosis tables])
+ORDER BY table_name, column_name;
+```
+
+## 3b. Ask the AI to write the query
+
+Fill in the boxes, then copy. An empty box is copied with its hint still in square brackets.
+
+<Tabs syncKey="ai-tool">
+	<TabItem label="Claude Code">
+		<Prompt prompt={`Write a database query that exports our patients in the format in h360tk_demo/test_data/README.md.
+Our database is [[Enter database type, eg. MySQL]]. Our table and column names are in [[area:Paste the output from 'our_tables.txt']].
+Rules:
+- One row per visit. Only patients with hypertension or diabetes. Only 50 patients.
+- Name each column exactly as in test_data/README.md.
+- Patient ID is the patient's NIK.
+- Leave out names, phone numbers and addresses.
+- Diagnosis 1 is I10 for any code that starts with I10. Diagnosis 2 is E11 for any code that starts with E11.
+- Systolic and Diastolic are numbers only.
+Explain in plain words which tables you used and why. Mark anything you weren't sure about. Don't run the query.`} />
+	</TabItem>
+	<TabItem label="Free account">
+		Paste this first:
+
+		<Prompt prompt={`I'm a developer for an EHR vendor. I'm connecting our EHR to the HEARTS360 toolkit. It reads a CSV file where each row is one patient visit. These are the columns it needs: [[area:paste the column names from the column list]]. I will never paste real patient data. Keep answers short and in plain words.`} />
+
+		Then this:
+
+		<Prompt prompt={`Our database is [[MySQL / PostgreSQL / SQL Server]]. Here are our table and column names, no data:
+[[area:Paste the output from 'our_tables.txt']]
+Write a query that outputs the toolkit's columns for 50 patients with hypertension or diabetes, one row per visit. Patient ID is the patient's NIK. Leave out names, phone numbers and addresses. Diagnosis 1 is I10 for any code starting with I10. Diagnosis 2 is E11 for any code starting with E11.
+Then show a table: toolkit column, our table and column, any change needed. Write "check this" next to anything you're not sure about.`} />
+	</TabItem>
+</Tabs>
+
+## 3c. Run it yourself
+
+1. Read the AI's explanation. If a table or column looks wrong, tell it.
+2. Run the query on a copy of your database, never the live one.
+3. Save the result as `my_export.csv`. Open it in Excel and check it by eye.
+
+## 3d. Ask the AI to check the format
+
+```text wrap
+Here is the first line of my CSV file: [paste the header row]. Here is one made-up row in the same format: [type a made-up row, never a real patient]. Check them against the column list in test_data/README.md: column names, date formats, numbers, and Diagnosis codes I10 and E11. List anything to fix.
+```
+
+<Worked>
+	The column names match the column list, every row has a Patient ID and a Visit Time, and there are no names, phone numbers or addresses.
+</Worked>

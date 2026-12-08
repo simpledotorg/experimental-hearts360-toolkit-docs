@@ -1,16 +1,23 @@
-/* Site-wide release note above the header. */
+/* Site-wide release note. Stays in the main column, on the page background. */
 .version-banner {
+	box-sizing: border-box;
 	padding: 0.375rem var(--sl-nav-pad-x);
-	border-bottom: 1px solid var(--sl-color-hairline);
-	background-color: var(--sl-color-gray-6);
+	background-color: transparent;
+	box-shadow: none;
 	color: var(--sl-color-gray-2);
-	font-size: var(--sl-text-sm);
+	font-size: calc(var(--sl-text-sm) - 2px);
 	text-align: center;
 	text-wrap: balance;
 }
 .version-banner a {
 	color: inherit;
 	font-weight: 600;
+}
+
+/* Starlight lays every SVG out as a block. This keeps a small icon on the text line. */
+.sl-markdown-content .inline-icon {
+	display: inline-block;
+	vertical-align: -0.15em;
 }
 
 /* Screenshots and videos with a caption. */

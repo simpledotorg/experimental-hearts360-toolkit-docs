@@ -1,6 +1,12 @@
 ---
 title: Pre-installation setup
 description: What to have ready before a sample of your patient data can show on the national dashboard.
+sidebar:
+  order: 1
+checklist:
+  - AI tool chosen
+  - Claude Code set up, or skipped
+  - Session prompt ready to paste
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -9,7 +15,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 Follow Steps 1 to 5 in order. Each step tells you what to ask the AI, what you do yourself, and how to know it worked. Don't go to the next step until the green box is true.
 
-<Aside type="tip" title="Stuck?">
+<Aside type="tip" title="Need help?">
 	Join a Zoom support room, or ask in the WhatsApp group. Not set up yet? Do the before-the-day checklist first.
 </Aside>
 
@@ -22,16 +28,16 @@ Follow Steps 1 to 5 in order. Each step tells you what to ask the AI, what you d
 | Data refresh dashboard | [http://localhost:3000/d/heart360-data-refresh](http://localhost:3000/d/heart360-data-refresh) | Same as dashboard |
 | Toolkit code and README | [github.com/simpledotorg/h360tk_demo](https://github.com/simpledotorg/h360tk_demo) | None |
 
-<Aside type="note">
-	"localhost" means your own laptop. These pages open only after Step 1. If a login doesn't work, ask in the WhatsApp group.
+<Aside type="note" title="What is localhost?">
+	"localhost" means your own laptop. These pages will only load once Step 1 is completed. 
+	<br/>_*If a login doesn't work, ask in the WhatsApp group.*_
 </Aside>
 
-## Three rules
+## Rules when working with AI
 
-<Aside type="caution">
-	1. Never give real patient data to any AI tool. Table names, column names and made-up rows are fine.
-	2. Check the AI's work. It can be wrong and still sound sure.
-	3. Start with 50 patients. Never your full database on the first try.
+<Aside type="danger" title="Danger">
+- Never give real patient data to any AI tool. Table names, column names and made-up data are fine.
+- Check the AI's work. It can be wrong and still sound sure.
 </Aside>
 
 ## Before you start: pick your AI tool

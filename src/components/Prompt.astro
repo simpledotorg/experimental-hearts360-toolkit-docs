@@ -1,0 +1,144 @@
+---
+interface Props {
+	/** Prompt text. Mark each blank as [[hint]] or, for a longer paste, [[area:hint]]. */
+	prompt: string;
+}
+
+const { prompt } = Astro.props;
+
+type Seg = { type: 'text'; value: string } | { type: 'input' | 'area'; placeholder: string };
+
+const segments: Seg[] = [];
+const blanks = /\[\[(area:)?([\s\S]*?)\]\]/g;
+let cursor = 0;
+for (const match of prompt.matchAll(blanks)) {
+	const index = match.index ?? 0;
+	if (index > cursor) segments.push({ type: 'text', value: prompt.slice(cursor, index) });
+	segments.push({ type: match[1] ? 'area' : 'input', placeholder: match[2] });
+	cursor = index + match[0].length;
+}
+if (cursor < prompt.length) segments.push({ type: 'text', value: prompt.slice(cursor) });
+
+const lines: Seg[][] = [[]];
+for (const segment of segments) {
+	if (segment.type !== 'text') {
+		lines.at(-1)?.push(segment);
+		continue;
+	}
+	const chunks = segment.value.split('\n');
+	chunks.forEach((chunk, index) => {
+		if (index > 0) lines.push([]);
+		if (chunk) lines.at(-1)?.push({ type: 'text', value: chunk });
+	});
+}
+
+function plain(segs: Seg[]) {
+	return segs.map((seg) => (seg.type === 'text' ? seg.value : `[${seg.placeholder}]`)).join('');
+}
+
+const code = lines.map(plain).join('\n').replaceAll('\n', '\u007f');
+---
+
+<div class="expressive-code">
+	<figure class="frame not-content">
+		<figcaption class="header"></figcaption>
+		<pre class="wrap" data-language="text"><code>{lines.map((line) => (
+			<div class="ec-line"><div class="code">{line.map((seg) =>
+				seg.type === 'text' ? (
+					seg.value
+				) : seg.type === 'area' ? (
+					<textarea class="fill-prompt-field" rows="5" placeholder={seg.placeholder} aria-label={seg.placeholder} />
+				) : (
+					<input class="fill-prompt-field" type="text" placeholder={seg.placeholder} aria-label={seg.placeholder} size={Math.min(Math.max(seg.placeholder.length, 12), 42)} />
+				)
+			)}</div></div>
+		))}</code></pre>
+		<div class="copy">
+			<div aria-live="polite"></div>
+			<button type="button" title="Copy to clipboard" data-copied="Copied!" data-code={code}><div></div></button>
+		</div>
+	</figure>
+</div>
+
+<script>
+	function lineText(code: HTMLElement) {
+		let text = '';
+		const walk = (node: Node) => {
+			if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
+				text += node.value.trim() ? node.value : `[${node.placeholder}]`;
+				return;
+			}
+			if (node.nodeType === Node.TEXT_NODE) {
+				text += node.textContent ?? '';
+				return;
+			}
+			node.childNodes.forEach(walk);
+		};
+		code.childNodes.forEach(walk);
+		return text;
+	}
+
+	function sync(root: HTMLElement) {
+		const button = root.querySelector<HTMLButtonElement>('.copy button');
+		const lines = [...root.querySelectorAll<HTMLElement>('.ec-line .code')];
+		if (!button) return;
+		button.dataset.code = lines
+			.map(lineText)
+			.join('\n')
+			.replaceAll('\n', '\u007f');
+	}
+
+	function setup(root: HTMLElement) {
+		if (root.dataset.ready === 'true') return;
+		const button = root.querySelector('.copy button');
+		if (!button) return;
+		root.dataset.ready = 'true';
+		sync(root);
+		root.addEventListener('input', () => sync(root));
+		button.addEventListener('click', () => sync(root), true);
+	}
+
+	function boot() {
+		document.querySelectorAll<HTMLElement>('.expressive-code:has(.fill-prompt-field)').forEach(setup);
+	}
+
+	boot();
+	document.addEventListener('astro:page-load', boot);
+</script>
+
+<style is:global>
+	/* The code frame resets every element inside it, so the blanks are restyled here. */
+	.expressive-code .ec-line .code .fill-prompt-field {
+		all: unset;
+		box-sizing: border-box;
+		display: inline-block;
+		min-width: 8ch;
+		margin: 0 0.2rem;
+		padding: 0 0.35rem;
+		border-bottom: 1px solid var(--ec-codeFg);
+		background: color-mix(in srgb, var(--ec-codeFg) 8%, transparent);
+		color: inherit;
+		font: inherit;
+		line-height: inherit;
+		vertical-align: baseline;
+	}
+
+	.expressive-code .ec-line .code textarea.fill-prompt-field {
+		display: block;
+		width: 100%;
+		min-height: 5.5rem;
+		margin-block: 0.25rem;
+		padding: 0.35rem 0.5rem;
+		white-space: pre-wrap;
+		resize: vertical;
+	}
+
+	/* The first line is inset for the copy icon. A message box there should stay as wide as one on a later line. */
+	.expressive-code :nth-child(1 of .ec-line) .code textarea.fill-prompt-field {
+		width: calc(100% + 2rem);
+	}
+
+	.expressive-code .ec-line .code .fill-prompt-field::placeholder {
+		color: color-mix(in srgb, var(--ec-codeFg) 55%, transparent);
+	}
+</style>

@@ -1,0 +1,10 @@
+---
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+
+import InstallChecklist from './InstallChecklist.astro';
+
+const isInstallGuide = Astro.locals.starlightRoute.id.startsWith('installation-guide');
+---
+
+{isInstallGuide && <InstallChecklist />}
+<Default><slot /></Default>

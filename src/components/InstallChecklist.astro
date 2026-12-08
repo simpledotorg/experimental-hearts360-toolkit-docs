@@ -1,0 +1,347 @@
+---
+import { getCollection } from 'astro:content';
+
+const currentId = Astro.locals.starlightRoute.id;
+const base = import.meta.env.BASE_URL;
+
+const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('installation-guide/') && Boolean(data.checklist?.length)))
+	.map((entry) => ({
+		id: entry.id,
+		href: `${base}${entry.id}/`,
+		label: entry.data.sidebar.label ?? entry.data.title,
+		order: entry.data.sidebar.order ?? Number.MAX_SAFE_INTEGER,
+		current: entry.id === currentId,
+		items: entry.data.checklist ?? [],
+	}))
+	.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+---
+
+{
+	pages.length > 0 && (
+		<div class="install-checklist" data-install-progress>
+			<h2>Checklist</h2>
+			<ol>
+				{pages.map((page, index) => (
+					<li data-status="todo">
+						<div class="row">
+							<button
+								type="button"
+								class="mark"
+								data-path={page.id}
+								data-label={page.label}
+								aria-pressed="false"
+							>
+								<span class="sr-only">{page.label} not done</span>
+								<span class="circle">
+									<span class="index">{index + 1}</span>
+									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+										<path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.78-9.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5z" />
+									</svg>
+								</span>
+							</button>
+							<a href={page.href} aria-current={page.current ? 'page' : undefined}>
+								{page.label}
+							</a>
+						</div>
+						{page.current && page.items.length > 0 && (
+							<ol>
+								{page.items.map((item, itemIndex) => (
+									<li data-status="todo">
+										<button
+											type="button"
+											class="mark"
+											data-path={`${page.id}#${itemIndex}`}
+											data-label={item}
+											aria-pressed="false"
+										>
+											<span class="sr-only">{item} not done</span>
+											<span class="circle">
+												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+													<path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.78-9.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5z" />
+												</svg>
+											</span>
+										</button>
+										<span class="item-label">{item}</span>
+									</li>
+								))}
+							</ol>
+						)}
+					</li>
+				))}
+			</ol>
+		</div>
+	)
+}
+
+<script is:inline>
+	(() => {
+		const key = 'h360-install-progress';
+		let saved = {};
+		try {
+			saved = JSON.parse(localStorage.getItem(key) || '{}');
+		} catch {
+			/* keep the empty list */
+		}
+		document.querySelectorAll('[data-install-progress] > ol > li').forEach((step) => {
+			const parent = step.querySelector(':scope > .row button[data-path]');
+			const kids = [...step.querySelectorAll(':scope > ol button[data-path]')];
+			if (!parent) return;
+			if (saved[parent.dataset.path]) {
+				kids.forEach((button) => {
+					saved[button.dataset.path] = true;
+				});
+			}
+			const done =
+				kids.length > 0
+					? kids.every((button) => saved[button.dataset.path])
+					: Boolean(saved[parent.dataset.path]);
+			if (done) step.dataset.status = 'complete';
+			kids.forEach((button) => {
+				if (saved[button.dataset.path]) button.closest('li').dataset.status = 'complete';
+			});
+		});
+	})();
+</script>
+
+<script>
+	const storageKey = 'h360-install-progress';
+	let saved: Record<string, boolean> = {};
+
+	function read(): Record<string, boolean> {
+		try {
+			return JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {};
+		} catch {
+			return {};
+		}
+	}
+
+	function write() {
+		try {
+			localStorage.setItem(storageKey, JSON.stringify(saved));
+		} catch {
+			/* private browsing can refuse storage */
+		}
+	}
+
+	function publish() {
+		write();
+		document.dispatchEvent(new CustomEvent('h360-install-sync', { detail: saved }));
+	}
+
+	function apply(button: HTMLButtonElement, done: boolean) {
+		const item = button.closest('li');
+		const label = button.querySelector('.sr-only');
+		const name = button.dataset.label ?? 'Step';
+		if (!item || !label) return;
+		item.dataset.status = done ? 'complete' : 'todo';
+		button.setAttribute('aria-pressed', String(done));
+		label.textContent = done ? `${name} done` : `${name} not done`;
+	}
+
+	function kidsOf(step: HTMLElement) {
+		return [...step.querySelectorAll<HTMLButtonElement>(':scope > ol button[data-path]')];
+	}
+
+	function paint() {
+		const root = document.querySelector<HTMLElement>('[data-install-progress]');
+		if (!root) return;
+		root.querySelectorAll<HTMLElement>(':scope > ol > li').forEach((step) => {
+			const parent = step.querySelector<HTMLButtonElement>(':scope > .row button[data-path]');
+			if (!parent) return;
+			const path = parent.dataset.path ?? '';
+			const kids = kidsOf(step);
+			if (saved[path]) kids.forEach((button) => (saved[button.dataset.path ?? ''] = true));
+			kids.forEach((button) => apply(button, Boolean(saved[button.dataset.path ?? ''])));
+			const done = kids.length > 0 ? kids.every((item) => saved[item.dataset.path ?? '']) : Boolean(saved[path]);
+			saved[path] = done;
+			apply(parent, done);
+		});
+	}
+
+	function setup() {
+		const root = document.querySelector<HTMLElement>('[data-install-progress]');
+		if (!root || root.dataset.ready === 'true') return;
+		root.dataset.ready = 'true';
+		saved = read();
+		paint();
+
+		root.querySelectorAll<HTMLElement>(':scope > ol > li').forEach((step) => {
+			const parent = step.querySelector<HTMLButtonElement>(':scope > .row button[data-path]');
+			if (!parent) return;
+			const path = parent.dataset.path ?? '';
+			const kids = kidsOf(step);
+
+			kids.forEach((button) => {
+				const itemPath = button.dataset.path ?? '';
+				button.addEventListener('click', () => {
+					const next = button.getAttribute('aria-pressed') !== 'true';
+					saved[itemPath] = next;
+					const allDone = kids.every((item) => saved[item.dataset.path ?? '']);
+					saved[path] = allDone;
+					paint();
+					publish();
+				});
+			});
+
+			parent.addEventListener('click', () => {
+				const next = parent.getAttribute('aria-pressed') !== 'true';
+				saved[path] = next;
+				kids.forEach((button) => {
+					saved[button.dataset.path ?? ''] = next;
+				});
+				paint();
+				publish();
+			});
+		});
+	}
+
+	document.addEventListener('h360-install-sync', (event) => {
+		const next = (event as CustomEvent<Record<string, boolean>>).detail;
+		if (!next) return;
+		// The page checklist mutates this same object, so a matching reference
+		// still needs a repaint.
+		saved = next;
+		paint();
+	});
+
+	setup();
+	document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+	.install-checklist {
+		margin-bottom: 1.5rem;
+	}
+
+	.install-checklist ol {
+		margin: 0;
+		padding: 1em;
+		list-style: none;
+		background-color: var(--sl-color-gray-6);
+		box-shadow: 0 0 0 1px var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+	}
+
+	.install-checklist > ol > li {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.install-checklist .row,
+	.install-checklist ol ol li {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+	}
+
+	.install-checklist ol ol {
+		margin: 0.45rem 0 0;
+		padding: 0 0 0 2rem;
+		background: none;
+		box-shadow: none;
+	}
+
+	.install-checklist .item-label {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		line-height: 1.4;
+	}
+
+	.install-checklist ol ol li[data-status='complete'] .item-label {
+		color: var(--sl-color-white);
+	}
+
+	.install-checklist li + li {
+		margin-top: 0.65rem;
+	}
+
+	.mark {
+		flex: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+		line-height: 1;
+	}
+
+	.circle {
+		display: grid;
+		place-items: center;
+		width: 1.5em;
+		height: 1.5em;
+		border-radius: 50%;
+		border: 0.125rem solid var(--sl-color-gray-5);
+		background-color: var(--sl-color-gray-6);
+		font-size: 0.8125rem;
+		line-height: 1;
+	}
+
+	.index {
+		font-size: 0.75em;
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+	}
+
+	.circle svg {
+		display: none;
+		width: 1.5em;
+		height: 1.5em;
+	}
+
+	.circle svg path {
+		fill: var(--sl-color-green);
+	}
+
+	.install-checklist a {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		line-height: 1.4;
+		text-decoration: none;
+	}
+
+	.install-checklist a:hover {
+		color: var(--sl-color-white);
+	}
+
+	.install-checklist a[aria-current='page'] {
+		color: var(--sl-color-white);
+		font-weight: 700;
+	}
+
+	.install-checklist a[aria-current='page'] + .circle,
+	.install-checklist li:has(a[aria-current='page']) .circle {
+		border-color: var(--sl-color-gray-1);
+	}
+
+	.install-checklist li[data-status='complete'] .circle {
+		border-color: transparent;
+		background-color: transparent;
+	}
+
+	.install-checklist li[data-status='complete'] .index {
+		display: none;
+	}
+
+	.install-checklist li[data-status='complete'] .circle svg {
+		display: block;
+	}
+
+	.install-checklist li[data-status='complete'] a {
+		color: var(--sl-color-green-high);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+</style>

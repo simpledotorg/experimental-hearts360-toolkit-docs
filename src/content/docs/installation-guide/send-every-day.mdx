@@ -1,0 +1,49 @@
+---
+title: Step 6. Send new data every day
+description: Have your EHR send a fresh file to the national dashboard every day.
+sidebar:
+  order: 7
+checklist:
+  - Daily program reviewed
+  - Installed on the server
+  - Next morning shows yesterday's visits
+---
+
+import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
+import Worked from '../../../components/Worked.astro';
+
+**Goal:** your EHR sends a fresh file to the national dashboard every day, without anyone doing it.
+
+This step is after the workshop.
+
+<Tabs syncKey="ai-tool">
+	<TabItem label="Claude Code">
+		```text wrap
+		Read the section "Automating Daily File Generation and Upload" in h360tk_demo/README.md.
+		Using our export query, write a small program that:
+		1. Runs the query and saves a CSV with today's date in the name.
+		2. Uploads it to [national dashboard server address] with our SFTP login.
+		3. Writes "worked" or the error to a log file.
+		Read the password from a setting on the server. Never write it in the code. Then set it to run every day at [time].
+		Show me the program and the schedule, and explain them in plain words. Don't install anything until I say yes.
+		```
+	</TabItem>
+	<TabItem label="Free account">
+		```text wrap
+		Our server runs [Windows / Linux]. Write a small program that runs this query every day at [time], saves the result as a CSV with today's date in the name and uploads it by SFTP to [national dashboard server address]. Don't put the password in the code. Explain each line in plain words and how to make it run every day.
+		[paste your export query]
+		```
+	</TabItem>
+</Tabs>
+
+## You do
+
+Read what the AI wrote and say yes only if you understand it. Install it on your server, or ask your server admin to.
+
+<Worked>
+	The next morning, the national dashboard shows yesterday's visits.
+</Worked>
+
+<Aside type="tip">
+	Want your own copy of the toolkit on a server too? Use the quick server setup.
+</Aside>

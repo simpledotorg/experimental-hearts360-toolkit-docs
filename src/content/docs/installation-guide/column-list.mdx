@@ -1,0 +1,29 @@
+---
+title: Column list
+description: Column names the toolkit reads, for version 0.7.0. Use them exactly.
+sidebar:
+  order: 9
+---
+
+For toolkit version 0.7.0. Use these names exactly, including capitals and spaces.
+
+| Column | What to put in it | Needed? |
+| --- | --- | --- |
+| Patient ID | The patient's NIK. The same for every visit. | Yes |
+| Visit Time | Date of the visit: YYYY-MM-DD or DD/MM/YYYY | Yes |
+| Systolic | Top blood pressure number, such as 128 | Yes |
+| Diastolic | Bottom blood pressure number, such as 82 | Yes |
+| Diagnosis 1 | I10 if the patient has hypertension | For hypertension charts |
+| Diagnosis 2 | E11 if the patient has diabetes | For diabetes charts |
+| Region | Province name | Recommended |
+| District | Kabupaten or kota name | Recommended |
+| Facility | Puskesmas name | Recommended |
+| Sub Facility | Pustu or health post name | No |
+| Registration Date | Date the patient first registered | No |
+| Date of Birth | YYYY-MM-DD or DD/MM/YYYY | No |
+| Age | Age in years, if no date of birth | No |
+| Gender | Such as Male or Female | No |
+| Blood Sugar Type | RBS, FBS, HBA1C or PPBS | No |
+| Blood Sugar Value | A number, such as 110 | No |
+
+Leave out: First Name, Middle Name, Last Name and Phone Number.

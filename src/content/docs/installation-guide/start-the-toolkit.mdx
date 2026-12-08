@@ -1,13 +1,20 @@
 ---
-title: Step 1. Start the toolkit
+title: 'Install the toolkit'
 description: Get the HEARTS360 toolkit running on your laptop.
+sidebar:
+  order: 2
+checklist:
+  - Docker and git installed
+  - Toolkit started
+  - Dashboard opens
 ---
 
 import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
 import Worked from '../../../components/Worked.astro';
 
-**Goal:** the toolkit runs on your laptop.
+Installing and running the toolkit on your laptop.
 
+## AI prompt
 <Tabs syncKey="ai-tool">
 	<TabItem label="Claude Code">
 		```text wrap
@@ -27,15 +34,22 @@ import Worked from '../../../components/Worked.astro';
 </Tabs>
 
 ## You do
+<Aside type="caution" title="Docker not installed">
+	If the AI says Docker is missing it needs to be installed on your computer. <br/>Follow the Docker Desktop installation guide for [MacOs](https://docs.docker.com/desktop/setup/install/mac-install/) - [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) - [Linux](https://docs.docker.com/desktop/setup/install/linux/)
+</Aside>
 
-If the AI says Docker is missing, install Docker Desktop, open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in with admin / Admin@Heart360.
+Open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in with admin / Admin@Heart360.
 
 <Worked>
 	You see the HEARTS360 dashboard. It's empty. That's normal.
 </Worked>
 
-## If it fails
+## Troubleshooting
 
-<Aside type="caution">
-	"port is already allocated" means another copy is running. Ask us before you stop anything. If the page won't open, wait 2 minutes. The first start is slow.
+<Aside type="danger" title="Error: Port is already allocated">
+	This means another copy of the toolkit is already running. Ask us before you stop anything.
+</Aside>
+
+<Aside type="danger" title="Page fails to load">
+	If the page won't load, wait 2 minutes then refresh the page. The first start is slow as the data needs to initialize.
 </Aside>
