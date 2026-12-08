@@ -17,29 +17,29 @@ Make a CSV file from your own database (a spreadsheet saved as plain text, which
 
 Your file must follow these rules. The README doesn't spell out all of them.
 
-- Patient ID is the patient's NIK.
+- Patient ID is the patient's national ID number. The upload script turns it into an anonymous code before it saves the visit in the toolkit's database, and the toolkit runs on your EHR's own server.
 - Diagnosis 1 is exactly `I10` for hypertension. Diagnosis 2 is exactly `E11` for diabetes. A code like `E11.9` is not counted.
-- Visit Time is `YYYY-MM-DD` or `DD/MM/YYYY`.
-- Column names match the [column list](./column-list/) exactly, including capitals and spaces.
+- Visit Time is `YYYY-MM-DD`.
+- Column names match the [column list](../column-list/) exactly, including capitals and spaces. If you can't rename them in your query, change the names in the upload script. See [Data Ingestion Script](../../install/upload-patient-data/#data-ingestion-script).
 - Leave out names, phone numbers and addresses.
 
 Example of a finished file (made-up patients, some columns only):
 
 | Patient ID | Visit Time | Systolic | Diastolic | Diagnosis 1 | Diagnosis 2 | District | Facility |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3402000000000001 | 2026-11-03 | 150 | 95 | I10 | | Bantul | Puskesmas Kretek |
-| 3402000000000001 | 2026-12-01 | 138 | 86 | I10 | | Bantul | Puskesmas Kretek |
-| 3402000000000002 | 2026-11-05 | 128 | 80 | I10 | E11 | Bantul | Puskesmas Sanden |
+| PH-00123 | 2026-11-03 | 150 | 95 | I10 | | District-A | PHC-A |
+| PH-00123 | 2026-12-01 | 138 | 86 | I10 | | District-A | PHC-A |
+| PH-00124 | 2026-11-05 | 128 | 80 | I10 | E11 | District-A | PHC-B |
 
 One row per visit. The same patient keeps the same Patient ID (rows 1 and 2).
 
 <Aside type="tip">
-	If Excel shows a NIK as `3.402E+15`, format that column as Text before you save.
+	If Excel shows a long numeric ID as `3.402E+15`, format that column as Text before you save.
 </Aside>
 
 ## 3a. Get your table and column names
 
-Run this in your database tool. It lists names only, no patient data. It works in MySQL, PostgreSQL and SQL Server. Save the result as `our_tables.txt`. You can do this before the day.
+Run this in your database tool. It lists names only, no patient data. It works in MySQL, PostgreSQL and SQL Server. Save the result as `our_tables.txt`.
 
 ```sql
 SELECT table_name, column_name, data_type
@@ -59,7 +59,7 @@ Our database is [[Enter database type, eg. MySQL]]. Our table and column names a
 Rules:
 - One row per visit. Only patients with hypertension or diabetes. Only 50 patients.
 - Name each column exactly as in test_data/README.md.
-- Patient ID is the patient's NIK.
+- Patient ID is the patient's national ID number.
 - Leave out names, phone numbers and addresses.
 - Diagnosis 1 is I10 for any code that starts with I10. Diagnosis 2 is E11 for any code that starts with E11.
 - Systolic and Diastolic are numbers only.
@@ -74,7 +74,7 @@ Explain in plain words which tables you used and why. Mark anything you weren't 
 
 		<Prompt prompt={`Our database is [[MySQL / PostgreSQL / SQL Server]]. Here are our table and column names, no data:
 [[area:Paste the output from 'our_tables.txt']]
-Write a query that outputs the toolkit's columns for 50 patients with hypertension or diabetes, one row per visit. Patient ID is the patient's NIK. Leave out names, phone numbers and addresses. Diagnosis 1 is I10 for any code starting with I10. Diagnosis 2 is E11 for any code starting with E11.
+Write a query that outputs the toolkit's columns for 50 patients with hypertension or diabetes, one row per visit. Patient ID is the patient's national ID number. Leave out names, phone numbers and addresses. Diagnosis 1 is I10 for any code starting with I10. Diagnosis 2 is E11 for any code starting with E11.
 Then show a table: toolkit column, our table and column, any change needed. Write "check this" next to anything you're not sure about.`} />
 	</TabItem>
 </Tabs>

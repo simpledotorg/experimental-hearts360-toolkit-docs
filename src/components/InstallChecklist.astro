@@ -1,107 +1,173 @@
 ---
 import { getCollection } from 'astro:content';
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 
-const currentId = Astro.locals.starlightRoute.id;
+interface Props {
+	/**
+	 * 'list' (default): the checklist in the right column.
+	 * 'bar': a one-line "Step X of M" bar for narrow screens, where the right column is hidden.
+	 */
+	variant?: 'list' | 'bar';
+}
+
+const { variant = 'list' } = Astro.props;
+const { id: currentId, sidebar } = Astro.locals.starlightRoute;
 const base = import.meta.env.BASE_URL;
 
+// Name each step the way the sidebar does (labels are set in astro.config.mjs).
+type SidebarEntry = StarlightRouteData['sidebar'][number];
+const sidebarLabels = new Map<string, string>();
+const trim = (href: string) => href.replace(/\/$/, '');
+const collectLabels = (entries: SidebarEntry[]): void =>
+	entries.forEach((entry) =>
+		entry.type === 'link' ? sidebarLabels.set(trim(entry.href), entry.label) : collectLabels(entry.entries),
+	);
+collectLabels(sidebar);
+
 const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('installation-guide/') && Boolean(data.checklist?.length)))
-	.map((entry) => ({
-		id: entry.id,
-		href: `${base}${entry.id}/`,
-		label: entry.data.sidebar.label ?? entry.data.title,
-		order: entry.data.sidebar.order ?? Number.MAX_SAFE_INTEGER,
-		current: entry.id === currentId,
-		items: entry.data.checklist ?? [],
-	}))
+	.map((entry) => {
+		const href = `${base}${entry.id}/`;
+		return {
+			id: entry.id,
+			href,
+			label: sidebarLabels.get(trim(href)) ?? entry.data.sidebar.label ?? entry.data.title,
+			order: entry.data.sidebar.order ?? Number.MAX_SAFE_INTEGER,
+			current: entry.id === currentId,
+			items: entry.data.checklist ?? [],
+		};
+	})
 	.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+
+const currentIndex = pages.findIndex((page) => page.current);
+const current = pages[currentIndex];
+const next = pages[currentIndex + 1];
 ---
 
 {
-	pages.length > 0 && (
-		<div class="install-checklist" data-install-progress>
-			<h2>Checklist</h2>
-			<ol>
-				{pages.map((page, index) => (
-					<li data-status="todo">
-						<div class="row">
-							<button
-								type="button"
-								class="mark"
-								data-path={page.id}
-								data-label={page.label}
-								aria-pressed="false"
-							>
-								<span class="sr-only">{page.label} not done</span>
-								<span class="circle">
-									<span class="index">{index + 1}</span>
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
-										<path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.78-9.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5z" />
-									</svg>
-								</span>
-							</button>
-							<a href={page.href} aria-current={page.current ? 'page' : undefined}>
-								{page.label}
-							</a>
-						</div>
-						{page.current && page.items.length > 0 && (
-							<ol>
-								{page.items.map((item, itemIndex) => (
-									<li data-status="todo">
-										<button
-											type="button"
-											class="mark"
-											data-path={`${page.id}#${itemIndex}`}
-											data-label={item}
-											aria-pressed="false"
-										>
-											<span class="sr-only">{item} not done</span>
-											<span class="circle">
-												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
-													<path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.78-9.72a.75.75 0 0 0-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l4.5-4.5z" />
-												</svg>
-											</span>
-										</button>
-										<span class="item-label">{item}</span>
-									</li>
-								))}
-							</ol>
-						)}
-					</li>
-				))}
-			</ol>
-		</div>
+	variant === 'bar' ? (
+		current && (
+			<>
+				<p class="install-bar not-content" data-install-bar data-step={current.id} data-items={current.items.length}>
+					Step <strong>{currentIndex + 1}</strong> of <strong>{pages.length}</strong>{' '}
+					<span aria-hidden="true">·</span> <strong data-bar-done>0</strong> of <strong>{current.items.length}</strong> done
+				</p>
+				<script is:inline>
+					(() => {
+						const bar = document.currentScript.previousElementSibling;
+						let saved = {};
+						try {
+							saved = JSON.parse(localStorage.getItem('h360-install-progress') || '{}');
+						} catch {
+							/* keep the empty list */
+						}
+						const step = bar.dataset.step;
+						let done = 0;
+						for (let i = 0; i < Number(bar.dataset.items); i++) if (saved[step] || saved[`${step}#${i}`]) done++;
+						bar.querySelector('[data-bar-done]').textContent = String(done);
+					})();
+				</script>
+			</>
+		)
+	) : (
+		pages.length > 0 && (
+			<>
+				<div class="install-checklist" data-install-progress>
+					<h2>
+						Checklist
+						<span class="count" aria-live="polite" aria-atomic="true">
+							· <span data-steps-done>0</span> of {pages.length}<span class="sr-only"> steps done</span>
+						</span>
+					</h2>
+					<ol>
+						{pages.map((page, index) => (
+							<li data-status="todo" class:list={{ current: page.current }}>
+								<div class="row">
+									<button
+										type="button"
+										class="mark"
+										data-path={page.id}
+										data-label={page.label}
+										aria-pressed="false"
+									>
+										<span class="sr-only">{page.label} not done</span>
+										<span class="circle">
+											<span class="index">{index + 1}</span>
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+												<path d="M3.5 8.5l3 3 6-6.5" />
+											</svg>
+										</span>
+									</button>
+									<a href={page.href} aria-current={page.current ? 'page' : undefined}>
+										{page.label}
+									</a>
+								</div>
+								{page.current && page.items.length > 0 && (
+									<ol>
+										{page.items.map((item, itemIndex) => (
+											<li data-status="todo">
+												<button
+													type="button"
+													class="mark"
+													data-path={`${page.id}#${itemIndex}`}
+													data-label={item}
+													aria-pressed="false"
+												>
+													<span class="sr-only">{item} not done</span>
+													<span class="box">
+														<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+															<path d="M3.5 8.5l3 3 6-6.5" />
+														</svg>
+													</span>
+												</button>
+												<span class="item-label">{item}</span>
+											</li>
+										))}
+									</ol>
+								)}
+							</li>
+						))}
+					</ol>
+				</div>
+				<script is:inline>
+					(() => {
+						const key = 'h360-install-progress';
+						let saved = {};
+						try {
+							saved = JSON.parse(localStorage.getItem(key) || '{}');
+						} catch {
+							/* keep the empty list */
+						}
+						const steps = document.querySelectorAll('[data-install-progress] > ol > li');
+						steps.forEach((step) => {
+							const parent = step.querySelector(':scope > .row button[data-path]');
+							const kids = [...step.querySelectorAll(':scope > ol button[data-path]')];
+							if (!parent) return;
+							if (saved[parent.dataset.path]) {
+								kids.forEach((button) => {
+									saved[button.dataset.path] = true;
+								});
+							}
+							const done =
+								kids.length > 0
+									? kids.every((button) => saved[button.dataset.path])
+									: Boolean(saved[parent.dataset.path]);
+							if (done) step.dataset.status = 'complete';
+							kids.forEach((button) => {
+								if (saved[button.dataset.path]) button.closest('li').dataset.status = 'complete';
+							});
+						});
+						// Paint the progress line before the page shows, so it does not jump.
+						const done = [...steps].filter((step) => step.dataset.status === 'complete').length;
+						const count = document.querySelector('[data-install-progress] [data-steps-done]');
+						const fill = document.querySelector('[data-install-progress] [data-progress-fill]');
+						if (count) count.textContent = String(done);
+						if (fill && steps.length) fill.style.width = `${(done / steps.length) * 100}%`;
+					})();
+				</script>
+			</>
+		)
 	)
 }
-
-<script is:inline>
-	(() => {
-		const key = 'h360-install-progress';
-		let saved = {};
-		try {
-			saved = JSON.parse(localStorage.getItem(key) || '{}');
-		} catch {
-			/* keep the empty list */
-		}
-		document.querySelectorAll('[data-install-progress] > ol > li').forEach((step) => {
-			const parent = step.querySelector(':scope > .row button[data-path]');
-			const kids = [...step.querySelectorAll(':scope > ol button[data-path]')];
-			if (!parent) return;
-			if (saved[parent.dataset.path]) {
-				kids.forEach((button) => {
-					saved[button.dataset.path] = true;
-				});
-			}
-			const done =
-				kids.length > 0
-					? kids.every((button) => saved[button.dataset.path])
-					: Boolean(saved[parent.dataset.path]);
-			if (done) step.dataset.status = 'complete';
-			kids.forEach((button) => {
-				if (saved[button.dataset.path]) button.closest('li').dataset.status = 'complete';
-			});
-		});
-	})();
-</script>
 
 <script>
 	const storageKey = 'h360-install-progress';
@@ -142,25 +208,58 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 		return [...step.querySelectorAll<HTMLButtonElement>(':scope > ol button[data-path]')];
 	}
 
+	/** Only touch text that changed, so the live region does not repeat itself. */
+	function setText(element: Element | null, text: string) {
+		if (element && element.textContent !== text) element.textContent = text;
+	}
+
+	/** The "N of M" count after the heading. */
+	function summarise(root: HTMLElement) {
+		const steps = [...root.querySelectorAll<HTMLElement>(':scope > ol > li')];
+		const done = steps.filter((step) => step.dataset.status === 'complete').length;
+		setText(root.querySelector('[data-steps-done]'), String(done));
+		const fill = root.querySelector<HTMLElement>('[data-progress-fill]');
+		if (fill) fill.style.width = `${steps.length ? (done / steps.length) * 100 : 0}%`;
+	}
+
+	/** The one-line bar shown on narrow screens: items done in this page's step. */
+	function paintBar() {
+		document.querySelectorAll<HTMLElement>('[data-install-bar]').forEach((bar) => {
+			const step = bar.dataset.step ?? '';
+			let done = 0;
+			for (let i = 0; i < Number(bar.dataset.items ?? 0); i++) if (saved[step] || saved[`${step}#${i}`]) done++;
+			setText(bar.querySelector('[data-bar-done]'), String(done));
+		});
+	}
+
 	function paint() {
 		const root = document.querySelector<HTMLElement>('[data-install-progress]');
-		if (!root) return;
-		root.querySelectorAll<HTMLElement>(':scope > ol > li').forEach((step) => {
-			const parent = step.querySelector<HTMLButtonElement>(':scope > .row button[data-path]');
-			if (!parent) return;
-			const path = parent.dataset.path ?? '';
-			const kids = kidsOf(step);
-			if (saved[path]) kids.forEach((button) => (saved[button.dataset.path ?? ''] = true));
-			kids.forEach((button) => apply(button, Boolean(saved[button.dataset.path ?? ''])));
-			const done = kids.length > 0 ? kids.every((item) => saved[item.dataset.path ?? '']) : Boolean(saved[path]);
-			saved[path] = done;
-			apply(parent, done);
-		});
+		if (root) {
+			root.querySelectorAll<HTMLElement>(':scope > ol > li').forEach((step) => {
+				const parent = step.querySelector<HTMLButtonElement>(':scope > .row button[data-path]');
+				if (!parent) return;
+				const path = parent.dataset.path ?? '';
+				const kids = kidsOf(step);
+				if (saved[path]) kids.forEach((button) => (saved[button.dataset.path ?? ''] = true));
+				kids.forEach((button) => apply(button, Boolean(saved[button.dataset.path ?? ''])));
+				const done = kids.length > 0 ? kids.every((item) => saved[item.dataset.path ?? '']) : Boolean(saved[path]);
+				saved[path] = done;
+				apply(parent, done);
+			});
+			summarise(root);
+		}
+		paintBar();
 	}
 
 	function setup() {
 		const root = document.querySelector<HTMLElement>('[data-install-progress]');
-		if (!root || root.dataset.ready === 'true') return;
+		if (!root) {
+			// No right column on this page; the narrow-screen bar can still show progress.
+			saved = read();
+			paintBar();
+			return;
+		}
+		if (root.dataset.ready === 'true') return;
 		root.dataset.ready = 'true';
 		saved = read();
 		paint();
@@ -213,9 +312,20 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 		margin-bottom: 1.5rem;
 	}
 
+	.install-checklist h2 {
+		margin-bottom: 0.25rem;
+	}
+
+	/* Steps done, shown after the heading: "Checklist · 1 of 7". */
+	.install-checklist h2 .count {
+		margin-inline-start: 0.3em;
+		color: var(--sl-color-gray-3);
+		font-weight: 400;
+	}
+
 	.install-checklist ol {
 		margin: 0;
-		padding: 1em;
+		padding: 0.75em 1em;
 		list-style: none;
 		background-color: var(--sl-color-gray-6);
 		box-shadow: 0 0 0 1px var(--sl-color-gray-5);
@@ -232,39 +342,55 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 	.install-checklist ol ol li {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: 0.35rem;
 	}
 
 	.install-checklist ol ol {
-		margin: 0.45rem 0 0;
-		padding: 0 0 0 2rem;
+		margin: 0;
+		padding: 0 0 0 1.75rem;
 		background: none;
 		box-shadow: none;
 	}
 
+	.install-checklist li + li {
+		margin-top: 0.1rem;
+	}
+
+	/* Labels sit on a 28px line, the same height as the tick buttons. */
+	.install-checklist .row a,
 	.install-checklist .item-label {
-		color: var(--sl-color-gray-3);
+		padding-block: 5px;
 		font-size: var(--sl-text-xs);
-		line-height: 1.4;
+		line-height: 18px;
+	}
+
+	.install-checklist .item-label {
+		color: var(--sl-color-gray-2);
 	}
 
 	.install-checklist ol ol li[data-status='complete'] .item-label {
-		color: var(--sl-color-white);
-	}
-
-	.install-checklist li + li {
-		margin-top: 0.65rem;
+		color: var(--sl-color-gray-3);
 	}
 
 	.mark {
 		flex: none;
+		display: grid;
+		place-items: center;
+		min-width: 28px;
+		min-height: 28px;
 		margin: 0;
 		padding: 0;
 		border: 0;
+		border-radius: 0.25rem;
 		background: none;
 		color: inherit;
 		cursor: pointer;
 		line-height: 1;
+	}
+
+	.mark:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 0;
 	}
 
 	.circle {
@@ -287,16 +413,54 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 
 	.circle svg {
 		display: none;
-		width: 1.5em;
-		height: 1.5em;
+		width: 0.9em;
+		height: 0.9em;
 	}
 
-	.circle svg path {
-		fill: var(--sl-color-green);
+	/* The same white check as the sub-item boxes. */
+	.circle svg path,
+	.box svg path {
+		fill: none;
+		stroke: #fff;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* Sub-items are checkboxes: a rounded square that fills with a check. */
+	.box {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 1rem;
+		height: 1rem;
+		border: 2px solid var(--sl-color-gray-4);
+		border-radius: 3px;
+		background-color: transparent;
+	}
+
+	.box svg {
+		display: none;
+		width: 100%;
+		height: 100%;
+	}
+
+	.mark:hover .circle,
+	.mark:hover .box {
+		border-color: var(--sl-color-accent);
+	}
+
+	.install-checklist ol ol li[data-status='complete'] .box {
+		border-color: var(--sl-color-accent);
+		background-color: var(--sl-color-accent);
+	}
+
+	.install-checklist ol ol li[data-status='complete'] .box svg {
+		display: block;
 	}
 
 	.install-checklist a {
-		color: var(--sl-color-gray-3);
+		color: var(--sl-color-gray-2);
 		font-size: var(--sl-text-xs);
 		line-height: 1.4;
 		text-decoration: none;
@@ -311,14 +475,17 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 		font-weight: 700;
 	}
 
-	.install-checklist a[aria-current='page'] + .circle,
-	.install-checklist li:has(a[aria-current='page']) .circle {
-		border-color: var(--sl-color-gray-1);
+	.install-checklist li.current .circle {
+		border-color: var(--sl-color-accent);
+	}
+
+	.install-checklist li.current .index {
+		color: var(--sl-color-text-accent);
 	}
 
 	.install-checklist li[data-status='complete'] .circle {
-		border-color: transparent;
-		background-color: transparent;
+		border-color: var(--sl-color-accent);
+		background-color: var(--sl-color-accent);
 	}
 
 	.install-checklist li[data-status='complete'] .index {
@@ -329,8 +496,40 @@ const pages = (await getCollection('docs', ({ id, data }) => id.startsWith('inst
 		display: block;
 	}
 
-	.install-checklist li[data-status='complete'] a {
-		color: var(--sl-color-green-high);
+	/* Finished steps step back; the current one keeps its weight. */
+	.install-checklist li[data-status='complete'] > .row a:not([aria-current]) {
+		color: var(--sl-color-gray-3);
+	}
+
+	/* One-line progress bar at the top of the page, only where the right column is hidden. */
+	.install-bar {
+		margin: 0;
+		padding: 0.45rem 0.75rem;
+		overflow: hidden;
+		border-left: 3px solid var(--sl-color-accent);
+		border-radius: 0.25rem;
+		background-color: color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		line-height: 1.4;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.install-bar strong {
+		color: var(--sl-color-text-accent);
+	}
+
+	@media (min-width: 72rem) {
+		.install-bar {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fill {
+			transition: none;
+		}
 	}
 
 	.sr-only {

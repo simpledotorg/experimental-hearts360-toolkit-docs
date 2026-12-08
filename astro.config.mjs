@@ -81,7 +81,7 @@ export default defineConfig({
 				MarkdownContent: './src/components/overrides/MarkdownContent.astro',
 				// Top-level sidebar groups are shown as the switcher at the top of the sidebar.
 				Sidebar: './src/components/Sidebar.astro',
-				// Installation guide pages show a progress checklist above "On this page".
+				// "Install with your AI agent" pages show a progress checklist above "On this page".
 				TableOfContents: './src/components/TableOfContents.astro',
 			},
 			head: [
@@ -110,18 +110,21 @@ export default defineConfig({
 				}),
 			],
 			sidebar: [
+				// Each top-level group is a tab in the sidebar switcher (see src/components/Sidebar.astro).
+				// Keep exactly two. Groups one level down are collapsed by default.
 				{
-					label: 'Installation guide',
+					label: 'Install with your AI agent',
 					items: [
-						{ label: 'Pre-installation setup', slug: 'installation-guide/pre-installation-setup' },
+						{ label: 'Before you install', slug: 'installation-guide/pre-installation-setup' },
 						{ label: 'Install the toolkit', slug: 'installation-guide/start-the-toolkit' },
-						{ label: 'Load sample data file', slug: 'installation-guide/load-the-sample' },
+						{ label: 'Load the sample file', slug: 'installation-guide/load-the-sample' },
 						{ label: 'Map your database tables', slug: 'installation-guide/make-a-file' },
-						{ label: 'Load your data into the toolkit', slug: 'installation-guide/load-your-file' },
-						{ label: 'Send your file to the national dashboard', slug: 'installation-guide/send-to-national' },
+						{ label: 'Load your own file', slug: 'installation-guide/load-your-file' },
+						{ label: 'Connect to the national dashboard', slug: 'installation-guide/send-to-national' },
 						{ label: 'Send new data every day', slug: 'installation-guide/send-every-day' },
 						{
 							label: 'References',
+							collapsed: true,
 							items: [
 								{ label: 'Troubleshooting', slug: 'installation-guide/when-something-breaks' },
 								{ label: 'Column list', slug: 'installation-guide/column-list' },
@@ -134,14 +137,16 @@ export default defineConfig({
 					items: [
 						{
 							label: 'Start here',
+							collapsed: true,
 							items: [
 								{ label: 'Home', slug: 'index' },
 								{ label: 'Glossary', slug: 'glossary' },
 							],
 						},
-						// Jamie's pages: what to check before you install. Their text is kept as written.
+						// Jamie's pages: what to check and arrange before you install.
 						{
-							label: 'Before you install',
+							label: 'Requirements',
+							collapsed: true,
 							items: [
 								{ label: 'Requirements overview', slug: 'overview' },
 								{ label: 'Server and network (leaf node)', slug: 'infrastructure' },
@@ -153,6 +158,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Install',
+							collapsed: true,
 							items: [
 								{ label: 'Install a leaf node (one EHR)', slug: 'install/leaf-node' },
 								{ label: 'Upload patient data (leaf node)', slug: 'install/upload-patient-data' },
@@ -163,6 +169,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Configure a central node',
+							collapsed: true,
 							items: [
 								{ label: 'Add and manage data sources', slug: 'admin/data-sources' },
 								{ label: 'Restrict indicators by source', slug: 'admin/restrict-indicators' },
@@ -181,6 +188,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Send aggregate data directly',
+							collapsed: true,
 							items: [
 								{ label: 'Start here: choose a format', slug: 'send-data' },
 								{ label: 'Summary file: current format (v3)', slug: 'send-data/format-v3' },
@@ -191,6 +199,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Fix a problem',
+							collapsed: true,
 							items: [
 								{ label: 'Failed import: start here', slug: 'fix' },
 								{ label: 'File errors (for senders)', slug: 'fix/file-errors' },
@@ -201,6 +210,7 @@ export default defineConfig({
 						},
 						{
 							label: 'Releases',
+							collapsed: true,
 							items: [
 								{ label: 'Releases and upgrades', slug: 'releases' },
 								{
@@ -236,36 +246,8 @@ export default defineConfig({
 								},
 							],
 						},
+						// How to suggest changes to these docs. Not a requirement, so it stands alone at the end.
 						{ label: 'Contributing', slug: 'contributing' },
-						// Starlight starter pages. Kept at the bottom, unchanged, as Tony asked.
-						{
-							label: 'Guides',
-							items: [
-								{
-									label: 'Toolkit requirements',
-									items: [
-										{ label: 'Overview', slug: 'overview' },
-										{ label: 'Data and patient privacy', slug: 'data-and-privacy' },
-										{ label: 'Data elements needed', slug: 'data-elements' },
-										{ label: 'Infrastructure', slug: 'infrastructure' },
-										{ label: 'Human resources and governance', slug: 'people-and-governance' },
-										{ label: 'National dashboard', slug: 'national-dashboard' },
-										{ label: 'Contributing', slug: 'contributing' },
-									],
-								},
-								{
-									label: 'Guides',
-									items: [
-										{ label: 'Example Guide', slug: 'guides/example' },
-										{ label: 'Example Checklist', slug: 'guides/checklist-example' },
-									],
-								},
-								{
-									label: 'Reference',
-									items: [{ autogenerate: { directory: 'reference' } }],
-								},
-							],
-						},
 					],
 				},
 			],
