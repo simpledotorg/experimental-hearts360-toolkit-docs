@@ -1,6 +1,6 @@
 ---
 title: 'Install the toolkit'
-description: Get the HEARTS360 toolkit running on your laptop.
+description: Install HEARTS360 toolkit on your computer and start the server running. 
 sidebar:
   order: 2
 checklist:
@@ -12,9 +12,10 @@ checklist:
 import { Aside, TabItem, Tabs } from '@astrojs/starlight/components';
 import Worked from '../../../components/Worked.astro';
 
-Installing and running the toolkit on your laptop.
+## Prompt your AI agent
 
-## AI prompt
+Paste the following prompt into your AI agent:
+
 <Tabs syncKey="ai-tool">
 	<TabItem label="Claude Code">
 		```text wrap
@@ -36,11 +37,12 @@ Installing and running the toolkit on your laptop.
 </Tabs>
 
 For server settings and the version check, see [Install a leaf node](../../install/leaf-node/#check-the-version).
+<details>
+<summary>Error: Docker not installed</summary>
+If the AI says Docker is missing it needs to be installed on your computer. <br/>Follow the Docker Desktop installation guide for [MacOs](https://docs.docker.com/desktop/setup/install/mac-install/) - [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) - [Linux](https://docs.docker.com/desktop/setup/install/linux/)
+</details>
 
-## You do
-<Aside type="caution" title="Docker not installed">
-	If the AI says Docker is missing it needs to be installed on your computer. <br/>Follow the Docker Desktop installation guide for [MacOs](https://docs.docker.com/desktop/setup/install/mac-install/) - [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) - [Linux](https://docs.docker.com/desktop/setup/install/linux/)
-</Aside>
+## Did it work
 
 Open it once, then ask the AI to go on. Then open [http://localhost:3000](http://localhost:3000) and log in as `admin` with the password in `GF_PASSWORD` in `.env`.
 

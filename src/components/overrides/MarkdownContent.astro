@@ -8,6 +8,7 @@ import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 
 import InstallChecklist from '../InstallChecklist.astro';
 
+const { description, hero } = Astro.locals.starlightRoute.entry.data;
 const keywords = (Astro.locals.starlightRoute.entry.data as { keywords?: string[] }).keywords ?? [];
 // Archived guides for older releases rank below the current pages in search.
 const archived = Astro.locals.starlightRoute.id.startsWith('releases/earlier/');
@@ -16,6 +17,7 @@ const isInstallGuide = Astro.locals.starlightRoute.id.startsWith('installation-g
 ---
 
 <Default>
+	{description && !hero && <p class="page-subtitle">{description}</p>}
 	{isInstallGuide && <InstallChecklist variant="bar" />}
 	{archived ? <div data-pagefind-weight="0.4"><slot /></div> : <slot />}
 	{
@@ -26,3 +28,12 @@ const isInstallGuide = Astro.locals.starlightRoute.id.startsWith('installation-g
 		)
 	}
 </Default>
+
+<style>
+	.page-subtitle {
+		margin: 0;
+		font-size: 20px;
+		line-height: 1.4;
+		color: var(--sl-color-gray-2);
+	}
+</style>

@@ -57,13 +57,21 @@ Follow the steps in order. Each step will outline:
 <summary>
 	What is localhost?
 </summary>
-	In the browser `"localhost"` means your own laptop. These pages will only load once Step 1 is completed. 
-	<br/>_*If a login doesn't work, see [Change the default passwords](../../install/leaf-node/#change-the-default-passwords).*_
+	In the browser `"localhost"` means your own computer, `localhost:3000` is pointing to port 3000 on your own computer. 
+	
+	The pages list above will only load once Step 2 is completed because we first need to install the toolkit and then run it on port 3000. 
+</details>
+
+<details>
+<summary>
+	Login not working?
+</summary>
+	If a login doesn't work, see [Change the default passwords](../../install/leaf-node/#change-the-default-passwords).
 </details>
 
 ## Working with AI
 
-AI is a powerful too but it can be wrong and still sound sure. **Always check the AI's work**.
+AI is a powerful tool but it can be wrong and still sound sure. **Always check the AI's work**.
 
 <Aside type="danger" title="Danger">
 	**Never give real patient data to any AI tool**.<br/>
@@ -76,30 +84,30 @@ If you are looking for demo patient data, plenty can be found in our [demo repos
 	id="preinstall-leaf"
 	linked
 	index={1}
-	items={['I understand not to share real patient data with any AI tool']}
+	items={['I understand never to share real patient data with any AI tool']}
 />
 
 ## Pick your AI tool
 
 | Tool | What to know |
 | --- | --- |
-| **Claude Code** (paid Claude plan; Pro is enough) | Works best. It reads the toolkit's files and runs commands for you, so the prompts are short. Use the prompts marked **Claude Code**. |
-| **Free Claude or ChatGPT** | Works too, but you copy more in and run each command yourself in a terminal (PowerShell on Windows, Terminal on Mac). Use the prompts marked **Free account**. |
+| **Claude Code** <br/>*Paid Claude plan; Pro is enough* | Works best. It reads the toolkit's files and runs commands for you, so the prompts are short. Use the prompts marked **Claude Code**. |
+| **Free Claude** <br/> or **ChatGPT** | Works too, but you copy more in and run each command yourself in a terminal (PowerShell on Windows, Terminal on Mac). Use the prompts marked **Free account**. |
 
-## Make Claude Pro last
+## Getting the most from Claude Pro
 
-It gives you a set amount of use every 5 hours. If you reach it, Claude tells you when you can go on.
+Claude allows a set amount use per time block, this is refreshed every 5 hours. If you reach the limit, Claude will tell you when you can continue.
 
 - Start a new session (a fresh conversation with Claude) for each step. Type `/clear` when a step is done.
 - Use Sonnet for Steps 1 and 6. Type `/model` to switch. Use Opus only if your query in Step 3 gets hard.
 - Paste only the last 20 lines of an error, never a whole log.
-- Type `/usage` to see how much you've used.
+- Use `/usage` to check how much you've used.
 
 ## Set up Claude Code
 
 Skip this if you use a free account.
 
-Follow the official [Claude setup guide](https://code.claude.com/docs/en/quickstart) and sign in. Then open a terminal (the window where you type commands: PowerShell on Windows, Terminal on Mac) and type these lines, pressing Enter after each:
+Follow the official [Claude setup guide](https://code.claude.com/docs/en/quickstart) and sign in. Next, open a terminal (the window where you type commands: PowerShell on Windows, Terminal on Mac) and type these lines, pressing Enter after each:
 
 ```sh
 mkdir hearts360
@@ -116,7 +124,7 @@ I'm connecting our EHR to the HEARTS360 toolkit. The toolkit is in the h360tk_de
 ```
 
 <Aside type="caution">
-	When Claude asks to run a command, read what it says the command does. Choose **Yes** only if you understand it. If you don't, choose **No** and ask it to explain.
+	When Claude asks to run a command on your computer, read what it says the command does. Choose **Yes** only if you understand it. If you don't, choose **No** and ask it to explain.
 </Aside>
 
 <Checklist
